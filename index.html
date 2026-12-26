@@ -80,9 +80,10 @@ dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid #
 
 <section id="admin">
   <h2>Panel del local</h2>
+  <p>Clave de publicación (token de GitHub): <input id="token" type="password" autocomplete="off" style="max-width:260px"> <label><input id="recordar" type="checkbox" style="width:auto"> Recordar en este dispositivo</label></p>
   <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
   <h3>Celulares</h3><div id="fichas"></div>
-  <button class="btn linea" id="nuevo">Agregar celular</button><h3 style="margin-top:28px">PC y notebooks</h3><div id="fichasPc"></div><button class="btn linea" id="nuevaPc">Agregar PC o notebook</button> <button class="btn" id="bajar">Descargar index.html actualizado</button>
+  <button class="btn linea" id="nuevo">Agregar celular</button><h3 style="margin-top:28px">PC y notebooks</h3><div id="fichasPc"></div><button class="btn linea" id="nuevaPc">Agregar PC o notebook</button> <button class="btn" id="bajar">Descargar copia de seguridad</button> <button class="btn" id="publicar">Publicar cambios</button> <p id="aviso" role="status"></p>
 </section>
 
 <section id="usados">
@@ -249,14 +250,43 @@ async function traerDolar(){
   } catch { $("estado").textContent = "No se pudo traer. Cargalo a mano."; }
 }
 $("auto").onclick = traerDolar;
-$("bajar").onclick = () => {
+function generar(){
   const doc = new DOMParser().parseFromString(ORIGINAL, "text/html");
   ["productos","servicios","telefonos","computadoras","fichas","fichasPc"].forEach(i => doc.getElementById(i).innerHTML = "");
   doc.getElementById("pedido").hidden = true;
   doc.getElementById("datos").textContent = JSON.stringify(D).replace(/</g,"\\u003c");
+  return "<!doctype html>\n" + doc.documentElement.outerHTML;
+}
+$("bajar").onclick = () => {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["<!doctype html>\n" + doc.documentElement.outerHTML], {type:"text/html"}));
+  a.href = URL.createObjectURL(new Blob([generar()], {type:"text/html"}));
   a.download = "index.html"; a.click();
+};
+const API = "https://api.github.com/repos/pedlarcell-afk/PedlarCell/contents/index.html";
+try { $("token").value = localStorage.getItem("pedlarToken") || ""; $("recordar").checked = !!$("token").value; } catch {}
+$("publicar").onclick = async () => {
+  const token = $("token").value.trim(), aviso = t => $("aviso").textContent = t;
+  if (!token) return aviso("Pegá tu clave de publicación.");
+  const pedir = async (tipo, extra = {}) => {
+    const r = await fetch(API, {cache:"no-store", ...extra, headers:{Authorization:"Bearer " + token, Accept:"application/vnd.github." + tipo}});
+    if (!r.ok) throw new Error(r.status);
+    return r;
+  };
+  $("publicar").disabled = true; aviso("Publicando…");
+  const anterior = D.version || 0;
+  try {
+    const actual = await (await pedir("object+json")).json();
+    const publicado = new DOMParser().parseFromString(await (await pedir("raw+json")).text(), "text/html").getElementById("datos");
+    if (publicado && (JSON.parse(publicado.textContent).version || 0) > anterior) return aviso("Hay una versión más nueva publicada. Esperá 2 minutos, recargá la página y volvé a hacer los cambios.");
+    D.version = Date.now();
+    const content = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob([generar()])); });
+    await pedir("object+json", {method:"PUT", body:JSON.stringify({message:"Actualizar catálogo", content, sha:actual.sha})});
+    try { $("recordar").checked ? localStorage.setItem("pedlarToken", token) : localStorage.removeItem("pedlarToken"); } catch {}
+    aviso("Listo. En 1 o 2 minutos se ve en la página.");
+  } catch (e) {
+    D.version = anterior;
+    aviso("No se pudo publicar (error " + e.message + "). Revisá la clave y sus permisos.");
+  } finally { $("publicar").disabled = false; }
 };
 ORIGINAL = FUENTE;
 const ver = () => $("admin").classList.toggle("ver", location.hash == "#admin");
