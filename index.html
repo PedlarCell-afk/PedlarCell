@@ -66,6 +66,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #bot{position:fixed;left:14px;bottom:16px;z-index:7;border-radius:30px}
 #chat{width:min(92vw,360px);max-height:80vh;overflow:auto}#charla p{background:#26262d;border-radius:10px;padding:8px 12px;margin:8px 0}#charla p.yo{background:var(--rojo);color:#fff;margin-left:40px}
 #rapidas{display:flex;flex-wrap:wrap;gap:6px}#rapidas button{padding:7px 10px;border-radius:20px;cursor:pointer}#pregunta{width:100%;padding:10px;font:inherit}
+.previas{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.previas span{display:grid;gap:4px}.previas img{width:80px;height:80px;object-fit:cover;border-radius:8px}
 </style>
 </head>
 <body>
@@ -130,6 +131,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <label>Nombre<input id="nNombre" placeholder="Nombre del producto"></label>
     <label>Precio en pesos<input id="nPrecio" type="number"></label>
     <label>Precio en dólares<input id="nUsd" type="number"></label>
+    <label>Fotos (hasta 4, podés elegir varias)<input id="nFotos" type="file" accept="image/*" multiple></label>
     <label>Descripción<textarea id="nDesc" rows="2"></textarea></label>
     <label><input type="checkbox" id="nDisp" checked> Visible en la página</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
@@ -229,13 +231,12 @@ function ficha(t, clave, i, campos){
   return `<article class="item">
     ${t.oferta ? `<span class="sello">OFERTA</span>` : ""}
     ${t.fotos[0] || clave == "telefonos" ? `<img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}">` : ""}
-    ${clave == "telefonos" && t.fotos[0] ? "" : `<h3>${esc(t.modelo)}</h3>`}
+    <h3>${esc(t.modelo)}</h3>
     <div class="precio">${ars(t) ? pesos(ars(t)) + " ARS" : "Consultar precio"}</div>
     ${ars(t) ? `<div class="usd">${enUsd(t)}</div>` : ""}
     ${clave == "telefonos" && detalle(t) ? `<div>${esc([t.estado, detalle(t)].filter(Boolean).join(", "))}</div>` : ""}
     <details><summary class="btn linea">${esc(window.ETQ?.vermas || "Ver más")}</summary>
       <div class="minis">${t.fotos.length > 1 ? t.fotos.map(f => `<img src="${f}" alt="Otra foto">`).join("") : ""}</div>
-      <h3>${esc(t.modelo)}</h3>
       <p>${Object.entries(campos).filter(([k]) => !["modelo","precio","marca","precioUsd"].includes(k) && t[k]).map(([k,n]) => `${n}: ${esc(t[k])}`).join("<br>")}</p>
     </details>
     <button class="btn" data-add="${clave}|${i}">${esc(window.ETQ?.agregar && window.ETQ.agregar != "Agregar a mi consulta" ? window.ETQ.agregar : "Agregar al carrito")}</button>
@@ -309,20 +310,26 @@ function panel(){
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))}</summary><fieldset data-i="${i}">
     ${[["disponible","Visible en la página"],["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${t[k]?"checked":""}> ${n}</label>`).join("")}
     ${Object.entries(campos).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
-    ${[0,1,2,3].map(n => `<label>Foto ${n+1}${t.fotos[n] ? ` <img src="${t.fotos[n]}" height="40" alt=""> <button data-quitar="${n}">Quitar</button>` : ""}<input type="file" accept="image/*" data-foto="${n}"></label>`).join("")}
+    <div style="grid-column:1/-1"><p>Fotos (${t.fotos.length} de 4). La primera es la portada.</p>
+      <div class="previas">${t.fotos.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-quitar="${n}">Quitar</button></span>`).join("")}</div>
+      ${t.fotos.length < 4 ? `<label>Agregar fotos (podés elegir varias)<input type="file" accept="image/*" multiple data-fotos></label>` : ""}</div>
     <button data-borrar>Eliminar</button></fieldset></details>`).join("");
 }
 $("marcador").onchange = $("buscar").oninput = () => panel();
 function achicar(file, tipo = "image/jpeg"){
   return new Promise(ok => { const im = new Image(); im.onload = () => {
-    const e = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    const e = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas");
     c.width = im.width * e; c.height = im.height * e; c.getContext("2d").drawImage(im,0,0,c.width,c.height);
     ok(c.toDataURL(tipo, .8)); }; im.src = URL.createObjectURL(file); });
 }
 $("fichas").onchange = async e => {
-  const t = D[actual().clave][e.target.closest("fieldset").dataset.i], {k, foto} = e.target.dataset;
+  const t = D[actual().clave][e.target.closest("fieldset").dataset.i], {k} = e.target.dataset;
   if (k) t[k] = e.target.type == "checkbox" ? e.target.checked : k.startsWith("precio") ? Number(e.target.value) : e.target.value;
-  if (foto && e.target.files[0]) { t.fotos[Math.min(foto, t.fotos.length)] = await achicar(e.target.files[0]); panel(); }
+  if ("fotos" in e.target.dataset) {
+    $("aviso").textContent = "Preparando fotos…";
+    for (const f of [...e.target.files].slice(0, 4 - t.fotos.length)) t.fotos.push(await achicar(f));
+    panel(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
+  }
   catalogo();
 };
 $("fichas").onclick = e => {
@@ -339,12 +346,15 @@ $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
   $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nDesc").value = t.descripcion || "";
 };
-$("nuevo").onclick = () => {
+$("nuevo").onclick = async () => {
   const clave = $("nCat").value, modelo = $("nNombre").value.trim();
   if (!modelo) return $("nMsg").textContent = "Escribí el nombre del producto.";
   const t = D[clave][$("nBase").value];
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
+  const nuevas = [];
+  for (const f of [...$("nFotos").files].slice(0, 4)) nuevas.push(await achicar(f));
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
   $("marcador").value = clave; $("buscar").value = ""; panel(); catalogo(); opciones();
+  $("nFotos").value = "";
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
 // deshacer
@@ -453,6 +463,19 @@ $("publicar").onclick = async () => {
       if (!r.ok) throw new Error("música " + r.status);
       D.musica = SB + "/storage/v1/object/public/medios/musica.mp3?v=" + Date.now(); cancion = null;
     }
+    const pendientes = listas.flatMap(l => D[l.clave]).flatMap(t => t.fotos.map((f,n) => [t,n,f])).filter(x => x[2].startsWith("data:image/"));
+    const subidas = new Map();
+    for (const [num, [t,n,f]] of pendientes.entries()) {
+      aviso(`Subiendo foto ${num+1} de ${pendientes.length}…`);
+      if (!subidas.has(f)) {
+        const archivo = await (await fetch(f)).blob(), nombre = "fotos/" + crypto.randomUUID() + ".jpg";
+        const r = await fetch(SB + "/storage/v1/object/medios/" + nombre, {method:"POST", headers:cab({"Content-Type":archivo.type}), body:archivo});
+        if (!r.ok) throw new Error("foto " + r.status);
+        subidas.set(f, SB + "/storage/v1/object/public/medios/" + nombre);
+      }
+      t.fotos[n] = subidas.get(f);
+    }
+    if (pendientes.length) { panel(); catalogo(); }
     const ahora_ = new Date().toISOString();
     const r = await fetch(SB + "/rest/v1/tienda?id=eq.1&actualizado=eq." + encodeURIComponent(marca_) + "&select=actualizado", {method:"PATCH", headers:cab({"Content-Type":"application/json", Prefer:"return=representation"}), body:JSON.stringify({datos:D, actualizado:ahora_})});
     if (!r.ok) throw new Error(r.status);
