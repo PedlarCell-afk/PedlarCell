@@ -114,11 +114,9 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 <section id="admin">
   <h2>Panel del local</h2>
   <form id="login" style="display:grid;gap:10px;max-width:360px">
-    <label>Usuario<input id="usuario" autocomplete="username" required></label>
-    <label>Contraseña<input id="contra" type="password" autocomplete="current-password" minlength="8" required></label>
-    <div id="primera"><p>Primera vez en este equipo: elegí tu usuario y una contraseña de 8 caracteres o más, y pegá la clave de GitHub.</p><label>Clave de GitHub<input id="token" type="password" autocomplete="off"></label></div>
+    <label>Email<input id="usuario" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="contra" type="password" autocomplete="current-password" required></label>
     <button class="btn">Ingresar</button>
-    <button class="btn linea" type="button" id="olvide">Olvidé mi contraseña</button>
     <p id="msg" role="status"></p>
   </form>
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button>
@@ -412,80 +410,60 @@ $("bajar").onclick = () => {
   a.download = "index.html"; a.click();
 };
 const API = "https://api.github.com/repos/pedlarcell-afk/PedlarCell/contents/index.html";
-let clave = "";
-const CAJA = "pedlarAcceso";
-const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const texto = b => btoa(String.fromCharCode(...new Uint8Array(b)));
-async function llave(sal){
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode($("usuario").value.trim().toLowerCase() + "\n" + $("contra").value), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2", salt:sal, iterations:310000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
-}
-const guardado = () => { try { return JSON.parse(localStorage.getItem(CAJA)); } catch { return null; } };
-function pantalla(){
-  $("primera").hidden = !!guardado(); $("olvide").hidden = !guardado();
-  $("dentro").hidden = !clave; $("login").style.display = clave ? "none" : "grid";
-}
+const SB = "https://dnflxnpnjixjynlsinyj.supabase.co", KEY = "sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV";
+let clave = "", marca_ = null;
+const cab = (extra = {}) => ({apikey:KEY, ...(clave ? {Authorization:"Bearer " + clave} : {}), ...extra});
+function pantalla(){ $("dentro").hidden = !clave; $("login").style.display = clave ? "none" : "grid"; }
 $("login").onsubmit = async e => {
   e.preventDefault();
-  const caja = guardado(), msg = t => $("msg").textContent = t;
-  msg("Verificando…");
+  $("msg").textContent = "Verificando…";
   try {
-    if (caja) {
-      const plano = await crypto.subtle.decrypt({name:"AES-GCM", iv:bytes(caja.iv)}, await llave(bytes(caja.sal)), bytes(caja.dato));
-      clave = new TextDecoder().decode(plano);
-    } else {
-      const t = $("token").value.trim();
-      const r = await fetch("https://api.github.com/repos/pedlarcell-afk/PedlarCell", {headers:{Authorization:"Bearer " + t}});
-      if (!t || !r.ok || !(await r.json()).permissions?.push) return msg("La clave de GitHub no es válida para esta página.");
-      const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-      const dato = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await llave(sal), new TextEncoder().encode(t));
-      clave = t;
-      try { localStorage.setItem(CAJA, JSON.stringify({sal:texto(sal), iv:texto(iv), dato:texto(dato)})); } catch {}
-    }
-    msg(""); $("contra").value = ""; $("token").value = ""; pantalla();
-  } catch { msg(caja ? "Usuario o contraseña incorrectos." : "No se pudo verificar. Revisá tu conexión."); }
+    const r = await fetch(SB + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({email:$("usuario").value.trim(), password:$("contra").value})});
+    if (!r.ok) return $("msg").textContent = "Email o contraseña incorrectos.";
+    clave = (await r.json()).access_token; $("msg").textContent = ""; $("contra").value = ""; pantalla();
+  } catch { $("msg").textContent = "No se pudo conectar. Revisá tu internet."; }
 };
-$("olvide").onclick = () => { try { localStorage.removeItem(CAJA); } catch {} $("msg").textContent = "Creá un usuario y contraseña nuevos."; pantalla(); };
 $("salir").onclick = () => { clave = ""; pantalla(); };
-try { localStorage.removeItem("pedlarToken"); } catch {}
-pantalla();
-for (const ev of ["change","click"]) $("dentro").addEventListener(ev, e => {
-  if (ev == "change" ? e.target.id != "recordar" : e.target.matches("#nuevo,#auto,[data-quitar],[data-borrar]")) $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
-});
-$("publicar").onclick = async () => {
-  const token = clave, aviso = t => $("aviso").textContent = t;
-  if (!token) return aviso("Ingresá primero.");
-  const pedir = async (tipo, extra = {}) => {
-    const r = await fetch(API, {cache:"no-store", ...extra, headers:{Authorization:"Bearer " + token, Accept:"application/vnd.github." + tipo}});
-    if (!r.ok) throw new Error(r.status);
-    return r;
-  };
-  $("publicar").disabled = true; aviso("Guardando…");
-  const anterior = D.version || 0;
+async function cargar(){
   try {
-    const actual = await (await pedir("object+json")).json();
-    const publicado = new DOMParser().parseFromString(await (await pedir("raw+json")).text(), "text/html").getElementById("datos");
-    if (publicado && (JSON.parse(publicado.textContent).version || 0) > anterior) return aviso("Hay una versión más nueva publicada. Esperá 2 minutos, recargá la página y volvé a hacer los cambios.");
-    D.version = Date.now();
-    const content = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob([generar()])); });
-    await pedir("object+json", {method:"PUT", body:JSON.stringify({message:"Actualizar catálogo", content, sha:actual.sha})});
-    if (cancion) {
-      aviso("Subiendo la música…");
-      const url = API.replace("index.html","musica.mp3"), cab = {Authorization:"Bearer " + token, Accept:"application/vnd.github.object+json"};
-      const previa = await fetch(url, {cache:"no-store", headers:cab});
-      const sha = previa.ok ? (await previa.json()).sha : undefined;
-      const datos = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(cancion); });
-      const r = await fetch(url, {method:"PUT", headers:cab, body:JSON.stringify({message:"Cambiar música", content:datos, sha})});
-      if (!r.ok) throw new Error("música " + r.status);
-      cancion = null;
+    const r = await fetch(SB + "/rest/v1/tienda?id=eq.1&select=datos,actualizado", {headers:cab(), cache:"no-store"});
+    if (!r.ok) throw 0;
+    const [fila] = await r.json();
+    marca_ = fila.actualizado;
+    const x = fila.datos;
+    if (x.telefonos) {
+      for (const {clave:k} of listas) D[k] = x[k] || [];
+      Object.assign(D.ed, x.ed);
+      if (x.dolar) { D.dolar = x.dolar; D.fecha = x.fecha; }
+      if (x.musica) $("musica").src = D.musica = x.musica;
+      historial.length = 0; ultimo = null;
+      aplicar(); editor(); catalogo(); panel(); opciones();
     }
-    aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". En 1 o 2 minutos se ven en la página.");
+  } catch { marca_ = null; }
+}
+pantalla();
+$("publicar").onclick = async () => {
+  const aviso = t => $("aviso").textContent = t;
+  if (!clave) return aviso("Ingresá primero.");
+  if (!marca_) return aviso("❌ No se pudo leer la base. Recargá la página antes de guardar.");
+  $("publicar").disabled = true; aviso("Guardando…");
+  try {
+    if (cancion) {
+      const r = await fetch(SB + "/storage/v1/object/medios/musica.mp3", {method:"POST", headers:cab({"Content-Type":"audio/mpeg", "x-upsert":"true"}), body:cancion});
+      if (!r.ok) throw new Error("música " + r.status);
+      D.musica = SB + "/storage/v1/object/public/medios/musica.mp3?v=" + Date.now(); cancion = null;
+    }
+    const ahora_ = new Date().toISOString();
+    const r = await fetch(SB + "/rest/v1/tienda?id=eq.1&actualizado=eq." + encodeURIComponent(marca_) + "&select=actualizado", {method:"PATCH", headers:cab({"Content-Type":"application/json", Prefer:"return=representation"}), body:JSON.stringify({datos:D, actualizado:ahora_})});
+    if (!r.ok) throw new Error(r.status);
+    const filas = await r.json();
+    if (!filas.length) return aviso("❌ No se guardó: hay una versión más nueva o tu sesión no tiene permiso. Recargá e ingresá de nuevo.");
+    marca_ = filas[0].actualizado;
+    aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". Se ven al recargar la página.");
   } catch (e) {
-    D.version = anterior;
-    aviso("❌ No se guardaron los cambios (error " + e.message + "). Revisá la clave y sus permisos.");
+    aviso("❌ No se guardaron los cambios (error " + e.message + "). Si pasó más de una hora, salí y volvé a ingresar.");
   } finally { $("publicar").disabled = false; }
 };
-ORIGINAL = FUENTE;
 // Editor de la página
 const E = D.ed ||= {t:{}, links:{}};
 E.wsp ||= "5493462575559"; E.color ||= "#e3202b";
@@ -543,7 +521,7 @@ $("editor").onchange = async e => {
 var original = [logo.src, muneco.src];
 aplicar(); editor();
 const ver = () => $("admin").classList.toggle("ver", location.hash == "#admin");
-addEventListener("hashchange", ver); ver(); panel(); catalogo(); traerDolar();
+addEventListener("hashchange", ver); ver(); panel(); catalogo(); cargar().then(traerDolar);
 </script>
 </body>
 </html>
