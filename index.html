@@ -67,6 +67,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #chat{width:min(92vw,360px);max-height:80vh;overflow:auto}#charla p{background:#26262d;border-radius:10px;padding:8px 12px;margin:8px 0}#charla p.yo{background:var(--rojo);color:#fff;margin-left:40px}
 #rapidas{display:flex;flex-wrap:wrap;gap:6px}#rapidas button{padding:7px 10px;border-radius:20px;cursor:pointer}#pregunta{width:100%;padding:10px;font:inherit}
 .previas{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.previas span{display:grid;gap:4px}.previas img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.fila .caja{flex:1;min-width:240px;margin:0}.fila>button{padding:15px 20px}#porMarca{padding:9px;font:inherit}[hidden]#porMarca,.alta label[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -125,12 +126,11 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
   <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
   <button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer último cambio</button>
-  <button class="btn" id="escanear" type="button">📷 Escanear código de barras</button>
-  <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
-  <details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
+  <div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <label>Categoría<select id="nCat"></select></label>
-    <label>Producto<select id="nBase"></select></label>
-    <label>Nombre<input id="nNombre" placeholder="Nombre del producto"></label>
+    <label>✏️ Nombre del producto (escribilo)<input id="nNombre" placeholder="Ej.: Samsung A15 o Funda silicona"></label>
+    <label id="nMarcaCaja">Marca<select id="nMarca"><option value="">Según el nombre</option></select></label>
+    <label>Copiar datos de uno ya cargado (opcional)<select id="nBase"></select></label>
     <label>Cantidad en stock<input id="nStock" type="number" min="0"></label>
     <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
     <label>Precio en pesos<input id="nPrecio" type="number"></label>
@@ -142,9 +142,10 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <label><input type="checkbox" id="nDisp" checked> Visible en la página</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
     <label><input type="checkbox" id="nOferta"> Oferta</label>
-    <button class="btn" type="button" id="nuevo">Guardar producto</button><p id="nMsg" role="status"></p></div></details>
+    <button class="btn" type="button" id="nuevo">Guardar producto</button><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
+  <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
   <h3>Productos cargados</h3>
-  <p><select id="marcador" aria-label="Categoría"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
+  <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
   <div id="fichas"></div>
   <button class="btn" id="bajar">Descargar copia de seguridad</button>
   <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div>
@@ -316,8 +317,11 @@ const actual = () => listas.find(l => l.clave == $("marcador").value);
 function panel(){
   $("dolar").value = D.dolar || "";
   const {clave, campos} = actual(), q = $("buscar").value.toLowerCase();
+  const esCel = clave == "telefonos", elegida = esCel ? $("porMarca").value : "";
+  $("porMarca").hidden = !esCel;
+  $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
-  $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))}</summary><fieldset data-i="${i}">
+  $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))}</summary><fieldset data-i="${i}">
     ${[["disponible","Visible en la página"],["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${t[k]?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
@@ -327,7 +331,7 @@ function panel(){
       ${t.fotos.length < 4 ? `<label>📸 Sacar foto<input type="file" accept="image/*" capture="environment" data-fotos></label><label>🖼️ Elegir de la galería<input type="file" accept="image/*" multiple data-fotos></label>` : ""}</div>
     <button data-borrar>Eliminar</button></fieldset></details>`).join("");
 }
-$("marcador").onchange = $("buscar").oninput = () => panel();
+$("marcador").onchange = $("porMarca").onchange = $("buscar").oninput = () => panel();
 function achicar(file, tipo = "image/jpeg"){
   return new Promise(ok => { const im = new Image(); im.onload = () => {
     const e = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas");
@@ -352,7 +356,8 @@ $("fichas").onclick = e => {
   panel(); catalogo();
 };
 $("nCat").innerHTML = $("marcador").innerHTML;
-const opciones = () => { $("nBase").innerHTML = '<option value="">Otro (escribir nombre)</option>' + D[$("nCat").value].map((t,i) => `<option value="${i}">${esc(t.modelo)} ${esc(detalle(t))}</option>`).join(""); };
+$("nMarca").innerHTML += MARCAS.map(m => `<option>${m}</option>`).join("");
+const opciones = () => { $("nMarcaCaja").hidden = $("nCat").value != "telefonos"; $("nBase").innerHTML = '<option value="">No copiar: es un producto nuevo</option>' + D[$("nCat").value].map((t,i) => `<option value="${i}">${esc(t.modelo)} ${esc(detalle(t))}</option>`).join(""); };
 $("nCat").onchange = opciones; opciones();
 $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
@@ -375,8 +380,8 @@ $("nuevo").onclick = async () => {
   const t = D[clave][$("nBase").value];
   await cola;
   const nuevas = [...pend];
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
-  $("marcador").value = clave; $("buscar").value = ""; panel(); catalogo(); opciones();
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
+  $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
   pend = []; previas();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
@@ -397,7 +402,7 @@ function leido(codigo){
       t.stock = Math.max(0, Number(t.stock || 0) + Number(e.target.dataset.s));
       pintar(); panel(); catalogo(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
     };
-    pintar(); $("marcador").value = clave; $("buscar").value = t.modelo; panel(); return;
+    pintar(); $("marcador").value = clave; $("buscar").value = t.modelo; $("porMarca").value = ""; panel(); return;
   }
   $("hallado").innerHTML = `<p>Código ${esc(codigo)} nuevo. Completá los datos y guardá el producto.</p>`;
   $("nCodigo").value = codigo; $("nStock").value = 1; $("altaCaja").open = true; $("nNombre").focus();
@@ -467,8 +472,9 @@ async function traerDolar(){
 $("auto").onclick = traerDolar;
 function generar(){
   const doc = new DOMParser().parseFromString(ORIGINAL, "text/html");
-  ["servicios","inicio","rubros","rapidas","nCat","nBase","catalogo","fichas","editor","marcas","lineas"].forEach(i => doc.getElementById(i).innerHTML = "");
+  ["servicios","inicio","rubros","rapidas","nCat","nBase","nMarca","porMarca","catalogo","fichas","editor","marcas","lineas"].forEach(i => doc.getElementById(i).innerHTML = "");
   doc.getElementById("pedido").textContent = "🛒 Carrito (0)"; doc.querySelectorAll("dialog").forEach(d => d.removeAttribute("open"));
+  doc.getElementById("nMarca").innerHTML = '<option value="">Según el nombre</option>';
   doc.getElementById("datos").textContent = JSON.stringify(D).replace(/</g,"\\u003c");
   return "<!doctype html>\n" + doc.documentElement.outerHTML;
 }
