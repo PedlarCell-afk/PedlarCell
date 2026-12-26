@@ -51,6 +51,7 @@ dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid #
 @media(max-width:520px){header{gap:8px}header .btn{padding:8px 10px;font-size:.85rem}.marca img{height:46px}}
 .btn.wsp{background:#128c3e;text-align:center}
 .guardar{position:sticky;bottom:0;background:var(--panel);border:1px solid #444;border-radius:10px;padding:12px;margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:4}#aviso{font-weight:700}
+#son{position:fixed;right:14px;bottom:80px;z-index:7;border-radius:30px;box-shadow:0 4px 14px #000}#son[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -59,6 +60,18 @@ dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid #
   <div class="acciones"><button class="btn linea" onclick="document.getElementById('pagos').showModal()">Métodos de pago</button>
   <a class="btn" href="https://wa.me/5493462575559" target="_blank" rel="noopener">WhatsApp</a></div>
 </header>
+<audio id="musica" src="musica.mp3" loop preload="none"></audio>
+<button class="btn" id="son" hidden aria-label="Activar sonido">🔇 Sonido off</button>
+<script>
+{
+  const audio = document.getElementById("musica"), boton = document.getElementById("son");
+  fetch("musica.mp3", {method:"HEAD"}).then(r => boton.hidden = !r.ok).catch(() => {});
+  audio.volume = 0.4;
+  boton.onclick = () => audio.paused ? audio.play() : audio.pause();
+  audio.onplay = () => { boton.textContent = "🔊 Sonido on"; boton.setAttribute("aria-label","Apagar sonido"); };
+  audio.onpause = () => { boton.textContent = "🔇 Sonido off"; boton.setAttribute("aria-label","Activar sonido"); };
+}
+</script>
 <dialog id="pagos">
   <h3>Métodos de pago</h3>
   <ul><li>💵 Efectivo</li><li>🏦 Transferencia</li><li>💲 Dólares</li><li>🪙 USDT</li><li>💳 Tarjeta de débito</li><li>💳 Tarjeta de crédito</li><li>📲 QR</li></ul>
@@ -340,6 +353,10 @@ $("publicar").onclick = async () => {
 };
 ORIGINAL = FUENTE;
 const ver = () => $("admin").classList.toggle("ver", location.hash == "#admin");
+addEventListener("hashchange", ver); ver(); panel(); catalogo(); traerDolar();
+</script>
+</body>
+</html>
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); traerDolar();
 </script>
 </body>
