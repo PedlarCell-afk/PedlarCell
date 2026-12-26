@@ -135,7 +135,9 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
     <label>Precio en pesos<input id="nPrecio" type="number"></label>
     <label>Precio en dólares<input id="nUsd" type="number"></label>
-    <label>Fotos (hasta 4, podés elegir varias)<input id="nFotos" type="file" accept="image/*" multiple></label>
+    <label>📸 Sacar foto con la cámara<input id="nCam" type="file" accept="image/*" capture="environment"></label>
+    <label>🖼️ Elegir de la galería (podés marcar varias)<input id="nFotos" type="file" accept="image/*" multiple></label>
+    <div id="nPrevias" class="previas"></div>
     <label>Descripción<textarea id="nDesc" rows="2"></textarea></label>
     <label><input type="checkbox" id="nDisp" checked> Visible en la página</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
@@ -322,7 +324,7 @@ function panel(){
     ${Object.entries(campos).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
     <div style="grid-column:1/-1"><p>Fotos (${t.fotos.length} de 4). La primera es la portada.</p>
       <div class="previas">${t.fotos.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-quitar="${n}">Quitar</button></span>`).join("")}</div>
-      ${t.fotos.length < 4 ? `<label>Agregar fotos (podés elegir varias)<input type="file" accept="image/*" multiple data-fotos></label>` : ""}</div>
+      ${t.fotos.length < 4 ? `<label>📸 Sacar foto<input type="file" accept="image/*" capture="environment" data-fotos></label><label>🖼️ Elegir de la galería<input type="file" accept="image/*" multiple data-fotos></label>` : ""}</div>
     <button data-borrar>Eliminar</button></fieldset></details>`).join("");
 }
 $("marcador").onchange = $("buscar").oninput = () => panel();
@@ -356,15 +358,26 @@ $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
   $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
 };
+let pend = [];
+const previas = () => { $("nPrevias").innerHTML = pend.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-n="${n}">Quitar</button></span>`).join(""); };
+$("nPrevias").onclick = e => { if (e.target.dataset.n) { pend.splice(e.target.dataset.n,1); previas(); } };
+let cola = Promise.resolve();
+$("nCam").onchange = $("nFotos").onchange = e => {
+  const archivos = [...e.target.files]; e.target.value = "";
+  cola = cola.then(async () => {
+    for (const f of archivos) if (pend.length < 4) pend.push(await achicar(f));
+    previas(); $("nMsg").textContent = `${pend.length} de 4 fotos listas.`;
+  });
+};
 $("nuevo").onclick = async () => {
   const clave = $("nCat").value, modelo = $("nNombre").value.trim();
   if (!modelo) return $("nMsg").textContent = "Escribí el nombre del producto.";
   const t = D[clave][$("nBase").value];
-  const nuevas = [];
-  for (const f of [...$("nFotos").files].slice(0, 4)) nuevas.push(await achicar(f));
+  await cola;
+  const nuevas = [...pend];
   D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
   $("marcador").value = clave; $("buscar").value = ""; panel(); catalogo(); opciones();
-  $("nFotos").value = "";
+  pend = []; previas();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
 // escáner de códigos de barras
