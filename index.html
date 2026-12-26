@@ -52,6 +52,7 @@ dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid #
 .btn.wsp{background:#128c3e;text-align:center}
 .guardar{position:sticky;bottom:0;background:var(--panel);border:1px solid #444;border-radius:10px;padding:12px;margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:4}#aviso{font-weight:700}
 #son{position:fixed;right:14px;bottom:80px;z-index:7;border-radius:30px;box-shadow:0 4px 14px #000}#son[hidden]{display:none}
+#editor{display:grid;gap:10px;margin:14px 0}#editor textarea,#editor input{width:100%;padding:8px;font:inherit}#editor img{height:60px;display:block}
 </style>
 </head>
 <body>
@@ -61,11 +62,10 @@ dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid #
   <a class="btn" href="https://wa.me/5493462575559" target="_blank" rel="noopener">WhatsApp</a></div>
 </header>
 <audio id="musica" src="musica.mp3" loop preload="none"></audio>
-<button class="btn" id="son" hidden aria-label="Activar sonido">🔇 Sonido off</button>
+<button class="btn" id="son" aria-label="Activar sonido">🔇 Sonido off</button>
 <script>
 {
   const audio = document.getElementById("musica"), boton = document.getElementById("son");
-  fetch("musica.mp3", {method:"HEAD"}).then(r => boton.hidden = !r.ok).catch(() => {});
   audio.volume = 0.4;
   boton.onclick = () => audio.paused ? audio.play() : audio.pause();
   audio.onplay = () => { boton.textContent = "🔊 Sonido on"; boton.setAttribute("aria-label","Apagar sonido"); };
@@ -105,6 +105,7 @@ dialog{margin:auto;background:var(--panel);color:var(--texto);border:1px solid #
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button>
 
   <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
+  <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
   <h3>Celulares</h3><div id="fichas"></div>
   <button class="btn linea" id="nuevo">Agregar celular</button><h3 style="margin-top:28px">PC y notebooks</h3><div id="fichasPc"></div><button class="btn linea" id="nuevaPc">Agregar PC o notebook</button> <button class="btn" id="bajar">Descargar copia de seguridad</button>
   <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div>
@@ -181,16 +182,16 @@ function dibujar(id, lista){
   lista.forEach(([icono, nombre, texto]) => {
     const item = document.createElement("article");
     item.className = "item";
-    item.innerHTML = `<span aria-hidden="true">${icono}</span><h3>${nombre}</h3><p>${texto}</p><button class="btn linea" aria-pressed="false">Agregar a mi consulta</button>`;
+    item.innerHTML = `<span aria-hidden="true">${icono}</span><h3>${nombre}</h3><p>${texto}</p><button class="btn linea" aria-pressed="false">${window.ETQ?.agregar || "Agregar a mi consulta"}</button>`;
     const boton = item.querySelector("button");
     boton.onclick = () => {
       const activo = !elegidos.has(nombre);
       activo ? elegidos.add(nombre) : elegidos.delete(nombre);
       boton.setAttribute("aria-pressed", activo);
-      boton.textContent = activo ? "Agregado (quitar)" : "Agregar a mi consulta";
+      boton.textContent = activo ? "Agregado (quitar)" : window.ETQ?.agregar || "Agregar a mi consulta";
       pedido.hidden = !elegidos.size;
       pedido.textContent = `Consultar por WhatsApp (${elegidos.size})`;
-      pedido.href = "https://wa.me/5493462575559?text=" + encodeURIComponent("Hola Pedlar Cell, quiero consultar por:\n- " + [...elegidos].join("\n- "));
+      pedido.href = "https://wa.me/" + (window.WSP || "5493462575559") + "?text=" + encodeURIComponent("Hola Pedlar Cell, quiero consultar por:\n- " + [...elegidos].join("\n- "));
     };
     document.getElementById(id).append(item);
   });
@@ -217,17 +218,17 @@ function catalogo(){
     ${t.fotos[0] ? `<img class="foto" src="${t.fotos[0]}" alt="${esc(t.modelo)}">` : `<h3>${esc(t.modelo)}</h3>`}
     <div class="precio">$ ${Number(t.precio).toLocaleString("es-AR")} ARS</div>
     <div class="usd">US$ ${D.dolar ? Math.round(t.precio / D.dolar) : "consultar"}</div>
-    <details><summary class="btn">Ver más</summary>
+    <details><summary class="btn">${esc(window.ETQ?.vermas || "Ver más")}</summary>
       <div class="minis">${t.fotos.length > 1 ? t.fotos.map(f => `<img src="${f}" alt="Otra foto">`).join("") : ""}</div>
       <h3>${esc(t.modelo)}</h3>
       <p>${Object.entries(campos).filter(([k]) => k != "modelo" && k != "precio").map(([k,n]) => `${n}: ${esc(t[k] || "consultar")}`).join("<br>")}</p>
     </details>
-    <a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=${encodeURIComponent("Hola, me interesa: " + t.modelo)}">Consultar por WhatsApp</a></article>`).join("") || `<p>${vacio}</p>`;
+    <a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/${window.WSP || "5493462575559"}?text=${encodeURIComponent("Hola, me interesa: " + t.modelo)}">${esc(window.ETQ?.consultar || "Consultar por WhatsApp")}</a></article>`).join("") || `<p>${vacio}</p>`;
 }
 for (const {clave} of listas) $(clave).onclick = e => {
   if (e.target.closest(".minis img")) e.target.closest(".item").querySelector(".foto").src = e.target.src;
   const s = e.target.closest("summary");
-  if (s) s.textContent = s.parentElement.open ? "Ver más" : "Ver menos";
+  if (s) s.textContent = s.parentElement.open ? window.ETQ?.vermas || "Ver más" : window.ETQ?.vermenos || "Ver menos";
 };
 function panel(){
   $("dolar").value = D.dolar || "";
@@ -237,11 +238,11 @@ function panel(){
     ${[0,1,2,3].map(n => `<label>Foto ${n+1}${t.fotos[n] ? ` <img src="${t.fotos[n]}" height="40" alt=""> <button data-quitar="${n}">Quitar</button>` : ""}<input type="file" accept="image/*" data-foto="${n}"></label>`).join("")}
     <button data-borrar>Eliminar</button></fieldset>`).join("");
 }
-function achicar(file){
+function achicar(file, tipo = "image/jpeg"){
   return new Promise(ok => { const im = new Image(); im.onload = () => {
     const e = Math.min(1, 700 / Math.max(im.width, im.height)), c = document.createElement("canvas");
     c.width = im.width * e; c.height = im.height * e; c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-    ok(c.toDataURL("image/jpeg", .8)); }; im.src = URL.createObjectURL(file); });
+    ok(c.toDataURL(tipo, .8)); }; im.src = URL.createObjectURL(file); });
 }
 for (const {clave, fichas} of listas) {
   $(fichas).onchange = async e => {
@@ -345,6 +346,16 @@ $("publicar").onclick = async () => {
     D.version = Date.now();
     const content = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(new Blob([generar()])); });
     await pedir("object+json", {method:"PUT", body:JSON.stringify({message:"Actualizar catálogo", content, sha:actual.sha})});
+    if (cancion) {
+      aviso("Subiendo la música…");
+      const url = API.replace("index.html","musica.mp3"), cab = {Authorization:"Bearer " + token, Accept:"application/vnd.github.object+json"};
+      const previa = await fetch(url, {cache:"no-store", headers:cab});
+      const sha = previa.ok ? (await previa.json()).sha : undefined;
+      const datos = await new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(cancion); });
+      const r = await fetch(url, {method:"PUT", headers:cab, body:JSON.stringify({message:"Cambiar música", content:datos, sha})});
+      if (!r.ok) throw new Error("música " + r.status);
+      cancion = null;
+    }
     aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". En 1 o 2 minutos se ven en la página.");
   } catch (e) {
     D.version = anterior;
@@ -352,11 +363,62 @@ $("publicar").onclick = async () => {
   } finally { $("publicar").disabled = false; }
 };
 ORIGINAL = FUENTE;
+// Editor de la página
+const E = D.ed ||= {t:{}, links:{}};
+E.wsp ||= "5493462575559"; E.color ||= "#e3202b";
+E.etq ||= {agregar:"Agregar a mi consulta", vermas:"Ver más", vermenos:"Ver menos", consultar:"Consultar por WhatsApp"};
+E.cinta ||= "Celulares ◆ Reparaciones ◆ PC y notebooks ◆ Accesorios ◆ ";
+E.productos ||= productos.map(f => [...f]); E.servicios ||= servicios.map(f => [...f]);
+E.pagos ||= [...document.querySelectorAll("#pagos li")].map(l => l.textContent);
+const textos = [...document.querySelectorAll("header .btn, .marca, .hero h1, .hero p, .hero .btn, section:not(#admin) h2, #local p, #local .btn, footer p, footer a:not([href='#admin']), #pagos h3, #pagos button")].filter(el => !el.matches(".marca") || !el.querySelector("img"));
+const base = textos.map(el => ({x:el.innerText.trim(), href:el.getAttribute("href")}));
+const logo = document.querySelector(".marca img"), muneco = document.querySelector(".muneco");
+function aplicar(){
+  window.ETQ = E.etq; window.WSP = E.wsp.replace(/\D/g,"");
+  textos.forEach((el,i) => { if (E.t[i] != null) el.innerText = E.t[i]; if (E.links[i]) el.href = E.links[i]; });
+  document.querySelectorAll("a[href^='https://wa.me/']").forEach(a => a.href = a.href.replace(/wa\.me\/\d+/, "wa.me/" + window.WSP));
+  document.documentElement.style.setProperty("--rojo", E.color);
+  if (E.logo) logo.src = E.logo;
+  if (E.muneco) muneco.src = E.muneco;
+  $("cinta").textContent = E.cinta.repeat(8);
+  $("pagos").querySelector("ul").innerHTML = E.pagos.map(p => `<li>${esc(p)}</li>`).join("");
+  elegidos.clear(); pedido.hidden = true;
+  for (const k of ["productos","servicios"]) { $(k).innerHTML = ""; dibujar(k, E[k].map(f => f.map(esc))); }
+}
+let cancion = null;
+function editor(){
+  const campo = (n, attr, v) => `<label>${n}<textarea rows="2" ${attr}>${esc(v)}</textarea></label>`;
+  $("editor").innerHTML = `
+    <label>Logo <img src="${logo.src}" alt=""><input type="file" accept="image/*" data-img="logo"></label>
+    <label>Muñeco <img src="${muneco.src}" alt=""><input type="file" accept="image/*" data-img="muneco"></label>
+    <label>Música (MP3, hasta 25 MB)<input type="file" accept=".mp3,audio/mpeg" id="mp3"></label>
+    <label>Color principal<input type="color" data-e="color" value="${E.color}"></label>
+    ${campo("WhatsApp (con 549 y sin espacios)", 'data-e="wsp"', E.wsp)}
+    ${campo("Cinta animada", 'data-e="cinta"', E.cinta)}
+    ${base.map((b,i) => campo("Texto: " + esc(b.x.slice(0,30)), `data-t="${i}"`, E.t[i] ?? b.x) + (b.href?.startsWith("http") && !b.href.includes("wa.me") ? campo("Enlace de ese botón", `data-l="${i}"`, E.links[i] || b.href) : "")).join("")}
+    ${Object.entries(E.etq).map(([k,v]) => campo("Botón: " + k, `data-b="${k}"`, v)).join("")}
+    ${campo("Métodos de pago (uno por línea)", 'data-pagos', E.pagos.join("\n"))}
+    ${["productos","servicios"].map(k => campo(`Lista de ${k} (una línea por ítem: ícono | título | descripción)`, `data-lista="${k}"`, E[k].map(f => f.join(" | ")).join("\n"))).join("")}`;
+}
+$("editor").onchange = async e => {
+  const {img, e:clavE, t, l, b, lista} = e.target.dataset, v = e.target.value;
+  if (e.target.id == "mp3") {
+    const f = e.target.files[0];
+    if (f && (f.size > 25e6 || !/\.mp3$/i.test(f.name))) { e.target.value = ""; cancion = null; $("aviso").textContent = "❌ Elegí un MP3 de menos de 25 MB."; return; }
+    cancion = f || null; if (f) $("musica").src = URL.createObjectURL(f);
+    return;
+  }
+  if (img) { if (!e.target.files[0]) return; E[img] = await achicar(e.target.files[0], "image/png"); }
+  if (clavE) E[clavE] = v;
+  if (t) E.t[t] = v;
+  if (l) E.links[l] = v;
+  if (b) E.etq[b] = v;
+  if ("pagos" in e.target.dataset) E.pagos = v.split("\n").filter(x => x.trim());
+  if (lista) E[lista] = v.split("\n").filter(x => x.trim()).map(x => { const p = x.split("|").map(s => s.trim()); return [p[0] || "", p[1] || "", p[2] || ""]; });
+  aplicar(); catalogo();
+};
+aplicar(); editor();
 const ver = () => $("admin").classList.toggle("ver", location.hash == "#admin");
-addEventListener("hashchange", ver); ver(); panel(); catalogo(); traerDolar();
-</script>
-</body>
-</html>
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); traerDolar();
 </script>
 </body>
