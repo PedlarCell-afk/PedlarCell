@@ -125,10 +125,14 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
   <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
   <button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer último cambio</button>
-  <details class="caja"><summary>➕ Agregar producto</summary><div class="alta">
+  <button class="btn" id="escanear" type="button">📷 Escanear código de barras</button>
+  <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
+  <details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <label>Categoría<select id="nCat"></select></label>
     <label>Producto<select id="nBase"></select></label>
     <label>Nombre<input id="nNombre" placeholder="Nombre del producto"></label>
+    <label>Cantidad en stock<input id="nStock" type="number" min="0"></label>
+    <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
     <label>Precio en pesos<input id="nPrecio" type="number"></label>
     <label>Precio en dólares<input id="nUsd" type="number"></label>
     <label>Fotos (hasta 4, podés elegir varias)<input id="nFotos" type="file" accept="image/*" multiple></label>
@@ -227,6 +231,8 @@ const dibujo = t => {
   const c = TONOS[(t.color || "").split(" ")[0].toLowerCase()] || "#888";
   return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" fill="#fff"/><rect x="55" y="15" width="90" height="190" rx="18" fill="${c}" stroke="#555" stroke-width="3"/><rect x="66" y="27" width="32" height="36" rx="9" fill="#444"/><circle cx="76" cy="37" r="6"/><circle cx="88" cy="53" r="6"/><text x="100" y="232" font-family="Arial" font-size="15" text-anchor="middle">${esc(t.modelo)}</text><text x="100" y="250" font-family="Arial" font-size="11" fill="#777" text-anchor="middle">Imagen ilustrativa</text></svg>`);
 };
+const hayStock = t => t.stock === undefined || t.stock === "" || t.stock > 0;
+const tope = t => t.stock === undefined || t.stock === "" ? 99 : t.stock;
 function ficha(t, clave, i, campos){
   return `<article class="item">
     ${t.oferta ? `<span class="sello">OFERTA</span>` : ""}
@@ -239,7 +245,8 @@ function ficha(t, clave, i, campos){
       <div class="minis">${t.fotos.length > 1 ? t.fotos.map(f => `<img src="${f}" alt="Otra foto">`).join("") : ""}</div>
       <p>${Object.entries(campos).filter(([k]) => !["modelo","precio","marca","precioUsd"].includes(k) && t[k]).map(([k,n]) => `${n}: ${esc(t[k])}`).join("<br>")}</p>
     </details>
-    <button class="btn" data-add="${clave}|${i}">${esc(window.ETQ?.agregar && window.ETQ.agregar != "Agregar a mi consulta" ? window.ETQ.agregar : "Agregar al carrito")}</button>
+    ${hayStock(t) ? "" : "<strong>Sin stock</strong>"}${t.stock > 0 ? `<div>Stock: ${t.stock}</div>` : ""}
+    <button class="btn" ${hayStock(t) ? "" : "disabled"} data-add="${clave}|${i}">${esc(window.ETQ?.agregar && window.ETQ.agregar != "Agregar a mi consulta" ? window.ETQ.agregar : "Agregar al carrito")}</button>
     <a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + t.modelo + (detalle(t) ? " (" + detalle(t) + ")" : ""))}">${esc(window.ETQ?.consultar || "Consultar por WhatsApp")}</a></article>`;
 }
 function catalogo(){
@@ -291,12 +298,13 @@ $("catalogo").onclick = $("inicio").onclick = e => {
   const add = e.target.dataset.add;
   if (!add) return;
   const [k,i] = add.split("|"), t = D[k][i];
+  if ((carrito.get(t) || 0) >= tope(t)) return e.target.textContent = "No hay más stock";
   carrito.set(t, (carrito.get(t) || 0) + 1); verCarrito(); e.target.textContent = "Agregado ✓";
 };
 $("lineas").onclick = e => {
   if (!e.target.dataset.q) return;
   const [i,d] = e.target.dataset.q.split("|").map(Number), t = [...carrito.keys()][i], c = carrito.get(t) + d;
-  c > 0 ? carrito.set(t,c) : carrito.delete(t); verCarrito();
+  c > 0 ? carrito.set(t, Math.min(c, tope(t))) : carrito.delete(t); verCarrito();
 };
 $("abrir").onclick = () => $("menu").showModal();
 $("pedido").onclick = () => { verCarrito(); $("carro").showModal(); };
@@ -309,6 +317,8 @@ function panel(){
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))}</summary><fieldset data-i="${i}">
     ${[["disponible","Visible en la página"],["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${t[k]?"checked":""}> ${n}</label>`).join("")}
+    <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
+    <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
     ${Object.entries(campos).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
     <div style="grid-column:1/-1"><p>Fotos (${t.fotos.length} de 4). La primera es la portada.</p>
       <div class="previas">${t.fotos.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-quitar="${n}">Quitar</button></span>`).join("")}</div>
@@ -324,7 +334,7 @@ function achicar(file, tipo = "image/jpeg"){
 }
 $("fichas").onchange = async e => {
   const t = D[actual().clave][e.target.closest("fieldset").dataset.i], {k} = e.target.dataset;
-  if (k) t[k] = e.target.type == "checkbox" ? e.target.checked : k.startsWith("precio") ? Number(e.target.value) : e.target.value;
+  if (k) t[k] = e.target.type == "checkbox" ? e.target.checked : k == "stock" ? (e.target.value === "" ? "" : Number(e.target.value)) : k.startsWith("precio") ? Number(e.target.value) : e.target.value;
   if ("fotos" in e.target.dataset) {
     $("aviso").textContent = "Preparando fotos…";
     for (const f of [...e.target.files].slice(0, 4 - t.fotos.length)) t.fotos.push(await achicar(f));
@@ -344,7 +354,7 @@ const opciones = () => { $("nBase").innerHTML = '<option value="">Otro (escribir
 $("nCat").onchange = opciones; opciones();
 $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
-  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nDesc").value = t.descripcion || "";
+  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
 };
 $("nuevo").onclick = async () => {
   const clave = $("nCat").value, modelo = $("nNombre").value.trim();
@@ -352,11 +362,46 @@ $("nuevo").onclick = async () => {
   const t = D[clave][$("nBase").value];
   const nuevas = [];
   for (const f of [...$("nFotos").files].slice(0, 4)) nuevas.push(await achicar(f));
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
   $("marcador").value = clave; $("buscar").value = ""; panel(); catalogo(); opciones();
   $("nFotos").value = "";
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
+// escáner de códigos de barras
+let lector = null;
+async function cerrarCamara(){
+  const l = lector; lector = null;
+  if (l) { try { await l.stop(); l.clear(); } catch {} }
+  $("escanear").textContent = "📷 Escanear código de barras";
+}
+function leido(codigo){
+  for (const {clave, titulo} of listas) {
+    const t = D[clave].find(x => x.codigo === codigo);
+    if (!t) continue;
+    const pintar = () => { $("hallado").innerHTML = `<p><strong>${esc(t.modelo)} ${esc(detalle(t))}</strong> (${titulo}). Stock: ${t.stock === "" || t.stock === undefined ? "sin cargar" : t.stock}</p><button class="btn" type="button" data-s="1">Sumar 1</button> <button class="btn linea" type="button" data-s="-1">Vendí 1</button>`; };
+    $("hallado").onclick = e => {
+      if (!e.target.dataset.s) return;
+      t.stock = Math.max(0, Number(t.stock || 0) + Number(e.target.dataset.s));
+      pintar(); panel(); catalogo(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
+    };
+    pintar(); $("marcador").value = clave; $("buscar").value = t.modelo; panel(); return;
+  }
+  $("hallado").innerHTML = `<p>Código ${esc(codigo)} nuevo. Completá los datos y guardá el producto.</p>`;
+  $("nCodigo").value = codigo; $("nStock").value = 1; $("altaCaja").open = true; $("nNombre").focus();
+}
+$("escanear").onclick = async () => {
+  if (lector) return cerrarCamara();
+  try {
+    if (!window.Html5Qrcode) await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; s.onload = ok; s.onerror = mal; document.body.append(s); });
+    lector = new Html5Qrcode("lector");
+    $("escanear").textContent = "✕ Cerrar cámara"; $("hallado").textContent = "Apuntá al código de barras.";
+    await lector.start({facingMode:"environment"}, {fps:10, qrbox:{width:260, height:140}}, async codigo => {
+      if (!lector) return;
+      await cerrarCamara(); leido(codigo);
+    }, () => {});
+  } catch { await cerrarCamara(); $("hallado").textContent = "No se pudo abrir la cámara. Permití el acceso o escribí el código a mano."; }
+};
+$("salir").addEventListener("click", cerrarCamara);
 // deshacer
 var historial = [], ultimo;
 function foto_(){ return JSON.stringify([listas.map(l => D[l.clave]), D.ed]); }
