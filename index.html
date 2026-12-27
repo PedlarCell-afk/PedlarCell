@@ -79,6 +79,15 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #paso{min-height:250px;text-align:center;animation:entra .5s}#paso .icono{font-size:3.5rem}#paso .ej{background:#fff;color:#111;border-radius:8px;padding:10px;margin-top:12px;text-align:left;white-space:pre-line}
 @keyframes entra{from{opacity:0;transform:translateX(30px)}}.controles{display:flex;gap:10px;justify-content:center}.controles button{padding:9px 14px;cursor:pointer}
 .item span.sello{font-size:.9rem}.item span.btn{font-size:1rem;text-align:center}
+#barraInf{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:#141418;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom)}
+#barraInf>a,#barraInf>button{position:static;flex:1;max-width:150px;min-width:0;margin:0;padding:10px 2px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--texto);font:700 .72rem Archivo,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+#barraInf>[hidden]{display:none}footer{padding-bottom:90px}.guardar{bottom:60px}
+#filtros{display:grid;gap:8px;margin-bottom:20px}#filtros input{width:100%;padding:12px;font:inherit;border-radius:8px;border:1px solid #444}#filtros div{display:flex;gap:6px;flex-wrap:wrap}#filtros select{flex:1 1 30%;min-width:0;padding:8px;border-radius:20px;font:inherit;font-size:.85rem}
+.btn.ancho{width:100%}#inicio .grilla .item h3{font-size:.95rem;margin:0}#resultados[hidden]{display:none}
+@media(max-width:700px){section{padding-left:12px;padding-right:12px}
+.grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grilla .item{padding:10px;gap:6px;overflow-wrap:anywhere;font-size:.82rem}
+.grilla .foto{height:140px}.grilla .item h3{font-size:.95rem;line-height:1.25}.grilla .precio{font-size:1.05rem}.grilla .usd{font-size:.9rem}.grilla .item .btn{padding:8px 4px;font-size:.78rem}.grilla .minis img{width:28px;height:28px}
+#rubros{display:flex;overflow-x:auto}#rubros .item{flex:0 0 104px;text-align:center;align-items:center}#rubros span{font-size:1.6rem}#rubros h3{font-size:.75rem;overflow-wrap:normal}#rubros strong{display:none}}
 </style>
 </head>
 <body>
@@ -176,7 +185,12 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   </div>
 </section>
 
-<section id="productos"><p id="cotiz"></p><h2>Productos</h2><div id="inicio"></div><h3 style="margin:30px 0 12px">Catálogo por categoría</h3><div class="grilla" id="rubros"></div><div id="catalogo"></div></section>
+<section id="productos"><p id="cotiz"></p><h2>Productos</h2><div id="filtros" role="search">
+    <input id="fTexto" type="search" placeholder="🔍 Buscar modelo o producto" aria-label="Buscar">
+    <div><select id="fMarca" aria-label="Marca"><option value="">Marca</option></select><select id="fPrecio" aria-label="Precio máximo"><option value="">Precio</option><option value="200000">Hasta $200.000</option><option value="500000">Hasta $500.000</option><option value="1000000">Hasta $1.000.000</option></select><select id="fMemoria" aria-label="Memoria"><option value="">Memoria</option></select><select id="fEstado" aria-label="Estado"><option value="">Estado</option><option value="nuevo">Nuevo</option><option value="usado">Usado</option></select><select id="fOrden" aria-label="Ordenar"><option value="">Ordenar</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
+  </div>
+  <div id="resultados" hidden></div>
+  <div id="inicio"></div><h3 id="tituloCat" style="margin:30px 0 12px">Catálogo por categoría</h3><div class="grilla" id="rubros"></div><div id="catalogo"></div></section>
 
 <section id="market" data-fijo>
   <h2>Market Place</h2>
@@ -251,6 +265,7 @@ const marcaDe = t => {
   return MARCAS.find(x => m.startsWith(x.toLowerCase())) || (m.startsWith("redmi") ? "Xiaomi" : "Otras marcas");
 };
 const carrito = new Map();
+const verTodo = {};
 const pesos = n => "$ " + Number(n).toLocaleString("es-AR");
 const ars = t => t.precioUsd ? Math.round(t.precioUsd * D.dolar) : t.precio;
 const enUsd = t => t.precioUsd ? "US$ " + t.precioUsd.toLocaleString("es-AR") : usd(t.precio);
@@ -299,12 +314,14 @@ function catalogo(){
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
   const destacados = (titulo, campo, id) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => t.disponible && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
-    return l ? `<div id="${id}"><h3>${titulo}</h3><div class="grilla">${l}</div></div>` : "";
+    const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
+    return l ? `<div id="${id}"><h3>${titulo}</h3><div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
   $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Disponibles para retiro inmediato o envío", "retiro", "retiro");
   if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
   anotar();
   vista();
+  filtrar();
 }
 function vista(){
   const x = location.hash.slice(1), cat = x.startsWith("marca-") ? "cat-telefonos" : x.startsWith("cat-") ? x : "";
@@ -313,6 +330,28 @@ function vista(){
   if (x == "productos" || x == "servicio" || cat) requestAnimationFrame(() => $(x)?.scrollIntoView());
 }
 addEventListener("hashchange", vista);
+function filtrar(){
+  const todos = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => ({t, clave, i, campos}))).filter(x => x.t.disponible);
+  const llenar = (id, valores, titulo) => { const v = $(id).value; $(id).innerHTML = `<option value="">${titulo}</option>` + valores.map(x => `<option>${esc(x)}</option>`).join(""); $(id).value = valores.includes(v) ? v : ""; };
+  llenar("fMarca", MARCAS.filter(m => todos.some(x => x.clave == "telefonos" && marcaDe(x.t) == m)), "Marca");
+  llenar("fMemoria", [...new Set(todos.map(x => x.t.memoria).filter(Boolean))].sort((a,b) => parseFloat(a) * (/TB/i.test(a) ? 1024 : 1) - parseFloat(b) * (/TB/i.test(b) ? 1024 : 1)), "Memoria");
+  const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const q = norm($("fTexto").value).split(" ").filter(Boolean), marca = $("fMarca").value, max = Number($("fPrecio").value), mem = $("fMemoria").value, est = $("fEstado").value, orden = Number($("fOrden").value);
+  const activo = q.length || marca || max || mem || est || orden;
+  $("resultados").hidden = !activo;
+  for (const id of ["tituloCat","rubros","catalogo"]) $(id).style.display = activo ? "none" : "";
+  $("inicio").style.display = activo ? "none" : "";
+  if (!activo) return $("resultados").innerHTML = "";
+  const l = todos.filter(({t, clave}) => {
+    const texto = norm([t.modelo, t.descripcion, t.color, t.memoria, listas.find(x => x.clave == clave).titulo].join(" "));
+    return q.every(p => texto.includes(p)) && (!marca || (clave == "telefonos" && marcaDe(t) == marca)) && (!max || (ars(t) > 0 && ars(t) <= max))
+      && (!mem || t.memoria == mem) && (!est || norm(t.estado).startsWith(est));
+  });
+  if (orden) l.sort((a,b) => ((ars(a.t) || 1e12) - (ars(b.t) || 1e12)) * orden);
+  $("resultados").innerHTML = `<p>${l.length} resultado(s) <button type="button" class="btn linea" id="limpiar">Borrar filtros</button></p><div class="grilla">${l.map(x => ficha(x.t, x.clave, x.i, x.campos)).join("")}</div>`;
+}
+$("filtros").oninput = filtrar;
+$("resultados").addEventListener("click", e => { if (e.target.id == "limpiar") { for (const c of $("filtros").querySelectorAll("input,select")) c.value = ""; filtrar(); } });
 function verCarrito(){
   let total = 0, n = 0, pedido = "Hola Pedlar Cell, quiero hacer este pedido:";
   $("lineas").innerHTML = [...carrito].map(([t,c], i) => {
@@ -324,7 +363,9 @@ function verCarrito(){
   if (total) pedido += `\nTotal: ${pesos(total)} (${usd(total)})`;
   $("enviar").hidden = !n; $("enviar").href = wa(pedido); $("pedido").textContent = `🛒 Carrito (${n})`;
 }
-$("catalogo").onclick = $("inicio").onclick = e => {
+$("catalogo").onclick = $("inicio").onclick = $("resultados").onclick = e => {
+  const todo = e.target.dataset.todo;
+  if (todo) { verTodo[todo] = !verTodo[todo]; catalogo(); if (!verTodo[todo]) $(todo).scrollIntoView(); return; }
   if (e.target.closest(".minis img")) e.target.closest(".item").querySelector(".foto").src = e.target.src;
   const add = e.target.dataset.add;
   if (!add) return;
@@ -840,6 +881,15 @@ $("cotForm").onsubmit = e => {
 };
 const ver = () => $("admin").classList.toggle("ver", location.hash == "#admin");
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); cargar().then(traerDolar);
+</script>
+<script>
+{
+  const barra = document.createElement("nav");
+  barra.id = "barraInf";
+  const enlace = (href, icono, texto) => { const a = document.createElement("a"); a.href = href; a.textContent = icono + " " + texto; return a; };
+  barra.append(enlace("#bienvenida","🏠","Inicio"), enlace("#market","🤝","Market"), document.getElementById("pedido"), document.getElementById("bot"), document.getElementById("son"));
+  document.body.append(barra);
+}
 </script>
 </body>
 </html>
