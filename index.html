@@ -97,6 +97,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #cajaMarket>summary{display:none}
 body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
 body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+.costo{border:1px solid #444;border-radius:10px;padding:8px}.costo p{margin:4px 0}.costo .gana{font-size:.85rem}
 .nMay[hidden]{display:none!important}
 .item small.etq{display:block;margin-bottom:-6px;opacity:.75}.mayor{border:1px dashed #facc15;border-radius:8px;padding:6px 8px;font-size:.8rem;color:#facc15}.mayor b{display:block;font-size:1.05rem}
 #propiosCaja[hidden]{display:none}
@@ -238,6 +239,8 @@ body.logueado #salirAdmin{display:none}
     <label>Copiar datos de uno ya cargado (opcional)<select id="nBase"></select></label>
     <label>Cantidad en stock<input id="nStock" type="number" min="0"></label>
     <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
+    <label>🔒 Precio de costo en pesos (solo lo ves vos)<input id="nCosto" type="number" min="0"></label>
+    <label>🔒 Precio de costo en dólares<input id="nCostoUsd" type="number" min="0"></label>
     <label>Precio minorista en pesos<input id="nPrecio" type="number"></label>
     <label>Precio minorista en dólares<input id="nUsd" type="number"></label>
     <label><input type="checkbox" id="nMayorSi"> Disponible para venta mayorista</label>
@@ -513,7 +516,38 @@ $("marcador").innerHTML = listas.map(l => `<option value="${l.clave}">${l.titulo
 const actual = () => listas.find(l => l.clave == $("marcador").value);
 // estado guardado de cada artículo, para deshacer solo ese
 let originales = new WeakMap();
-const cambiado = t => originales.has(t) && originales.get(t) != JSON.stringify(t);
+// precio de costo: privado, en una tabla que solo lee el administrador (nunca va en los datos públicos)
+let costos = new Map(), costosSucios = new Set(), costosAntes = new Map();
+const cambiado = t => originales.has(t) && originales.get(t) != JSON.stringify(t) || costosSucios.has(t.cid);
+const costoArs = t => { const c = costos.get(t.cid) || {}; return Number(c.costo_usd) ? Math.round(c.costo_usd * D.dolar) : Number(c.costo) || 0; };
+function ganancia(t){
+  const c = costoArs(t);
+  if (!c) return "Cargá el costo para ver la ganancia.";
+  const linea = (n, v) => v ? `Ganancia ${n}: <b>${pesos(v - c)}</b> (${Math.round((v - c) / c * 100)}% sobre el costo)${v < c ? " ⚠️ perdés plata" : ""}` : "";
+  return [linea("minorista", ars(t)), linea("mayorista, por unidad", arsMayor(t))].filter(Boolean).join("<br>");
+}
+const camposCosto = t => `<div class="costo" style="grid-column:1/-1"><p>🔒 Precio de costo (solo lo ves vos)</p>${[["costo","Costo en pesos"],["costo_usd","Costo en dólares"]].map(([k,n]) => `<label>${n}<input type="number" min="0" data-costo="${k}" value="${esc((costos.get(t.cid) || {})[k] ?? "")}"></label>`).join("")}<p class="gana">${ganancia(t)}</p></div>`;
+function ponerCosto(t, k, valor){
+  t.cid ||= crypto.randomUUID();
+  if (!costosSucios.has(t.cid)) costosAntes.set(t.cid, costos.get(t.cid));
+  costos.set(t.cid, {...costos.get(t.cid), cid:t.cid, [k]:valor === "" ? null : Number(valor)});
+  costosSucios.add(t.cid);
+}
+async function cargarCostos(){
+  const r = await api("costos?select=cid,costo,costo_usd&limit=5000");
+  if (r.error) return;
+  const nuevos = new Map((r.data || []).map(c => [c.cid, c]));
+  for (const cid of costosSucios) nuevos.set(cid, costos.get(cid));
+  const distinto = JSON.stringify([...nuevos]) != JSON.stringify([...costos]);
+  costos = nuevos; if (distinto) panel();
+}
+async function guardarCostos(){
+  if (!costosSucios.size) return;
+  const filas = [...costosSucios].map(cid => ({cid, costo:null, costo_usd:null, ...costos.get(cid), actualizado:new Date().toISOString()}));
+  const r = await fetch(SB + "/rest/v1/costos", {method:"POST", headers:cab({"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"}), body:JSON.stringify(filas)});
+  if (!r.ok) throw new Error("costos " + r.status);
+  costosSucios = new Set(); costosAntes = new Map();
+}
 function panel(){
   $("dolar").value = D.dolar || "";
   const {clave, campos} = actual(), q = $("buscar").value.toLowerCase();
@@ -525,6 +559,7 @@ function panel(){
     ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
+    ${camposCosto(t)}
     ${Object.entries(campos).filter(([k]) => t.mayorista || !k.startsWith("precioMayor")).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
     <div style="grid-column:1/-1"><p>Fotos (${t.fotos.length} de 4). La primera es la portada.</p>
       <div class="previas">${t.fotos.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-quitar="${n}">Quitar</button></span>`).join("")}</div>
@@ -540,6 +575,7 @@ function achicar(file, tipo = "image/jpeg"){
 }
 $("fichas").onchange = async e => {
   const t = D[actual().clave][e.target.closest("fieldset").dataset.i], {k} = e.target.dataset;
+  if (e.target.dataset.costo) ponerCosto(t, e.target.dataset.costo, e.target.value);
   if (k) t[k] = e.target.type == "checkbox" ? e.target.checked : k == "stock" ? (e.target.value === "" ? "" : Number(e.target.value)) : k.startsWith("precio") ? Number(e.target.value) : e.target.value;
   if ("fotos" in e.target.dataset) {
     $("aviso").textContent = "Preparando fotos…";
@@ -547,6 +583,7 @@ $("fichas").onchange = async e => {
     panel(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
   }
   if (k == "mayorista") panel();
+  const f = $("fichas").querySelector(`fieldset[data-i="${D[actual().clave].indexOf(t)}"]`); if (f) f.querySelector(".gana").innerHTML = ganancia(t);
   const u = $("fichas").querySelector(`[data-undo="${D[actual().clave].indexOf(t)}"]`); if (u) u.hidden = !cambiado(t);
   catalogo();
 };
@@ -554,6 +591,7 @@ $("fichas").onclick = e => {
   if (e.target.dataset.undo !== undefined) {
     e.preventDefault();
     const t = D[actual().clave][e.target.dataset.undo], antes = JSON.parse(originales.get(t));
+    if (costosSucios.has(t.cid)) { const c = costosAntes.get(t.cid); c ? costos.set(t.cid, c) : costos.delete(t.cid); costosSucios.delete(t.cid); }
     for (const k in t) delete t[k];
     Object.assign(t, antes); catalogo(); panel();
     return $("aviso").textContent = "↩ Artículo como estaba. Tocá Guardar cambios para publicarlo.";
@@ -593,6 +631,8 @@ $("nuevo").onclick = async () => {
   await cola;
   const nuevas = [...pend];
   D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), mayorista:$("nMayorSi").checked, precioMayor:Number($("nMayor").value), precioMayorUsd:Number($("nMayorUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
+  const nuevo = D[clave][0]; nuevo.cid = crypto.randomUUID();
+  for (const [id,k] of [["nCosto","costo"],["nCostoUsd","costo_usd"]]) { if ($(id).value !== "") ponerCosto(nuevo, k, $(id).value); $(id).value = ""; }
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
   pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = ""; $("nMayorSi").checked = false; verMayorista();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
@@ -813,6 +853,7 @@ $("publicar").onclick = async () => {
     const filas = await r.json();
     if (!filas.length) return aviso("❌ No se guardó: hay una versión más nueva o tu sesión no tiene permiso. Recargá e ingresá de nuevo.");
     marca_ = filas[0].actualizado;
+    await guardarCostos();
     originales = new WeakMap(); panel(); aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". Se ven al recargar la página.");
   } catch (e) {
     aviso("❌ No se guardaron los cambios (error " + e.message + "). Si pasó más de una hora, salí y volvé a ingresar.");
@@ -1367,7 +1408,7 @@ function avisoEmergente(lista){
   try { navigator.vibrate?.(200); } catch {}
 }
 async function cargarItems(){
-  if (clave) await Promise.all([cargarReportes(), cargarAgenda(), cargarBloqueados()]);
+  if (clave) await Promise.all([cargarReportes(), cargarAgenda(), cargarBloqueados(), cargarCostos()]);
   const columnas = clave ? "*" : "id,nombre_publico,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,revisado,localidad,contacto_directo,preguntas,chat,ofertas,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
