@@ -90,13 +90,14 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #barraInf{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:#141418;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom)}
 #barraInf>a,#barraInf>button{position:static;flex:1;max-width:150px;min-width:0;margin:0;padding:10px 2px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--texto);font:700 .72rem Archivo,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 #barraInf>[hidden]{display:none}footer{padding-bottom:90px}.guardar{bottom:60px}
-#tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0;padding:8px 0;background:var(--fondo)}@media(min-width:700px){#tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}#tabs button{position:relative;min-width:0;padding:8px 2px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.75rem;line-height:1.3;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
+#tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0;padding:8px 0;background:var(--fondo)}@media(min-width:700px){#tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}#tabs button{position:relative;min-width:0;padding:8px 2px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.75rem;line-height:1.3;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
 #tabs em{position:absolute;top:-6px;right:-2px;min-width:18px;border-radius:9px;background:#facc15;color:#000;font-style:normal;font-weight:900;font-size:.7rem;padding:0 4px}#tabs em[hidden]{display:none}
 .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.tarjeta,.pendiente{background:var(--panel);border:1px solid #444;border-radius:10px;color:inherit;font:inherit;cursor:pointer}.tarjeta{padding:12px;font-size:.8rem}.tarjeta b{display:block;font-size:1.8rem}.tarjeta.ojo{border-color:#facc15}.tarjeta.ojo b{color:#facc15}
 .pendiente{display:flex;gap:10px;padding:10px;margin-bottom:8px;font-size:.85rem;background:var(--panel);border:1px solid #444;border-radius:10px}.pendiente img,.pendiente>i{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#333;flex:0 0 56px}.pendiente>div{flex:1;min-width:0;overflow-wrap:anywhere}.pendiente b{color:#facc15}.pendiente .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pendiente .btn{padding:8px 10px;font-size:.8rem;margin:0}
 #cajaMarket>summary{display:none}
 body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
 body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+.reporte{background:var(--panel);border:1px solid #facc15;border-radius:10px;padding:10px;margin-top:8px;overflow-wrap:anywhere}.reporte.hecho{border-color:#444;opacity:.65}.reporte small{display:block}.reporte p{margin:8px 0;white-space:pre-wrap}.reporte .acc{display:flex;flex-wrap:wrap;gap:6px}.reporte .acc .btn{margin:0;padding:8px 12px;font-size:.8rem}#textoReportes{width:100%;margin-top:8px}
 .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cifras div{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px 4px;text-align:center}.cifras b{display:block;font-size:1.5rem}.cifras small{font-size:.72rem}.barras{display:flex;align-items:flex-end;gap:6px;background:var(--panel);border-radius:10px;padding:10px}.barras div{flex:1;text-align:center;font-size:.7rem}.barras i{display:block;min-height:2px;background:#facc15;border-radius:4px 4px 0 0;margin:2px 0}#estadisticas table{width:100%;border-collapse:collapse;font-size:.85rem}#estadisticas td,#estadisticas th{padding:6px 4px;border-bottom:1px solid #444;text-align:center}
 .undoArt{margin-left:8px;padding:2px 8px;font:inherit;font-size:.72rem;border-radius:6px;border:1px solid #facc15;background:none;color:#facc15;cursor:pointer}.undoArt[hidden]{display:none}
 #buscarContacto{padding:10px;border-radius:8px;margin-bottom:10px}.contacto{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}.contacto small{display:block}.contacto .pub{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.contacto .pub p{margin:0;font-size:.85rem}.contacto .btn{margin:0;padding:8px 12px;font-size:.8rem;flex:0 0 auto}
@@ -148,11 +149,11 @@ body.logueado #salirAdmin{display:none}
 </header>
 <button type="button" class="btn" id="volverPanel" hidden>← Volver al panel</button><div id="pilaBorrar" aria-live="polite"></div>
 <dialog id="menu"><div class="cabeza"><strong>PEDLAR CELL</strong><button data-cerrar aria-label="Cerrar menú">✕</button></div><nav id="marcas"></nav><div id="menuAdm"></div>
-<div class="pie"><button type="button" class="btn" data-abre="abrirPublicar">➕ Publicar mi equipo</button><button type="button" class="btn linea" data-abre="abrirCotizar">💰 Cotizar mi equipo</button><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559">WhatsApp</a><button type="button" class="btn linea" data-compartir="sitio">📤 Compartir la página</button><p>Rivadavia y Edison, Venado Tuerto<br>Lunes a sábado, 8:30 a 13 y 16:30 a 21 hs.</p></div></dialog>
+<div class="pie"><button type="button" class="btn" data-abre="abrirPublicar">➕ Publicar mi equipo</button><button type="button" class="btn linea" data-abre="abrirCotizar">💰 Cotizar mi equipo</button><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559">WhatsApp</a><button type="button" class="btn linea" data-compartir="sitio">📤 Compartir la página</button><button type="button" class="btn linea" data-abre="abrirReporte" data-fijo>⚠️ Reportar un problema</button><p>Rivadavia y Edison, Venado Tuerto<br>Lunes a sábado, 8:30 a 13 y 16:30 a 21 hs.</p></div></dialog>
 <button type="button" id="toast" hidden></button>
 <dialog id="carro"><button data-cerrar>✕ Cerrar</button><h3>Tu pedido</h3><div id="lineas"></div><p id="total"></p><a class="btn wsp" id="enviar" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></dialog>
 <button class="btn" id="bot" aria-label="Abrir asistente">💬 Ayuda</button>
-<dialog id="chat"><button data-x>✕ Cerrar</button><h3>Asistente automático</h3><div id="charla"><p>¡Hola! Elegí una pregunta o escribí la tuya.</p></div><div id="rapidas"></div><p><input id="pregunta" placeholder="Escribí tu consulta" aria-label="Tu consulta"></p></dialog>
+<dialog id="chat"><button data-x>✕ Cerrar</button><h3>Asistente automático</h3><div id="charla"><p>¡Hola! Elegí una pregunta o escribí la tuya.</p></div><div id="rapidas"></div><p data-fijo><button type="button" class="btn linea" id="abrirReporte2">⚠️ Reportar un problema</button></p><p><input id="pregunta" placeholder="Escribí tu consulta" aria-label="Tu consulta"></p></dialog>
 <dialog id="cotizar"><button type="button" data-x>✕ Cerrar</button><h3>Cotizar mi equipo</h3>
 <form id="cotForm" class="alta"><label>Marca y modelo<input id="cModelo" required></label><label>Estado<select id="cEstado"><option>Muy bueno</option><option>Bueno</option><option>Con detalles</option><option>No enciende</option></select></label><label>Batería (si la sabés)<input id="cBat"></label><label>Detalles<textarea id="cDet" rows="3"></textarea></label><button class="btn wsp">Enviar por WhatsApp</button></form></dialog>
 <dialog id="publicarEq"><button type="button" data-x>✕ Cerrar</button><h3 id="pubTit">Publicar mi equipo</h3><p>Lo revisamos antes de mostrarlo en la página.</p>
@@ -160,6 +161,8 @@ body.logueado #salirAdmin{display:none}
 <dialog id="misPreg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Preguntas sobre mi publicación</h3><div id="misLista"></div></dialog>
 <dialog id="chatPriv" data-fijo><button type="button" data-x>✕ Cerrar</button><h3 id="chatTit">Chat</h3><p><small>Solo lo ven vos y la otra persona. No compartas claves ni códigos, y no envíes señas por adelantado.</small></p><div id="chatMsgs" aria-live="polite"></div><form id="chatForm"><input id="chatTxt" maxlength="500" required placeholder="Escribí un mensaje" aria-label="Mensaje" autocomplete="off"><button class="btn">Enviar</button></form></dialog>
 <dialog id="chats" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Mis chats</h3><div id="chatsLista"></div><button type="button" class="btn linea" id="salirGoogle">Cerrar sesión de Google</button></dialog>
+<dialog id="reportar" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Reportar un problema</h3><p>Contanos qué pasó y lo revisamos.</p>
+<form id="repForm" class="alta"><label>¿Qué querés reportar?<select id="rTipo"><option value="error">Algo no funciona o da error</option><option value="queja">Una queja</option><option value="sugerencia">Una sugerencia</option></select></label><label>Contanos qué pasó<textarea id="rTexto" rows="4" minlength="5" maxlength="1000" required placeholder="Ej.: toqué «Enviar para revisión» y no pasó nada"></textarea></label><label>Tu nombre (opcional)<input id="rNombre" maxlength="80"></label><label>WhatsApp, si querés que te respondamos (opcional)<input id="rTel" type="tel" maxlength="30"></label><p><small>No escribas claves ni datos de tarjetas. Ver <a href="privacidad.html" target="_blank">Política de privacidad</a>.</small></p><button class="btn" id="rEnviar">Enviar reporte</button><p id="rMsg" role="status"></p></form></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
 <dialog id="avisos"><button type="button" data-x>✕ Cerrar</button><h3>Notificaciones</h3><div id="listaAvisos"></div></dialog>
 <dialog id="tuto" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Cómo publicar tu celular</h3><div id="barra"><i></i></div><div id="paso" aria-live="polite"></div>
@@ -213,7 +216,7 @@ body.logueado #salirAdmin{display:none}
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button> <button type="button" class="campana" id="campana2" aria-label="Notificaciones">🔔<b hidden></b></button>
   <div id="herramientas"><button type="button" class="btn" id="vistaPrevia">👁 Vista previa</button><button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer</button></div>
   <nav id="tabs" aria-label="Secciones del panel">
-    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="config">⚙️ Ajustes</button>
+    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
   <div data-pane="resumen"><div id="resumen"></div></div>
@@ -223,6 +226,7 @@ body.logueado #salirAdmin{display:none}
   <div data-pane="repuestos" hidden><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
+  <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
   <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <label>Categoría<select id="nCat"></select></label>
     <label>✏️ Nombre del producto (escribilo)<input id="nNombre" placeholder="Ej.: Samsung A15 o Funda silicona"></label>
@@ -305,6 +309,7 @@ body.logueado #salirAdmin{display:none}
 <footer>
   <p>Pedlar Cell. Multimarcas, variedad de accesorios, calidad y buenos precios.</p>
   <p><a href="#market" data-compartir="sitio">📤 Compartir esta página</a> | <a href="#admin">Panel del local</a> | <a href="https://instagram.com/pedlar_cell" target="_blank" rel="noopener">Instagram @pedlar_cell</a></p>
+  <p data-fijo><button type="button" class="btn linea" id="abrirReporte">⚠️ Reportar un problema o queja</button></p>
   <p data-fijo><a href="terminos.html">Términos y condiciones</a> | <a href="privacidad.html">Política de privacidad</a> | <a href="terminos.html#arrepentimiento">BOTÓN DE ARREPENTIMIENTO</a> | <a href="https://www.argentina.gob.ar/defensadelconsumidor/preguntasfrecuentes" target="_blank" rel="noopener">Defensa del Consumidor</a></p>
 </footer>
 
@@ -1198,6 +1203,40 @@ async function estadisticas(){
     + `<h3>Visitas de la semana</h3><div class="barras">${semana.map(d => `<div><b>${val(d,"visita")}</b><i style="height:${Math.round(val(d,"visita")/max*80)}px"></i><small>${fecha(d)}</small></div>`).join("")}</div>`
     + `<h3>Día por día</h3><table><tr><th>Día</th><th>Visitas</th><th>Publicaron</th><th>WhatsApp</th></tr>${dias.map(d => `<tr><td>${fecha(d)}</td>${tipos.map(([e]) => `<td>${val(d,e)}</td>`).join("")}</tr>`).join("")}</table>${dias.length ? "" : "<p>Todavía no hay datos. Empiezan a sumarse desde que se sube esta versión.</p>"}<p><small>Visitas: una por celular o PC por día, sin contar los tuyos. WhatsApp: veces que tocaron un botón para escribir (no confirma que hayan enviado el mensaje).</small></p>`;
 }
+// reportes de quienes visitan la página y errores registrados solos
+let reportes = [];
+const NOMBRE_REP = {error:"⚠️ Error", queja:"😕 Queja", sugerencia:"💡 Sugerencia", automatico:"🤖 Error detectado solo"};
+const pendientesRep = () => reportes.filter(r => !r.resuelto);
+async function cargarReportes(){
+  const r = await api("reportes?select=*&order=resuelto.asc,created_at.desc&limit=100");
+  if (!r.error) reportes = (r.data || []).filter(x => !borrando.has("reportes" + x.id));
+}
+const fechaHora = f => new Date(f).toLocaleString("es-AR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+function pintarReportes(){
+  $("copiarReportes").hidden = !pendientesRep().length;
+  $("listaReportes").innerHTML = reportes.map(r => `<div class="reporte${r.resuelto ? " hecho" : ""}"><b>${NOMBRE_REP[r.tipo] || "Reporte"}${r.resuelto ? " · ✅ Resuelto" : ""}</b><small>${fechaHora(r.created_at)} · ${esc(r.pagina || "inicio")} · ${esc(r.equipo || "")}${r.veces > 1 ? ` · pasó ${r.veces} veces` : ""}</small><p>${esc(r.texto)}</p>${r.nombre || r.telefono ? `<small>${esc([r.nombre, r.telefono].filter(Boolean).join(" · "))}</small>` : ""}<div class="acc"><button type="button" class="btn" data-hecho="${r.id}">${r.resuelto ? "Reabrir" : "✅ Resuelto"}</button><button type="button" class="btn linea" data-copiar="${r.id}">📋 Copiar</button>${String(r.telefono || "").replace(/\D/g,"").length >= 8 ? `<a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(r.telefono)}?text=${encodeURIComponent("Hola, te escribo de Pedlar Cell por el problema que nos reportaste en la página.")}">WhatsApp</a>` : ""}<button type="button" class="btn linea" data-quita="${r.id}">Eliminar</button></div></div>`).join("") || "<p>No hay reportes. 👍</p>";
+}
+// el texto para Claude va sin nombres ni teléfonos
+async function copiarReportes(lista){
+  const texto = "Reportes de la página de Pedlar Cell para revisar y corregir:\n\n" + lista.map((r,n) => `${n+1}. [${NOMBRE_REP[r.tipo]}] ${fechaHora(r.created_at)} · sección: ${r.pagina || "inicio"} · equipo: ${r.equipo || "?"}${r.veces > 1 ? ` · ${r.veces} veces` : ""}\n"${r.texto}"`).join("\n\n");
+  try { await navigator.clipboard.writeText(texto); $("iMsg").textContent = "📋 Copiado. Pegalo en el chat con Claude."; }
+  catch { const t = $("textoReportes"); t.hidden = false; t.value = texto; t.select(); $("iMsg").textContent = "Copiá el texto del recuadro."; }
+}
+async function marcarHecho(id, resuelto){
+  const r = await api("reportes?id=eq." + id, {method:"PATCH", body:JSON.stringify({resuelto})});
+  $("iMsg").textContent = r.error ? "❌ No se pudo. Salí y volvé a ingresar." : resuelto ? "✅ Marcado como resuelto." : "Reabierto.";
+  if (!r.error) await cargarItems();
+  return !r.error;
+}
+$("copiarReportes").onclick = () => copiarReportes(pendientesRep());
+$("listaReportes").onclick = async e => {
+  const {hecho, copiar, quita} = e.target.dataset, x = reportes.find(r => r.id == (hecho || copiar || quita));
+  if (!x) return;
+  if (copiar) return copiarReportes([x]);
+  if (quita) return borrarConEspera("reportes", x.id, "reporte");
+  const antes = x.resuelto;
+  if (await marcarHecho(x.id, !antes)) anotarAccion(antes ? "reabrir reporte" : "resolver reporte", () => marcarHecho(x.id, antes));
+};
 function marcar(n){
   $("tabs").style.top = "0px";
   for (const b of $("tabs").children) {
@@ -1230,10 +1269,11 @@ function resumen(){
     ...pend.map(x => fila("Aprobar", x, boton("data-ok", x.id, "✅ Aprobar") + boton("data-id", x.id, "Rechazar", 1) + ir(x))),
     ...vendidos.map(x => fila("Vendido", x, boton("data-id", x.id, "Dar de baja") + boton("data-descartar", x.id, "Descartar aviso", 1) + (tieneTel(x) ? enlaceWsp(x, "WhatsApp") : ""))),
     ...vencen.map(x => fila("Por vencer", x, boton("data-renovar", x.id, "Renovar 10 días") + ir(x))),
-    ...sinResp.map(x => fila("Pregunta", x, ir(x)))];
+    ...sinResp.map(x => fila("Pregunta", x, ir(x))),
+    ...pendientesRep().map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
-  contactos(); estadisticas();
-  marcar({resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
+  contactos(); estadisticas(); pintarReportes();
+  marcar({reportes:pendientesRep().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
 // Notificaciones: productos nuevos del local y del Market Place
@@ -1242,7 +1282,7 @@ try { desde = Number(localStorage.getItem("pedlarVistoT")) || 0; } catch {}
 const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedlarVistoT", desde); } catch {} };
 if (!desde) marcarVisto();
 function novedades(){
-  if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
+  if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => t.disponible && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarTecnico"); } catch {}
   const market = vigentes().filter(x => (x.tipo != "Repuesto" || tecnico) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
@@ -1259,6 +1299,7 @@ function avisoEmergente(lista){
   try { navigator.vibrate?.(200); } catch {}
 }
 async function cargarItems(){
+  if (clave) await cargarReportes();
   const columnas = clave ? "*" : "id,nombre_publico,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,revisado,localidad,contacto_directo,preguntas,chat,ofertas,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
@@ -1403,7 +1444,7 @@ $("pubForm").onsubmit = async e => {
     if (chat || ofer) $("pMsg").insertAdjacentHTML("beforeend", `<br><br><button type="button" class="btn" data-activar="${secreto}">Entrar con Google para activar ${chat ? "el chat" : "las ofertas"}</button>`);
     if (secreto) { recordarClave(secreto); const enlace = SITIO + "#mis-preguntas-" + secreto; $("pMsg").insertAdjacentHTML("beforeend", `<br><br><strong>Guardá este enlace para administrar tu publicación. Es solo tuyo, no lo compartas:</strong><br><a href="${enlace}" style="overflow-wrap:anywhere">${enlace}</a><br><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Enlace privado de mi publicación: " + enlace)}">Guardarlo en mi WhatsApp</a>`); }
     $("pMsg").scrollIntoView({block:"nearest"});
-  } catch (err) { console.error("Supabase insert items:", err); $("pMsg").textContent = "❌ No se pudo enviar. Probá con otra foto o escribinos por WhatsApp."; }
+  } catch (err) { console.error("Supabase insert items:", err); errorSolo("Falló el envío de una publicación (código " + (String(err.message).match(/^\d{3}/)?.[0] || "sin conexión") + ")"); $("pMsg").textContent = "❌ No se pudo enviar. Probá con otra foto o escribinos por WhatsApp."; }
   $("pEnviar").disabled = false;
 };
 $("login").addEventListener("pedlar-ingreso", cargarItems);
@@ -1426,7 +1467,7 @@ async function volverA(id, datos){
 // la eliminación espera 10 segundos: hasta entonces se puede deshacer
 function borrarConEspera(tabla, id, texto){
   borrando.add(tabla + id);
-  if (tabla == "items") items = items.filter(x => x.id != id); else preguntas = preguntas.filter(q => q.id != id);
+  if (tabla == "reportes") { reportes = reportes.filter(r => r.id != id); resumen(); } else if (tabla == "items") items = items.filter(x => x.id != id); else preguntas = preguntas.filter(q => q.id != id);
   pintarItems();
   const barra = document.createElement("div"); barra.className = "esperaBorrar";
   barra.innerHTML = `<span></span><button type="button" class="btn">↩ Deshacer</button>`;
@@ -1524,6 +1565,21 @@ $("cotForm").onsubmit = e => {
 };
 document.addEventListener("click", e => { if (e.target.closest('a[href^="https://wa.me/5"], [data-wsp]')) registrar("whatsapp"); }, true);
 setTimeout(() => { try { const hoy = new Date().toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"}); if (localStorage.getItem("visitaDia") != hoy && !equipoPropio() && location.hash != "#admin") { localStorage.setItem("visitaDia", hoy); registrar("visita"); } } catch {} }, 1500);
+const equipoCorto = () => { const u = navigator.userAgent; return [/iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Otro", /Instagram/.test(u) ? "Instagram" : /FBAN|FBAV/.test(u) ? "Facebook" : /Edg/.test(u) ? "Edge" : /Firefox/.test(u) ? "Firefox" : /SamsungBrowser/.test(u) ? "Samsung" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "navegador", innerWidth + "px"].join(" · "); };
+let seccionReporte = "";
+const enviarReporte = (tipo, texto, nombre, tel, pagina) => api("rpc/reportar", {method:"POST", body:JSON.stringify({p_tipo:tipo, p_texto:texto, p_nombre:nombre || null, p_telefono:tel || null, p_pagina:pagina || location.hash || "inicio", p_equipo:equipoCorto()})});
+for (const id of ["abrirReporte","abrirReporte2"]) $(id).onclick = () => { seccionReporte = location.hash || "inicio"; if ($("chat").open) $("chat").close(); $("rMsg").textContent = ""; $("reportar").showModal(); };
+document.querySelector("#reportar [data-x]").onclick = () => $("reportar").close();
+$("repForm").onsubmit = async e => {
+  e.preventDefault(); const boton = $("rEnviar"); boton.disabled = true; $("rMsg").textContent = "Enviando…";
+  const r = await enviarReporte($("rTipo").value, $("rTexto").value, $("rNombre").value, $("rTel").value, seccionReporte);
+  boton.disabled = false;
+  if (r.error || r.data !== true) return $("rMsg").textContent = "❌ No se pudo enviar. Escribinos por WhatsApp.";
+  $("repForm").reset(); $("rMsg").textContent = "✅ ¡Gracias! Recibimos tu reporte.";
+};
+let autoReportes = 0;
+function errorSolo(texto){ if (autoReportes++ < 3 && !equipoPropio()) enviarReporte("automatico", String(texto).slice(0,300)); }
+addEventListener("error", e => { if (e.message && e.message != "Script error." && e.filename && !/extension:/.test(e.filename)) errorSolo(`${e.message} (línea ${e.lineno})`); });
 const ver = () => {
   const si = location.hash == "#admin", antes = document.body.classList.contains("modo-admin");
   $("admin").classList.toggle("ver", si); document.body.classList.toggle("modo-admin", si);
