@@ -234,6 +234,7 @@ body.logueado #salirAdmin{display:none}
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
   <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
+    <button class="btn linea" type="button" id="nVolver" style="justify-self:start;align-self:flex-start">← Volver</button>
     <label>Categoría<select id="nCat"></select></label>
     <label>✏️ Nombre del producto (escribilo)<input id="nNombre" placeholder="Ej.: Samsung A15 o Funda silicona"></label>
     <label id="nMarcaCaja">Marca<select id="nMarca"><option value="">Según el nombre</option></select></label>
@@ -256,13 +257,15 @@ body.logueado #salirAdmin{display:none}
     <label><input type="checkbox" id="nMarket" checked> Mostrar también en Market Place (solo celulares)</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
     <label><input type="checkbox" id="nOferta"> Oferta</label>
-    <button class="btn" type="button" id="nuevo">Guardar producto</button><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" type="button" id="nuevo">Guardar producto</button><button class="btn linea" type="button" id="nCancelar">Cancelar</button></div><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
   <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
   
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
   <div id="fichas"></div></div>
-  <div data-pane="config" hidden><p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
+  <div data-pane="config" hidden><p><label>¿De dónde se toma el dólar? <select id="fuente"><option value="">InfoDolar (automático)</option><option value="api">DolarApi, blue nacional (automático)</option><option value="manual">Lo cargo yo a mano</option></select></label></p>
+  <p id="fuenteUrlCaja"><label>Página de InfoDolar (podés pegar la de otra ciudad) <input id="fuenteUrl" type="url" style="width:100%"></label></p>
+  <p>Dólar blue venta: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" type="button" id="auto">Actualizar ahora</button> <span id="estado" role="status"></span></p>
   <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
   <button class="btn" id="bajar">Descargar copia de seguridad</button></div>
   <div id="barraGuardar" hidden>  <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div></div>
@@ -425,7 +428,7 @@ function marketPropios(){
 }
 function catalogo(){
   marketPropios();
-  $("cotiz").textContent = D.dolar ? `Dólar blue venta en Venado Tuerto: ${pesos(D.dolar)} (${D.fecha})` : "";
+  $("cotiz").textContent = D.dolar ? `Dólar blue venta${D.fuenteDolar ? "" : " en " + (D.lugarDolar || "Venado Tuerto")}: ${pesos(D.dolar)} (${D.fecha})` : "";
   let menu = "";
   $("catalogo").innerHTML = listas.map(({clave, titulo, campos}) => {
     const items = D[clave].map((t,i) => [t,i]).filter(([t]) => t.disponible);
@@ -652,6 +655,15 @@ $("nuevo").onclick = async () => {
   pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = ""; $("nMayorSi").checked = false; verMayorista();
   marcarSucio(); $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
+const cerrarAlta = () => { $("altaCaja").open = false; $("altaCaja").scrollIntoView({block:"start"}); };
+$("nVolver").onclick = cerrarAlta;
+$("nCancelar").onclick = async () => {
+  const campos = [...$("altaCaja").querySelectorAll("input:not([type=file]), textarea")];
+  if ((pend.length || campos.some(c => c.type == "checkbox" ? c.checked != c.defaultChecked : c.value.trim())) && !confirm("¿Borrar lo que cargaste en este producto?")) return;
+  await cola;
+  for (const c of campos) if (c.type == "checkbox") c.checked = c.defaultChecked; else c.value = "";
+  $("nMarca").value = ""; pend = []; previas(); verMayorista(); opciones(); $("nMsg").textContent = ""; cerrarAlta();
+};
 // mini video: cómo publicar
 const PASOS = [
   ["📣","Tocá «Publicar mi equipo»","Está en la sección Market Place.","➕ Publicar mi equipo"],
@@ -788,18 +800,40 @@ $("bot").onclick = () => $("chat").showModal();
 document.querySelector("#chat [data-x]").onclick = () => $("chat").close();
 const ahora = () => new Date().toLocaleDateString("es-AR");
 $("dolar").onchange = e => { D.dolar = Number(e.target.value); D.fecha = ahora(); catalogo(); };
+const INFODOLAR = "https://www.infodolar.com/cotizacion-dolar-localidad-venado-tuerto-provincia-santa-fe.aspx";
+function verFuente(){
+  $("fuente").value = D.fuenteDolar || ""; $("fuenteUrl").value = D.urlDolar || INFODOLAR;
+  $("fuenteUrlCaja").hidden = !!D.fuenteDolar; $("auto").hidden = D.fuenteDolar == "manual";
+}
 async function traerDolar(){
+  verFuente();
+  if (D.fuenteDolar == "manual") return;
   $("estado").textContent = "Consultando…";
   try {
-    const r = await fetch("https://r.jina.ai/https://www.infodolar.com/cotizacion-dolar-localidad-venado-tuerto-provincia-santa-fe.aspx");
-    const txt = await r.text(), desde = txt.search(/Dólar Blue(?:\]\([^)]*\))?\s*\**\s*en Venado Tuerto\s*\**[\s|]*\$/i);
-    if (!r.ok || desde < 0) throw 0;
-    const montos = [...txt.slice(desde, desde+300).matchAll(/(?<![-+]\s?)\$\s*([\d.]+,\d\d)/g)].map(m => parseFloat(m[1].replace(/\./g,"").replace(",","."))).filter(v => v > 500);
-    if (montos.length < 2 || montos[1] < montos[0]) throw 0;
-    D.dolar = montos[1]; D.fecha = ahora(); $("dolar").value = D.dolar; catalogo();
+    let venta, lugar = "";
+    if (D.fuenteDolar == "api") {
+      const r = await fetch("https://dolarapi.com/v1/dolares/blue");
+      if (!r.ok) throw 0;
+      venta = (await r.json()).venta;
+    } else {
+      const r = await fetch("https://r.jina.ai/" + (D.urlDolar || INFODOLAR));
+      const txt = await r.text(), m = txt.match(/Dólar Blue(?:\]\([^)]*\))?\s*\**\s*en ([A-ZÁÉÍÓÚÑ][^|$*\n\[\]]{2,40}?)\s*\**[\s|]*\$/i);
+      if (!r.ok || !m) throw 0;
+      const montos = [...txt.slice(m.index, m.index+300).matchAll(/(?<![-+]\s?)\$\s*([\d.]+,\d\d)/g)].map(x => parseFloat(x[1].replace(/\./g,"").replace(",","."))).filter(v => v > 500);
+      if (montos.length < 2 || montos[1] < montos[0]) throw 0;
+      venta = montos[1]; lugar = m[1];
+    }
+    if (!(venta > 500)) throw 0;
+    D.dolar = venta; D.lugarDolar = lugar; D.fecha = ahora(); $("dolar").value = D.dolar; catalogo();
     $("estado").textContent = "Actualizado.";
   } catch { $("estado").textContent = "No se pudo traer. Cargalo a mano."; }
 }
+$("fuente").onchange = e => { D.fuenteDolar = e.target.value; traerDolar(); };
+$("fuenteUrl").onchange = e => {
+  const u = e.target.value.trim();
+  if (u && !/^https:\/\/(www\.)?infodolar\.com\//i.test(u)) { verFuente(); return $("estado").textContent = "Solo sirven páginas de infodolar.com."; }
+  D.urlDolar = u; traerDolar();
+};
 $("auto").onclick = traerDolar;
 async function generar(){
   const r = await fetch(location.href.split("#")[0], {cache:"no-store"});
@@ -852,6 +886,7 @@ async function cargar(){
       for (const {clave:k} of listas) D[k] = x[k] || [];
       Object.assign(D.ed, x.ed);
       if (x.dolar) { D.dolar = x.dolar; D.fecha = x.fecha; }
+      D.fuenteDolar = x.fuenteDolar || ""; D.urlDolar = x.urlDolar || ""; D.lugarDolar = x.lugarDolar || "";
       if (x.musica) $("musica").src = D.musica = x.musica;
       historial.length = 0; ultimo = null; orden = orden.filter(u => u.fn);
       aplicar(); editor(); catalogo(); panel(); opciones();
