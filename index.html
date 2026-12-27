@@ -90,9 +90,10 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #barraInf{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:#141418;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom)}
 #barraInf>a,#barraInf>button{position:static;flex:1;max-width:150px;min-width:0;margin:0;padding:10px 2px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--texto);font:700 .72rem Archivo,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 #barraInf>[hidden]{display:none}footer{padding-bottom:90px}.guardar{bottom:60px}
-#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#tabs button{flex:1 1 30%;padding:10px 6px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.85rem;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
+#tabs{position:sticky;top:0;z-index:6;display:flex;gap:4px;margin:14px 0;padding:8px 0;background:var(--fondo,#0b0b0d)}#tabs button{position:relative;flex:1 1 0;min-width:0;padding:8px 2px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.7rem;line-height:1.3;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
+#tabs em{position:absolute;top:-6px;right:-2px;min-width:18px;border-radius:9px;background:#facc15;color:#000;font-style:normal;font-weight:900;font-size:.7rem;padding:0 4px}#tabs em[hidden]{display:none}
 .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.tarjeta,.pendiente{background:var(--panel);border:1px solid #444;border-radius:10px;color:inherit;font:inherit;cursor:pointer}.tarjeta{padding:12px;font-size:.8rem}.tarjeta b{display:block;font-size:1.8rem}.tarjeta.ojo{border-color:#facc15}.tarjeta.ojo b{color:#facc15}
-.pendiente{display:flex;gap:10px;width:100%;text-align:left;padding:10px;margin-bottom:6px;font-size:.85rem}.pendiente b{flex:0 0 82px;color:#facc15}
+.pendiente{display:flex;gap:10px;padding:10px;margin-bottom:8px;font-size:.85rem;background:var(--panel);border:1px solid #444;border-radius:10px}.pendiente img,.pendiente>i{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#333;flex:0 0 56px}.pendiente>div{flex:1;min-width:0;overflow-wrap:anywhere}.pendiente b{color:#facc15}.pendiente .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pendiente .btn{padding:8px 10px;font-size:.8rem;margin:0}
 #cajaMarket>summary{display:none}
 #filtros{display:grid;gap:8px;margin-bottom:20px}#filtros input{width:100%;padding:12px;font:inherit;border-radius:8px;border:1px solid #444}#filtros div{display:flex;gap:6px;flex-wrap:wrap}#filtros select{flex:1 1 30%;min-width:0;padding:8px;border-radius:20px;font:inherit;font-size:.85rem}
 .btn.ancho{width:100%}#inicio .grilla .item h3{font-size:.95rem;margin:0}#resultados[hidden]{display:none}
@@ -1126,10 +1127,10 @@ function pintarItems(){
   $("repList").innerHTML = tarjetas(vigentes().filter(x => x.tipo == "Repuesto").sort((a,b) => esMia(b) - esMia(a))) || ejemplosRep();
   contar();
   if (!clave) return $("adminItems").innerHTML = $("adminRep").innerHTML = $("resumen").innerHTML = "";
-  const vendedor = x => `<p>${esc(x.vendedor)}<br>${esc(x.email)}<br>IMEI: ${esc(x.imei || "-")}</p><a target="_blank" rel="noopener" href="https://wa.me/${String(x.contacto || "").replace(/\D/g,"")}">WhatsApp: ${esc(x.contacto || "-")}</a>`;
+  const vendedor = x => `<p>${esc(x.vendedor)}<br>${esc(x.email)}<br>IMEI: ${esc(x.imei || "-")}</p><a data-otro target="_blank" rel="noopener" href="https://wa.me/${String(x.contacto || "").replace(/\D/g,"")}">WhatsApp: ${esc(x.contacto || "-")}</a>`;
   const sello = x => `<button class="btn linea" type="button" data-revisar="${x.id}" data-valor="${x.revisado ? "" : "1"}">${x.revisado ? "Quitar sello Revisado" : "✔ Marcar como revisado"}</button>`;
   const borrar = x => `<button class="btn linea" type="button" data-id="${x.id}">Eliminar</button>`;
-  const moderar = x => !(x.preguntas || x.chat || x.ofertas) ? "" : `<a class="btn linea" target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent("Hola, con este enlace administrás tu publicación (no lo compartas): " + SITIO + "#mis-preguntas-" + x.clave_vendedor)}">Enviar enlace privado al vendedor</a>` + preguntas.filter(q => q.item_id == x.id).map(q => `<p>❓ ${esc(q.pregunta)}${q.respuesta ? "<br>↳ " + esc(q.respuesta) : ""}<br><button class="btn linea" type="button" data-borrarpreg="${q.id}">Borrar pregunta</button></p>`).join("");
+  const moderar = x => !(x.preguntas || x.chat || x.ofertas) ? "" : `<a class="btn linea" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent("Hola, con este enlace administrás tu publicación (no lo compartas): " + SITIO + "#mis-preguntas-" + x.clave_vendedor)}">Enviar enlace privado al vendedor</a>` + preguntas.filter(q => q.item_id == x.id).map(q => `<p>❓ ${esc(q.pregunta)}${q.respuesta ? "<br>↳ " + esc(q.respuesta) : ""}<br><button class="btn linea" type="button" data-borrarpreg="${q.id}">Borrar pregunta</button></p>`).join("");
   const panelDe = lista => { const pend = lista.filter(x => !x.aprobado); return `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${sello(x)}${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
     + "<h3>Publicadas y vencidas</h3>" + lista.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${moderar(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join(""); };
   $("adminItems").innerHTML = panelDe(items.filter(x => x.tipo != "Repuesto"));
@@ -1137,6 +1138,17 @@ function pintarItems(){
   resumen();
 }
 // Panel: pestañas y resumen
+function marcar(n){
+  $("tabs").style.top = document.querySelector("header").offsetHeight + "px";
+  for (const b of $("tabs").children) {
+    let i = b.querySelector("em"); if (!i) b.append(i = document.createElement("em"));
+    i.textContent = n[b.dataset.tab] || ""; i.hidden = !n[b.dataset.tab];
+  }
+}
+function avisoVendedor(x){
+  const texto = `Hola${x.nombre_publico ? " " + x.nombre_publico : ""}, tu publicación "${x.titulo}" ya está aprobada en Pedlar Cell: ${SITIO}#ver-m-${x.id}` + (x.clave_vendedor ? `\nCon este enlace privado la administrás (no lo compartas): ${SITIO}#mis-preguntas-${x.clave_vendedor}` : "");
+  return `<a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent(texto)}">Avisar al vendedor por WhatsApp</a>`;
+}
 function pestana(t){
   for (const d of document.querySelectorAll("#dentro [data-pane]")) d.hidden = d.dataset.pane != t;
   for (const b of $("tabs").children) b.classList.toggle("activa", b.dataset.tab == t);
@@ -1151,8 +1163,16 @@ function resumen(){
   const sinResp = preguntas.filter(q => !q.respuesta).map(q => items.find(x => x.id == q.item_id)).filter(Boolean);
   const sinStock = listas.flatMap(l => D[l.clave]).filter(t => t.stock !== "" && t.stock != null && Number(t.stock) <= 0);
   const tarjeta = (n, texto, t, alerta) => `<button type="button" class="tarjeta${alerta && n ? " ojo" : ""}" data-tab="${t}"><b>${n}</b>${texto}</button>`;
-  const fila = (etiqueta, x) => `<button type="button" class="pendiente" data-tab="${tabDe(x)}"><b>${etiqueta}</b>${esc(x.titulo)}</button>`;
-  const atender = [...pend.map(x => fila("Aprobar", x)), ...vendidos.map(x => fila("Vendido", x)), ...vencen.map(x => fila("Por vencer", x)), ...sinResp.map(x => fila("Pregunta", x))];
+  const boton = (atr, valor, texto, linea) => `<button type="button" class="btn${linea ? " linea" : ""}" ${atr}="${valor}">${texto}</button>`;
+  const fila = (etiqueta, x, acciones) => `<div class="pendiente">${fotosDe(x)[0] ? `<img src="${esc(fotosDe(x)[0])}" alt="">` : `<i></i>`}<div><b>${etiqueta}</b> ${esc(x.titulo)}<div class="acc">${acciones}</div></div></div>`;
+  const ir = x => boton("data-tab", tabDe(x), "Ver", 1);
+  const atender = [
+    ...pend.map(x => fila("Aprobar", x, boton("data-ok", x.id, "✅ Aprobar") + boton("data-id", x.id, "Rechazar", 1) + ir(x))),
+    ...vendidos.map(x => fila("Vendido", x, boton("data-id", x.id, "Dar de baja") + boton("data-descartar", x.id, "Descartar aviso", 1))),
+    ...vencen.map(x => fila("Por vencer", x, boton("data-renovar", x.id, "Renovar 10 días") + ir(x))),
+    ...sinResp.map(x => fila("Pregunta", x, ir(x)))];
+  const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
+  marcar({resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
 // Notificaciones: productos nuevos del local y del Market Place
@@ -1327,7 +1347,11 @@ $("pubForm").onsubmit = async e => {
 };
 $("login").addEventListener("pedlar-ingreso", cargarItems);
 $("salir").addEventListener("click", cargarItems);
-$("tabs").onclick = $("resumen").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) pestana(b.dataset.tab); };
+$("tabs").onclick = $("resumen").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab) { pestana(b.dataset.tab); if ($("tabs").getBoundingClientRect().top <= parseInt($("tabs").style.top || 0) + 1) $("tabs").scrollIntoView(); }
+  else $("adminItems").onclick({target:b});
+};
 pestana("resumen");
 $("adminRep").onclick = (...a) => $("adminItems").onclick(...a);
 $("adminItems").onclick = async e => {
@@ -1342,7 +1366,10 @@ $("adminItems").onclick = async e => {
   if (ok) {
     const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(ok), {method:"PATCH", body:JSON.stringify({aprobado:true})});
     if (error || !data.length) { console.error("Supabase update items:", error || "sin permiso"); return $("iMsg").textContent = "❌ No se aprobó. Salí y volvé a ingresar."; }
-    await cargarItems(); return $("iMsg").textContent = "✅ Aprobada: ya está visible.";
+    await cargarItems();
+    const x = items.find(x => String(x.id) == ok);
+    $("iMsg").innerHTML = "✅ Aprobada: ya está visible. " + (x && String(x.contacto || "").replace(/\D/g,"").length >= 8 ? avisoVendedor(x) : "");
+    return $("iMsg").scrollIntoView({block:"center"});
   }
   const {revisar:aRevisar, valor} = e.target.dataset;
   if (aRevisar) {
