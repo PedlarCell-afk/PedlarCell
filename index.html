@@ -95,7 +95,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 <dialog id="cotizar"><button type="button" data-x>✕ Cerrar</button><h3>Cotizar mi equipo</h3>
 <form id="cotForm" class="alta"><label>Marca y modelo<input id="cModelo" required></label><label>Estado<select id="cEstado"><option>Muy bueno</option><option>Bueno</option><option>Con detalles</option><option>No enciende</option></select></label><label>Batería (si la sabés)<input id="cBat"></label><label>Detalles<textarea id="cDet" rows="3"></textarea></label><button class="btn wsp">Enviar por WhatsApp</button></form></dialog>
 <dialog id="publicarEq"><button type="button" data-x>✕ Cerrar</button><h3>Publicar mi equipo</h3><p>Lo revisamos antes de mostrarlo en la página.</p>
-<form id="pubForm" class="alta"><label>Equipo (marca y modelo)<input id="pTitulo" maxlength="100" required></label><label>Estado<select id="pEstado"><option>Usado, muy bueno</option><option>Usado, bueno</option><option>Usado, con detalles</option><option>Nuevo</option></select></label><label>Precio<input id="pPrecio" type="number" min="0" required></label><label>Moneda<select id="pMoneda"><option value="ARS">Pesos (efectivo)</option><option value="USD">Dólares</option></select></label><label>Condición de batería (%)<input id="pBat" type="number" min="1" max="100" required></label><label>IMEI, 15 números (no se publica; marcá *#06#)<input id="pImei" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" required></label><fieldset id="pMedios"><legend>Medios de pago que aceptás</legend><label><input type="checkbox" id="pTodos"> Todos</label><label><input type="checkbox" value="Efectivo"> Efectivo</label><label><input type="checkbox" value="Transferencia"> Transferencia</label><label><input type="checkbox" value="Dólares"> Dólares</label><label><input type="checkbox" value="USDT"> USDT</label><label><input type="checkbox" value="Débito"> Débito</label><label><input type="checkbox" value="Crédito"> Crédito</label><label><input type="checkbox" value="QR"> QR</label></fieldset><label>Nombre y apellido (solo lo ve Pedlar Cell)<input id="pVendedor" maxlength="80" required></label><label>Email (opcional)<input id="pEmail" type="email" maxlength="120"></label><label>Descripción<textarea id="pDesc" rows="3" maxlength="1000" required></textarea></label><label>Teléfono / WhatsApp (solo lo ve Pedlar Cell)<input id="pContacto" type="tel" maxlength="30" required></label><label>📸 Sacar foto<input id="pCam" type="file" accept="image/*" capture="environment"></label><label>🖼️ Elegir de la galería (hasta 4 a la vez)<input id="pFoto" type="file" accept="image/*" multiple></label><div id="pPrevias" class="previas"></div><button class="btn" id="pEnviar">Enviar para revisión</button><p id="pMsg" role="status"></p></form></dialog>
+<form id="pubForm" class="alta"><label>¿Qué querés publicar?<select id="pTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label><span id="pTituloTxt">Equipo (marca y modelo)</span><input id="pTitulo" maxlength="100" required></label><label>Estado<select id="pEstado"><option>Usado, muy bueno</option><option>Usado, bueno</option><option>Usado, con detalles</option><option>Nuevo</option></select></label><label>Memoria / almacenamiento<select id="pMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM (en iPhone, buscá la de tu modelo)<select id="pRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Color<input id="pColor" maxlength="40"></label><label>Procesador<input id="pProc" maxlength="80" placeholder="Ej.: Intel i5, Ryzen 5, Apple M2"></label><label>Tamaño de pantalla<input id="pPantalla" maxlength="40" placeholder="Ej.: 14 pulgadas"></label><label>¿Qué incluye?<input id="pIncluye" maxlength="150" placeholder="Caja, cargador, funda, joysticks…"></label><label>Garantía<input id="pGarantia" maxlength="60" placeholder="Ej.: sin garantía, 3 meses"></label><label>¿Aceptás permuta?<select id="pPermuta"><option>No</option><option>Sí</option></select></label><label>Precio<input id="pPrecio" type="number" min="0" required></label><label>Moneda<select id="pMoneda"><option value="ARS">Pesos (efectivo)</option><option value="USD">Dólares</option></select></label><label>Condición de batería (%)<input id="pBat" type="number" min="1" max="100" required></label><label>IMEI, 15 números (no se publica; marcá *#06#)<input id="pImei" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" required></label><fieldset id="pMedios"><legend>Medios de pago que aceptás</legend><label><input type="checkbox" id="pTodos"> Todos</label><label><input type="checkbox" value="Efectivo"> Efectivo</label><label><input type="checkbox" value="Transferencia"> Transferencia</label><label><input type="checkbox" value="Dólares"> Dólares</label><label><input type="checkbox" value="USDT"> USDT</label><label><input type="checkbox" value="Débito"> Débito</label><label><input type="checkbox" value="Crédito"> Crédito</label><label><input type="checkbox" value="QR"> QR</label></fieldset><label>Nombre y apellido (solo lo ve Pedlar Cell)<input id="pVendedor" maxlength="80" required></label><label>Email (opcional)<input id="pEmail" type="email" maxlength="120"></label><label>Descripción<textarea id="pDesc" rows="3" maxlength="1000" required></textarea></label><label>Teléfono / WhatsApp (solo lo ve Pedlar Cell)<input id="pContacto" type="tel" maxlength="30" required></label><label>📸 Sacar foto<input id="pCam" type="file" accept="image/*" capture="environment"></label><label>🖼️ Elegir de la galería (hasta 4 a la vez)<input id="pFoto" type="file" accept="image/*" multiple></label><div id="pPrevias" class="previas"></div><button class="btn" id="pEnviar">Enviar para revisión</button><p id="pMsg" role="status"></p></form></dialog>
 <dialog id="avisos"><button type="button" data-x>✕ Cerrar</button><h3>Notificaciones</h3><div id="listaAvisos"></div></dialog>
 <dialog id="tuto" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Cómo publicar tu celular</h3><div id="barra"><i></i></div><div id="paso" aria-live="polite"></div>
 <div class="controles"><button type="button" data-ir="-1" aria-label="Anterior">⏮</button><button type="button" id="pausa">⏸ Pausar</button><button type="button" data-ir="1" aria-label="Siguiente">⏭</button></div></dialog>
@@ -143,7 +143,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   </form>
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button> <button type="button" class="campana" id="campana2" aria-label="Notificaciones">🔔<b hidden></b></button>
   <details class="caja" id="cajaMarket"><summary>🛒 Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><h3>Publicar yo un artículo</h3>
-    <form id="itemForm" class="alta"><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
+    <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     <p id="iMsg" role="status"></p></div></details>
 
   <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
@@ -416,9 +416,9 @@ $("nuevo").onclick = async () => {
 // mini video: cómo publicar
 const PASOS = [
   ["📣","Tocá «Publicar mi equipo»","Está en la sección Market Place.","➕ Publicar mi equipo"],
-  ["📱","Contá qué vendés","Modelo, estado y descripción.","Equipo: iPhone 13 128 GB\nEstado: Usado, muy bueno\nDescripción: Sin detalles, con caja."],
+  ["📱","Contá qué vendés","Elegí celular, PC, notebook, MacBook, consola o tablet.","Equipo: iPhone 13\nMemoria: 128 GB - RAM: 4 GB\nEstado: Usado, muy bueno\nDescripción: Sin detalles, con caja."],
   ["💵","Poné el precio","En pesos o en dólares, y la batería.","Precio: 440\nMoneda: Dólares\nBatería: 88 %"],
-  ["🔢","Cargá el IMEI","Marcá *#06# en tu celular. No se publica.","IMEI: 15 números (solo lo ve Pedlar Cell)"],
+  ["🔢","Cargá el IMEI","Solo celulares y tablets: marcá *#06#. No se publica.","IMEI: 15 números (solo lo ve Pedlar Cell)"],
   ["💳","Elegí cómo cobrás","Una opción, varias o «Todos».","☑ Efectivo\n☑ Transferencia\n☐ USDT"],
   ["👤","Tus datos y la foto","Nombre, WhatsApp y hasta 4 fotos del equipo.","Nombre: Juan Ejemplo\nWhatsApp: tu número\n📷 Hasta 4 fotos"],
   ["✅","Enviá para revisión","Aprobamos dentro de las 24 horas. Se publica por 10 días.","✅ Tu producto ya fue cargado. Pendiente de aprobación."],
@@ -427,7 +427,7 @@ const PASOS = [
 let n = 0, reloj = null;
 function tarjetaEjemplo(){
   const [foto, ...extras] = ["Black","Blue","Green","Pink"].map(color => dibujo({color, modelo:"iPhone 13"}));
-  return `<article class="item" style="text-align:left"><span class="sello">EJEMPLO</span>${cuerpo({titulo:"iPhone 13 128 GB", precio:440, moneda:"USD", descripcion:"Sin detalles, con caja y cargador.", estado:"Usado, muy bueno", bateria:"88%", medios:"Efectivo, Transferencia, Dólares", foto, extras})}<span class="btn wsp">Consultar por WhatsApp</span></article>`;
+  return `<article class="item" style="text-align:left"><span class="sello">EJEMPLO</span>${cuerpo({tipo:"Celular", memoria:"128 GB", ram:"4 GB", color:"Negro", incluye:"Caja y cargador", titulo:"iPhone 13 128 GB", precio:440, moneda:"USD", descripcion:"Sin detalles, con caja y cargador.", estado:"Usado, muy bueno", bateria:"88%", medios:"Efectivo, Transferencia, Dólares", foto, extras})}<span class="btn wsp">Consultar por WhatsApp</span></article>`;
 }
 function paso(i){
   n = (i + PASOS.length) % PASOS.length;
@@ -699,8 +699,8 @@ const fotosDe = x => [x.foto, ...(x.extras || [])].filter(f => /^data:image\/(jp
 const fotoDe = x => { const l = fotosDe(x); return l.length ? `<img class="foto" src="${esc(l[0])}" alt="${esc(x.titulo)}">` + (l.length > 1 ? `<div class="minis">${l.map((f,n) => `<img src="${esc(f)}" alt="Foto ${n+1}">`).join("")}</div>` : "") : ""; };
 document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #adminItems .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
 const precioDe = x => x.precio ? `<div class="precio">${x.moneda == "USD" ? "US$ " + Number(x.precio).toLocaleString("es-AR") : pesos(x.precio)}</div>` : "";
-const datosDe = x => [x.estado && "Estado: " + x.estado, x.bateria && "Batería: " + x.bateria, x.medios && "Acepta: " + x.medios].filter(Boolean).map(esc).join("<br>");
-const cuerpo = x => `${fotoDe(x)}<h3>${esc(x.titulo)}</h3>${precioDe(x)}<p>${esc(x.descripcion)}</p><p>${datosDe(x)}</p>`;
+const datosDe = x => [x.memoria && "Memoria: " + x.memoria, x.ram && "RAM: " + x.ram, x.procesador && "Procesador: " + x.procesador, x.pantalla && "Pantalla: " + x.pantalla, x.color && "Color: " + x.color, x.incluye && "Incluye: " + x.incluye, x.garantia && "Garantía: " + x.garantia, x.permuta == "Sí" && "Acepta permuta", x.estado && "Estado: " + x.estado, x.bateria && "Batería: " + x.bateria, x.medios && "Acepta: " + x.medios].filter(Boolean).map(esc).join("<br>");
+const cuerpo = x => `${fotoDe(x)}${x.tipo ? `<small>${esc(x.tipo)}</small>` : ""}<h3>${esc(x.titulo)}</h3>${precioDe(x)}<p>${esc(x.descripcion)}</p><p>${datosDe(x)}</p>`;
 const vigentes = () => items.filter(x => x.aprobado && quedan(x) > 0);
 function pintarItems(){
   $("marketLista").innerHTML = vigentes().map(x => `<article class="item">${cuerpo(x)}<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a><button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button></article>`).join("") || "<p>Todavía no hay publicaciones.</p>";
@@ -723,7 +723,7 @@ function contar(){
   for (const id of ["campana","campana2"]) { const b = $(id).querySelector("b"); b.textContent = n; b.hidden = !n; }
 }
 async function cargarItems(){
-  const columnas = clave ? "*" : "id,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
+  const columnas = clave ? "*" : "id,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
@@ -755,10 +755,10 @@ $("marketLista").onclick = async e => {
 $("itemForm").onsubmit = async e => {
   e.preventDefault();
   $("iGuardar").disabled = true; $("iMsg").textContent = "Publicando…";
-  const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({aprobado:true, precio:Number($("iPrecio").value) || null, titulo:$("iTitulo").value.trim(), descripcion:$("iDesc").value.trim(), estado:$("iEstado").value.trim()})});
+  const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({tipo:$("iTipo").value, ram:$("iRam").value || null, memoria:$("iMemoria").value || null, aprobado:true, precio:Number($("iPrecio").value) || null, titulo:$("iTitulo").value.trim(), descripcion:$("iDesc").value.trim(), estado:$("iEstado").value.trim()})});
   $("iGuardar").disabled = false;
   if (error) { console.error("Supabase insert items:", error); return $("iMsg").textContent = "❌ No se publicó. Salí y volvé a ingresar."; }
-  e.target.reset(); $("iMsg").textContent = "✅ Publicado."; await cargarItems();
+  e.target.reset(); pedirRam(); $("iMsg").textContent = "✅ Publicado."; await cargarItems();
 };
 $("pMedios").onchange = e => { const c = [...$("pMedios").querySelectorAll("input[value]")]; if (e.target.id == "pTodos") c.forEach(x => x.checked = e.target.checked); else $("pTodos").checked = c.every(x => x.checked); };
 $("abrirPublicar").onclick = () => { $("pMsg").textContent = ""; $("pMsg").className = ""; $("publicarEq").showModal(); };
@@ -774,6 +774,24 @@ $("pCam").onchange = $("pFoto").onchange = e => {
     pPrevias(); $("pMsg").className = ""; $("pMsg").textContent = `${pFotos.length} de 4 fotos listas.` + (archivos.length > libres ? " El máximo es 4." : "");
   });
 };
+function ajustarTipo(){
+  const t = $("pTipo").value;
+  const bateria = ["Celular","Tablet","Notebook","MacBook"].includes(t), imei = ["Celular","Tablet"].includes(t);
+  $("pBat").closest("label").hidden = !bateria; $("pBat").required = t == "Celular";
+  $("pImei").closest("label").hidden = !imei; $("pImei").required = t == "Celular";
+  if (!bateria) $("pBat").value = "";
+  if (!imei) $("pImei").value = "";
+  const ver_ = (id, si) => { $(id).closest("label").hidden = !si; if (!si) $(id).value = ""; };
+  $("pRam").required = $("pMemoria").required = t == "Celular";
+  ver_("pRam", t != "Consola");
+  ver_("pProc", ["PC","Notebook","MacBook"].includes(t));
+  ver_("pPantalla", ["Notebook","MacBook","Tablet"].includes(t));
+  $("pTituloTxt").textContent = t == "PC" ? "Equipo (marca o componentes principales)" : "Equipo (marca y modelo)";
+  $("pDesc").placeholder = {Celular:"Memoria, detalles, accesorios incluidos", PC:"Procesador, RAM, disco, placa de video", Notebook:"Procesador, RAM, disco, pantalla", MacBook:"Año, chip, RAM, disco, ciclos de batería", Consola:"Modelo, almacenamiento, joysticks y juegos", Tablet:"Memoria, pantalla, accesorios incluidos"}[t];
+}
+$("pTipo").onchange = ajustarTipo; ajustarTipo();
+const pedirRam = () => { $("iRam").required = $("iMemoria").required = $("iTipo").value == "Celular"; };
+$("iTipo").onchange = pedirRam; pedirRam();
 $("pubForm").onsubmit = async e => {
   e.preventDefault();
   const medios = [...$("pMedios").querySelectorAll("input[value]:checked")].map(c => c.value);
@@ -784,9 +802,9 @@ $("pubForm").onsubmit = async e => {
   $("pEnviar").disabled = true; $("pMsg").textContent = "Enviando…";
   try {
     const [foto, ...extras] = pFotos;
-    const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({titulo:$("pTitulo").value.trim(), descripcion:$("pDesc").value.trim(), estado:$("pEstado").value, precio:Number($("pPrecio").value), contacto:$("pContacto").value.trim(), foto, extras, moneda:$("pMoneda").value, bateria:$("pBat").value + "%", imei:$("pImei").value, medios:medios.join(", "), vendedor:$("pVendedor").value.trim(), email:$("pEmail").value.trim()})}, true);
+    const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({tipo:$("pTipo").value, ram:$("pRam").value || null, memoria:$("pMemoria").value || null, color:$("pColor").value.trim() || null, procesador:$("pProc").value.trim() || null, pantalla:$("pPantalla").value.trim() || null, incluye:$("pIncluye").value.trim() || null, garantia:$("pGarantia").value.trim() || null, permuta:$("pPermuta").value, titulo:$("pTitulo").value.trim(), descripcion:$("pDesc").value.trim(), estado:$("pEstado").value, precio:Number($("pPrecio").value), contacto:$("pContacto").value.trim(), foto, extras, moneda:$("pMoneda").value, bateria:$("pBat").value ? $("pBat").value + "%" : null, imei:$("pImei").value || null, medios:medios.join(", "), vendedor:$("pVendedor").value.trim(), email:$("pEmail").value.trim()})}, true);
     if (error) throw new Error(error);
-    e.target.reset(); pFotos = []; pPrevias(); $("pMsg").className = "ok"; $("pMsg").textContent = "✅ Tu producto ya fue cargado. Está pendiente de aprobación dentro de las 24 horas."; $("pMsg").scrollIntoView({block:"nearest"});
+    e.target.reset(); ajustarTipo(); pFotos = []; pPrevias(); $("pMsg").className = "ok"; $("pMsg").textContent = "✅ Tu producto ya fue cargado. Está pendiente de aprobación dentro de las 24 horas."; $("pMsg").scrollIntoView({block:"nearest"});
   } catch (err) { console.error("Supabase insert items:", err); $("pMsg").textContent = "❌ No se pudo enviar. Probá con otra foto o escribinos por WhatsApp."; }
   $("pEnviar").disabled = false;
 };
