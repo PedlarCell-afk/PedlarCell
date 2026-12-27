@@ -1686,7 +1686,10 @@ $("tecForm").onsubmit = async e => {
   const {data, error} = await rpc("registrar_tecnico", {p_nombre:$("tNombre").value, p_apellido:$("tApellido").value, p_telefono:$("tCel").value});
   if (error || data !== true) return $("tMsg").textContent = "No se pudo registrar. Probá de nuevo en un momento.";
   tecnicoOk = true; try { localStorage.setItem("pedlarAccesoTec", "1"); } catch {}
-  $("tMsg").textContent = ""; $("accesoTec").close(); verRepuestos();
+  $("tMsg").textContent = "";
+  // al cerrar la ventana el navegador vuelve a la posición anterior: después de eso, ir a Repuestos
+  addEventListener("popstate", () => setTimeout(verRepuestos, 80), {once:true});
+  $("accesoTec").close(); verRepuestos();
 };
 $("tNo").onclick = () => { $("accesoTec").close(); scrollTo(0, 0); };
 document.querySelector("#accesoTec [data-x]").onclick = () => $("accesoTec").close();
