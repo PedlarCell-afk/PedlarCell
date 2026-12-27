@@ -70,6 +70,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.fila .caja{flex:1;min-width:240px;margin:0}.fila>button{padding:15px 20px}#porMarca{padding:9px;font:inherit}[hidden]#porMarca,.alta label[hidden]{display:none}
 .marca span{white-space:nowrap}#cotizar{width:min(92vw,380px)}#cotizar .wsp{border:0}
 @media(max-width:420px){.marca span{font-size:.8rem}#abrir{margin-right:0}}
+#publicarEq{width:min(92vw,400px);max-height:90vh;overflow:auto}#pubForm input,#pubForm select,#pubForm textarea{max-width:100%}
 </style>
 </head>
 <body>
@@ -85,6 +86,8 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 <dialog id="chat"><button data-x>✕ Cerrar</button><h3>Asistente automático</h3><div id="charla"><p>¡Hola! Elegí una pregunta o escribí la tuya.</p></div><div id="rapidas"></div><p><input id="pregunta" placeholder="Escribí tu consulta" aria-label="Tu consulta"></p></dialog>
 <dialog id="cotizar"><button type="button" data-x>✕ Cerrar</button><h3>Cotizar mi equipo</h3>
 <form id="cotForm" class="alta"><label>Marca y modelo<input id="cModelo" required></label><label>Estado<select id="cEstado"><option>Muy bueno</option><option>Bueno</option><option>Con detalles</option><option>No enciende</option></select></label><label>Batería (si la sabés)<input id="cBat"></label><label>Detalles<textarea id="cDet" rows="3"></textarea></label><button class="btn wsp">Enviar por WhatsApp</button></form></dialog>
+<dialog id="publicarEq"><button type="button" data-x>✕ Cerrar</button><h3>Publicar mi equipo</h3><p>Lo revisamos antes de mostrarlo en la página.</p>
+<form id="pubForm" class="alta"><label>Equipo (marca y modelo)<input id="pTitulo" maxlength="100" required></label><label>Estado<select id="pEstado"><option>Usado, muy bueno</option><option>Usado, bueno</option><option>Usado, con detalles</option><option>Nuevo</option></select></label><label>Precio en pesos<input id="pPrecio" type="number" min="0" required></label><label>Descripción<textarea id="pDesc" rows="3" maxlength="1000" required></textarea></label><label>Tu WhatsApp (solo lo ve Pedlar Cell)<input id="pContacto" type="tel" maxlength="30" required></label><label>Foto del equipo<input id="pFoto" type="file" accept="image/*" required></label><button class="btn" id="pEnviar">Enviar para revisión</button><p id="pMsg" role="status"></p></form></dialog>
 <button class="btn" id="pedido">🛒 Carrito (0)</button>
 <audio id="musica" src="musica.mp3" loop preload="none"></audio>
 <button class="btn" id="son" aria-label="Activar sonido">🔇 Sonido off</button>
@@ -151,7 +154,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <button class="btn" type="button" id="nuevo">Guardar producto</button><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
   <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
   <details class="caja"><summary>🛒 Market Place</summary><div class="alta">
-    <form id="itemForm" class="alta"><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
+    <form id="itemForm" class="alta"><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     <p id="iMsg" role="status"></p><div id="adminItems"></div></div></details>
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
@@ -165,6 +168,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 
 <section id="market" data-fijo>
   <h2>Market Place</h2>
+  <p><button class="btn" type="button" id="abrirPublicar">➕ Publicar mi equipo</button></p>
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
 </section>
 
@@ -508,7 +512,7 @@ $("login").onsubmit = async e => {
   try {
     const r = await fetch(SB + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({email:$("usuario").value.trim(), password:$("contra").value})});
     if (!r.ok) return $("msg").textContent = "Email o contraseña incorrectos.";
-    clave = (await r.json()).access_token; $("msg").textContent = ""; $("contra").value = ""; pantalla();
+    clave = (await r.json()).access_token; $("msg").textContent = ""; $("contra").value = ""; pantalla(); $("login").dispatchEvent(new Event("pedlar-ingreso"));
   } catch { $("msg").textContent = "No se pudo conectar. Revisá tu internet."; }
 };
 $("salir").onclick = () => { clave = ""; pantalla(); };
@@ -623,33 +627,58 @@ var original = [logo.src, muneco.src];
 aplicar(); editor();
 // Market Place (tabla items)
 // misma conexión que ya usa la tienda (REST de Supabase)
-async function pedirItems(ruta, opciones = {}){
+async function pedirItems(ruta, opciones = {}, publico = false){
   try {
-    const r = await fetch(SB + "/rest/v1/items" + ruta, {cache:"no-store", ...opciones, headers:cab({"Content-Type":"application/json", Prefer:"return=representation"})});
-    const data = await r.json();
+    const headers = publico ? {apikey:KEY, "Content-Type":"application/json", Prefer:"return=minimal"} : cab({"Content-Type":"application/json", Prefer:"return=representation"});
+    const r = await fetch(SB + "/rest/v1/items" + ruta, {cache:"no-store", ...opciones, headers});
+    const cuerpo = await r.text(), data = cuerpo ? JSON.parse(cuerpo) : [];
     return r.ok ? {data} : {error:`${r.status} ${data.code || ""} ${data.message || ""}`};
   } catch (e) { return {error:e.message}; }
 }
 let items = [];
+const fotoDe = x => /^data:image\/jpeg;base64,/.test(x.foto || "") ? `<img class="foto" src="${esc(x.foto)}" alt="${esc(x.titulo)}">` : "";
+const precioDe = x => x.precio ? `<div class="precio">${pesos(x.precio)}</div>` : "";
 function pintarItems(){
-  $("marketLista").innerHTML = items.map(x => `<article class="item"><h3>${esc(x.titulo)}</h3><p>${esc(x.descripcion)}</p>${x.estado ? `<strong>${esc(x.estado)}</strong>` : ""}<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a></article>`).join("") || "<p>Todavía no hay publicaciones.</p>";
-  $("adminItems").innerHTML = items.map(x => `<div class="linea-c"><span>${esc(x.titulo)} ${esc(x.estado)}</span><button type="button" data-id="${x.id}">Eliminar</button></div>`).join("");
+  $("marketLista").innerHTML = items.filter(x => x.aprobado).map(x => `<article class="item">${fotoDe(x)}<h3>${esc(x.titulo)}</h3>${precioDe(x)}<p>${esc(x.descripcion)}</p>${x.estado ? `<strong>${esc(x.estado)}</strong>` : ""}<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a></article>`).join("") || "<p>Todavía no hay publicaciones.</p>";
+  const pend = clave ? items.filter(x => !x.aprobado) : [];
+  $("adminItems").innerHTML = !clave ? "" : `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${fotoDe(x)}<h3>${esc(x.titulo)}</h3>${precioDe(x)}<p>${esc(x.descripcion)}</p><p>${esc(x.estado)}</p><a target="_blank" rel="noopener" href="https://wa.me/${String(x.contacto || "").replace(/\D/g,"")}">Vendedor: ${esc(x.contacto)}</a><button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button><button class="btn linea" type="button" data-id="${x.id}">Rechazar y eliminar</button></article>`).join("") || "<p>No hay pendientes.</p>") + "<h3>Publicadas</h3>" + items.filter(x => x.aprobado).map(x => `<div class="linea-c"><span>${esc(x.titulo)}</span><button type="button" data-id="${x.id}">Eliminar</button></div>`).join("");
 }
 async function cargarItems(){
-  const fallo = () => $("marketLista").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>";
-  const {data, error} = await pedirItems("?select=*&order=created_at.desc");
-  if (error) { console.error("Supabase select items:", error); return fallo(); }
+  const columnas = clave ? "*" : "id,titulo,descripcion,estado,precio,foto,aprobado,created_at";
+  const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
+  if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
   items = data; pintarItems();
 }
 $("itemForm").onsubmit = async e => {
   e.preventDefault();
   $("iGuardar").disabled = true; $("iMsg").textContent = "Publicando…";
-  const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({titulo:$("iTitulo").value.trim(), descripcion:$("iDesc").value.trim(), estado:$("iEstado").value.trim()})});
+  const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({aprobado:true, precio:Number($("iPrecio").value) || null, titulo:$("iTitulo").value.trim(), descripcion:$("iDesc").value.trim(), estado:$("iEstado").value.trim()})});
   $("iGuardar").disabled = false;
   if (error) { console.error("Supabase insert items:", error); return $("iMsg").textContent = "❌ No se publicó. Salí y volvé a ingresar."; }
   e.target.reset(); $("iMsg").textContent = "✅ Publicado."; await cargarItems();
 };
+$("abrirPublicar").onclick = () => { $("pMsg").textContent = ""; $("publicarEq").showModal(); };
+document.querySelector("#publicarEq [data-x]").onclick = () => $("publicarEq").close();
+$("pubForm").onsubmit = async e => {
+  e.preventDefault();
+  $("pEnviar").disabled = true; $("pMsg").textContent = "Enviando…";
+  try {
+    const foto = await achicar($("pFoto").files[0]);
+    const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({titulo:$("pTitulo").value.trim(), descripcion:$("pDesc").value.trim(), estado:$("pEstado").value, precio:Number($("pPrecio").value), contacto:$("pContacto").value.trim(), foto})}, true);
+    if (error) throw new Error(error);
+    e.target.reset(); $("pMsg").textContent = "✅ ¡Recibido! Se publica cuando lo aprobemos.";
+  } catch (err) { console.error("Supabase insert items:", err); $("pMsg").textContent = "❌ No se pudo enviar. Probá con otra foto o escribinos por WhatsApp."; }
+  $("pEnviar").disabled = false;
+};
+$("login").addEventListener("pedlar-ingreso", cargarItems);
+$("salir").addEventListener("click", cargarItems);
 $("adminItems").onclick = async e => {
+  const ok = e.target.dataset.ok;
+  if (ok) {
+    const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(ok), {method:"PATCH", body:JSON.stringify({aprobado:true})});
+    if (error || !data.length) { console.error("Supabase update items:", error || "sin permiso"); return $("iMsg").textContent = "❌ No se aprobó. Salí y volvé a ingresar."; }
+    await cargarItems(); return $("iMsg").textContent = "✅ Aprobada: ya está visible.";
+  }
   const id = e.target.dataset.id;
   if (!id || !confirm("¿Eliminar esta publicación?")) return;
   const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(id), {method:"DELETE"});
