@@ -97,6 +97,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #cajaMarket>summary{display:none}
 body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
 body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+.item small.etq{display:block;margin-bottom:-6px;opacity:.75}.mayor{border:1px dashed #facc15;border-radius:8px;padding:6px 8px;font-size:.8rem;color:#facc15}.mayor b{display:block;font-size:1.05rem}
 #propiosCaja[hidden]{display:none}
 #pEnacom{border:1px solid #facc15;border-radius:10px;padding:10px;grid-column:1/-1}#pEnacom[hidden]{display:none}#pEnacom p{margin:6px 0}.imei .captura{display:block;width:120px;border-radius:8px;cursor:zoom-in;margin:6px 0}.imei .captura.grande{width:100%;cursor:zoom-out}.imei strong{display:block;color:#facc15;margin:6px 0}
 .reporte{background:var(--panel);border:1px solid #facc15;border-radius:10px;padding:10px;margin-top:8px;overflow-wrap:anywhere}.reporte.hecho{border-color:#444;opacity:.65}.reporte small{display:block}.reporte p{margin:8px 0;white-space:pre-wrap}.reporte .acc{display:flex;flex-wrap:wrap;gap:6px}.reporte .acc .btn{margin:0;padding:8px 12px;font-size:.8rem}#textoReportes{width:100%;margin-top:8px}
@@ -238,6 +239,8 @@ body.logueado #salirAdmin{display:none}
     <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
     <label>Precio en pesos<input id="nPrecio" type="number"></label>
     <label>Precio en dólares<input id="nUsd" type="number"></label>
+    <label>Precio mayorista en $ (10 o más, c/u)<input id="nMayor" type="number" min="0"></label>
+    <label>Precio mayorista en dólares<input id="nMayorUsd" type="number" min="0"></label>
     <label>📸 Sacar foto con la cámara<input id="nCam" type="file" accept="image/*" capture="environment"></label>
     <label>🖼️ Elegir de la galería (podés marcar varias)<input id="nFotos" type="file" accept="image/*" multiple></label>
     <div id="nPrevias" class="previas"></div>
@@ -360,6 +363,7 @@ const listas = [
   {clave:"accesorios", titulo:"Accesorios", campos:base_},
   {clave:"perifericos", titulo:"Periféricos", campos:base_}
 ];
+for (const l of listas) l.campos = {...l.campos, precioMayor:"Precio mayorista en pesos (10 o más, c/u)", precioMayorUsd:"Precio mayorista en dólares (si lo completás, los pesos se calculan solos)"};
 for (const {clave, titulo} of listas) D[clave] ||= [];
 if (false) { for (const {clave, titulo} of listas.slice(2)) if (!D[clave].length) D[clave].push({modelo:titulo, descripcion:"Consultanos modelos y precios.", precio:0, disponible:true, fotos:[]}); D.catalogo2 = 1; }
 const marcaDe = t => {
@@ -370,6 +374,10 @@ const carrito = new Map();
 const verTodo = {};
 const pesos = n => "$ " + Number(n).toLocaleString("es-AR");
 const ars = t => t.precioUsd ? Math.round(t.precioUsd * D.dolar) : t.precio;
+// venta mayorista: desde 10 unidades del mismo producto, si tiene precio cargado
+const MIN_MAYOR = 10;
+const arsMayor = t => (t.precioMayorUsd ? Math.round(t.precioMayorUsd * D.dolar) : Number(t.precioMayor)) || 0;
+const unitario = (t, c) => c >= MIN_MAYOR && arsMayor(t) ? arsMayor(t) : ars(t);
 const enUsd = t => t.precioUsd ? "US$ " + t.precioUsd.toLocaleString("es-AR") : usd(t.precio);
 const detalle = t => [t.memoria, t.color, t.bateria && "batería " + t.bateria].filter(Boolean).join(", ");
 const usd = n => D.dolar ? "US$ " + Math.round(n / D.dolar) : "US$ consultar";
@@ -387,15 +395,17 @@ function ficha(t, clave, i, campos){
     ${t.oferta ? `<span class="sello">OFERTA</span>` : ""}
     ${t.fotos[0] || clave == "telefonos" ? visor(`<img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}">`, t.fotos.length) : ""}
     <h3>${esc(t.modelo)}</h3>
-    <div class="precio">${ars(t) ? pesos(ars(t)) + " ARS" : "Consultar precio"}</div>
+    ${arsMayor(t) ? `<small class="etq">Minorista (1 a ${MIN_MAYOR - 1})</small>` : ""}<div class="precio">${ars(t) ? pesos(ars(t)) + " ARS" : "Consultar precio"}</div>
     ${ars(t) ? `<div class="usd">${enUsd(t)}</div>` : ""}
+    ${arsMayor(t) ? `<div class="mayor">Mayorista (${MIN_MAYOR} o más)<b>${pesos(arsMayor(t))} c/u</b></div>` : ""}
     ${clave == "telefonos" && detalle(t) ? `<div>${esc([t.estado, detalle(t)].filter(Boolean).join(", "))}</div>` : ""}
     <details><summary class="btn linea">${esc(window.ETQ?.vermas || "Ver más")}</summary>
       <div class="minis">${t.fotos.length > 1 ? t.fotos.map(f => `<img src="${f}" alt="Otra foto">`).join("") : ""}</div>
-      <p>${Object.entries(campos).filter(([k]) => !["modelo","precio","marca","precioUsd"].includes(k) && t[k]).map(([k,n]) => `${n}: ${esc(t[k])}`).join("<br>")}</p>
+      <p>${Object.entries(campos).filter(([k]) => !["modelo","precio","marca","precioUsd","precioMayor","precioMayorUsd"].includes(k) && t[k]).map(([k,n]) => `${n}: ${esc(t[k])}`).join("<br>")}</p>
     </details>
     ${hayStock(t) ? "" : "<strong>Sin stock</strong>"}${t.stock > 0 ? `<div>Stock: ${t.stock}</div>` : ""}
     <button class="btn" ${hayStock(t) ? "" : "disabled"} data-add="${clave}|${i}">${esc(window.ETQ?.agregar && window.ETQ.agregar != "Agregar a mi consulta" ? window.ETQ.agregar : "Agregar al carrito")}</button>
+    ${arsMayor(t) && tope(t) >= MIN_MAYOR ? `<button class="btn linea" data-add="${clave}|${i}" data-n="${MIN_MAYOR}">Agregar ${MIN_MAYOR} (mayorista)</button>` : ""}
     <a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + t.modelo + (detalle(t) ? " (" + detalle(t) + ")" : ""))}">${esc(window.ETQ?.consultar || "Consultar por WhatsApp")}</a><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="p-${encodeURIComponent(llaveDe(t))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`;
 }
 // los celulares del local también salen en el Market Place, salvo que se desmarque
@@ -470,9 +480,9 @@ $("resultados").addEventListener("click", e => { if (e.target.id == "limpiar") {
 function verCarrito(){
   let total = 0, n = 0, pedido = "Hola Pedlar Cell, quiero hacer este pedido:";
   $("lineas").innerHTML = [...carrito].map(([t,c], i) => {
-    total += ars(t) * c; n += c;
-    pedido += `\n• ${c} x ${t.modelo}${detalle(t) ? " (" + detalle(t) + ")" : ""}: ${ars(t) ? pesos(ars(t) * c) : "precio a consultar"}`;
-    return `<div class="linea-c"><span>${esc(t.modelo)}<br>${esc(detalle(t))}<br>${ars(t) ? pesos(ars(t)) : "a consultar"}</span><span><button data-q="${i}|-1" aria-label="Quitar uno">−</button> ${c} <button data-q="${i}|1" aria-label="Sumar uno">+</button></span></div>`;
+    const u = unitario(t, c), por = u != ars(t) ? " (mayorista)" : ""; total += u * c; n += c;
+    pedido += `\n• ${c} x ${t.modelo}${detalle(t) ? " (" + detalle(t) + ")" : ""}: ${u ? pesos(u * c) + por : "precio a consultar"}`;
+    return `<div class="linea-c"><span>${esc(t.modelo)}<br>${esc(detalle(t))}<br>${u ? pesos(u) + " c/u" + por : "a consultar"}</span><span><button data-q="${i}|-1" aria-label="Quitar uno">−</button> ${c} <button data-q="${i}|1" aria-label="Sumar uno">+</button></span></div>`;
   }).join("") || "<p>Todavía no agregaste productos.</p>";
   $("total").textContent = total ? `Total: ${pesos(total)} (${usd(total)})` : "";
   if (total) pedido += `\nTotal: ${pesos(total)} (${usd(total)})`;
@@ -486,7 +496,7 @@ $("marketPropios").onclick = $("catalogo").onclick = $("inicio").onclick = $("re
   if (!add) return;
   const [k,i] = add.split("|"), t = D[k][i];
   if ((carrito.get(t) || 0) >= tope(t)) return e.target.textContent = "No hay más stock";
-  carrito.set(t, (carrito.get(t) || 0) + 1); verCarrito(); e.target.textContent = "Agregado ✓";
+  carrito.set(t, Math.min(tope(t), (carrito.get(t) || 0) + (Number(e.target.dataset.n) || 1))); verCarrito(); e.target.textContent = "Agregado ✓";
 };
 $("lineas").onclick = e => {
   if (!e.target.dataset.q) return;
@@ -557,7 +567,7 @@ const opciones = () => { $("nMarcaCaja").hidden = $("nCat").value != "telefonos"
 $("nCat").onchange = opciones; opciones();
 $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
-  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
+  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nMayor").value = t.precioMayor || ""; $("nMayorUsd").value = t.precioMayorUsd || ""; $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
 };
 let pend = [];
 const previas = () => { $("nPrevias").innerHTML = pend.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-n="${n}">Quitar</button></span>`).join(""); };
@@ -576,9 +586,9 @@ $("nuevo").onclick = async () => {
   const t = D[clave][$("nBase").value];
   await cola;
   const nuevas = [...pend];
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), precioMayor:Number($("nMayor").value), precioMayorUsd:Number($("nMayorUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
-  pend = []; previas();
+  pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = "";
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
 // mini video: cómo publicar
