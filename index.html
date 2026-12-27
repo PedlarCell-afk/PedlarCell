@@ -90,13 +90,22 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #barraInf{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:#141418;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom)}
 #barraInf>a,#barraInf>button{position:static;flex:1;max-width:150px;min-width:0;margin:0;padding:10px 2px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--texto);font:700 .72rem Archivo,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 #barraInf>[hidden]{display:none}footer{padding-bottom:90px}.guardar{bottom:60px}
-#tabs{position:sticky;top:0;z-index:6;display:flex;gap:4px;margin:14px 0;padding:8px 0;background:var(--fondo,#0b0b0d)}#tabs button{position:relative;flex:1 1 0;min-width:0;padding:8px 2px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.7rem;line-height:1.3;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
+#tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0;padding:8px 0;background:var(--fondo)}@media(min-width:700px){#tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}#tabs button{position:relative;min-width:0;padding:8px 2px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.75rem;line-height:1.3;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
 #tabs em{position:absolute;top:-6px;right:-2px;min-width:18px;border-radius:9px;background:#facc15;color:#000;font-style:normal;font-weight:900;font-size:.7rem;padding:0 4px}#tabs em[hidden]{display:none}
 .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.tarjeta,.pendiente{background:var(--panel);border:1px solid #444;border-radius:10px;color:inherit;font:inherit;cursor:pointer}.tarjeta{padding:12px;font-size:.8rem}.tarjeta b{display:block;font-size:1.8rem}.tarjeta.ojo{border-color:#facc15}.tarjeta.ojo b{color:#facc15}
 .pendiente{display:flex;gap:10px;padding:10px;margin-bottom:8px;font-size:.85rem;background:var(--panel);border:1px solid #444;border-radius:10px}.pendiente img,.pendiente>i{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#333;flex:0 0 56px}.pendiente>div{flex:1;min-width:0;overflow-wrap:anywhere}.pendiente b{color:#facc15}.pendiente .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pendiente .btn{padding:8px 10px;font-size:.8rem;margin:0}
 #cajaMarket>summary{display:none}
-body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin header>#abrir,body.modo-admin header>.acciones{display:none!important}
-body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}
+body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
+body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cifras div{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px 4px;text-align:center}.cifras b{display:block;font-size:1.5rem}.cifras small{font-size:.72rem}.barras{display:flex;align-items:flex-end;gap:6px;background:var(--panel);border-radius:10px;padding:10px}.barras div{flex:1;text-align:center;font-size:.7rem}.barras i{display:block;min-height:2px;background:#facc15;border-radius:4px 4px 0 0;margin:2px 0}#estadisticas table{width:100%;border-collapse:collapse;font-size:.85rem}#estadisticas td,#estadisticas th{padding:6px 4px;border-bottom:1px solid #444;text-align:center}
+.undoArt{margin-left:8px;padding:2px 8px;font:inherit;font-size:.72rem;border-radius:6px;border:1px solid #facc15;background:none;color:#facc15;cursor:pointer}.undoArt[hidden]{display:none}
+#buscarContacto{padding:10px;border-radius:8px;margin-bottom:10px}.contacto{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}.contacto small{display:block}.contacto .pub{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.contacto .pub p{margin:0;font-size:.85rem}.contacto .btn{margin:0;padding:8px 12px;font-size:.8rem;flex:0 0 auto}
+#herramientas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#herramientas .btn{margin:0;font-size:.85rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.logueado #salirAdmin{display:none}
+#volverPanel{position:fixed;left:12px;bottom:72px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.6);background:#facc15;border-color:#facc15;color:#000}#volverPanel[hidden]{display:none}
+#pilaBorrar{position:fixed;left:8px;right:8px;bottom:12px;z-index:30;display:grid;gap:6px;max-width:520px;margin:auto}.esperaBorrar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#222;color:#fff;border:1px solid #facc15;border-radius:10px;padding:10px;font-size:.85rem}.esperaBorrar .btn{margin:0;flex:0 0 auto}
+#menuAdm{display:none}body.modo-admin #menuAdm{display:block;padding:12px}body.modo-admin #menu>#marcas,body.modo-admin #menu>.pie{display:none}
+#menuAdm input{width:100%;padding:10px;font:inherit;border-radius:8px}#menuAdm button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #8884;color:inherit;font:inherit;padding:10px 4px;cursor:pointer}
 #filtros{display:grid;gap:8px;margin-bottom:20px}#filtros input{width:100%;padding:12px;font:inherit;border-radius:8px;border:1px solid #444}#filtros div{display:flex;gap:6px;flex-wrap:wrap}#filtros select{flex:1 1 30%;min-width:0;padding:8px;border-radius:20px;font:inherit;font-size:.85rem}
 .btn.ancho{width:100%}#inicio .grilla .item h3{font-size:.95rem;margin:0}#resultados[hidden]{display:none}
 @media(max-width:700px){section{padding-left:12px;padding-right:12px}
@@ -137,7 +146,8 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
   <div class="acciones"><button type="button" class="campana" id="campana" aria-label="Notificaciones">🔔<b hidden></b></button><button class="btn linea" onclick="document.getElementById('pagos').showModal()">Métodos de pago</button>
   <a class="btn" href="https://wa.me/5493462575559" target="_blank" rel="noopener">WhatsApp</a></div>
 </header>
-<dialog id="menu"><div class="cabeza"><strong>PEDLAR CELL</strong><button data-cerrar aria-label="Cerrar menú">✕</button></div><nav id="marcas"></nav>
+<button type="button" class="btn" id="volverPanel" hidden>← Volver al panel</button><div id="pilaBorrar" aria-live="polite"></div>
+<dialog id="menu"><div class="cabeza"><strong>PEDLAR CELL</strong><button data-cerrar aria-label="Cerrar menú">✕</button></div><nav id="marcas"></nav><div id="menuAdm"></div>
 <div class="pie"><button type="button" class="btn" data-abre="abrirPublicar">➕ Publicar mi equipo</button><button type="button" class="btn linea" data-abre="abrirCotizar">💰 Cotizar mi equipo</button><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559">WhatsApp</a><button type="button" class="btn linea" data-compartir="sitio">📤 Compartir la página</button><p>Rivadavia y Edison, Venado Tuerto<br>Lunes a sábado, 8:30 a 13 y 16:30 a 21 hs.</p></div></dialog>
 <button type="button" id="toast" hidden></button>
 <dialog id="carro"><button data-cerrar>✕ Cerrar</button><h3>Tu pedido</h3><div id="lineas"></div><p id="total"></p><a class="btn wsp" id="enviar" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></dialog>
@@ -193,7 +203,7 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
 
 <section id="admin">
   <h2>Panel del local</h2>
-  <p><a href="#bienvenida">← Ver la página</a></p>
+  <p id="salirAdmin"><a href="#bienvenida">← Ver la página</a></p>
   <form id="login" style="display:grid;gap:10px;max-width:360px">
     <label>Email<input id="usuario" type="email" autocomplete="username" required></label>
     <label>Contraseña<input id="contra" type="password" autocomplete="current-password" required></label>
@@ -201,8 +211,9 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
     <p id="msg" role="status"></p>
   </form>
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button> <button type="button" class="campana" id="campana2" aria-label="Notificaciones">🔔<b hidden></b></button>
+  <div id="herramientas"><button type="button" class="btn" id="vistaPrevia">👁 Vista previa</button><button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer</button></div>
   <nav id="tabs" aria-label="Secciones del panel">
-    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="config">⚙️ Ajustes</button>
+    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
   <div data-pane="resumen"><div id="resumen"></div></div>
@@ -210,6 +221,8 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     </div></details></div>
   <div data-pane="repuestos" hidden><div id="adminRep" class="alta"></div></div>
+  <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
+  <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
   <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <label>Categoría<select id="nCat"></select></label>
     <label>✏️ Nombre del producto (escribilo)<input id="nNombre" placeholder="Ej.: Samsung A15 o Funda silicona"></label>
@@ -235,8 +248,7 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
   <div data-pane="config" hidden><p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
   <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
   <button class="btn" id="bajar">Descargar copia de seguridad</button></div>
-  <div id="barraGuardar" hidden><button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer último cambio</button>
-  <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div></div>
+  <div id="barraGuardar" hidden>  <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div></div>
   </div>
 </section>
 
@@ -471,6 +483,9 @@ $("menu").querySelector(".pie").onclick = e => { const b = e.target.closest("[da
 for (const id of ["menu","carro"]) $(id).addEventListener("click", e => { if (e.target == $(id) || e.target.closest("a[href^='#'], [data-cerrar]")) $(id).close(); });
 $("marcador").innerHTML = listas.map(l => `<option value="${l.clave}">${l.titulo}</option>`).join("");
 const actual = () => listas.find(l => l.clave == $("marcador").value);
+// estado guardado de cada artículo, para deshacer solo ese
+let originales = new WeakMap();
+const cambiado = t => originales.has(t) && originales.get(t) != JSON.stringify(t);
 function panel(){
   $("dolar").value = D.dolar || "";
   const {clave, campos} = actual(), q = $("buscar").value.toLowerCase();
@@ -478,7 +493,7 @@ function panel(){
   $("porMarca").hidden = !esCel;
   $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
-  $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))}</summary><fieldset data-i="${i}">
+  $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))} <button type="button" class="undoArt" data-undo="${i}" title="Deshacer los cambios de este artículo" ${(originales.has(t) || originales.set(t, JSON.stringify(t)), cambiado(t)) ? "" : "hidden"}>↩ Deshacer</button></summary><fieldset data-i="${i}">
     ${[["disponible","Visible en la página"],["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${t[k]?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
@@ -503,9 +518,17 @@ $("fichas").onchange = async e => {
     for (const f of [...e.target.files].slice(0, 4 - t.fotos.length)) t.fotos.push(await achicar(f));
     panel(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
   }
+  const u = $("fichas").querySelector(`[data-undo="${D[actual().clave].indexOf(t)}"]`); if (u) u.hidden = !cambiado(t);
   catalogo();
 };
 $("fichas").onclick = e => {
+  if (e.target.dataset.undo !== undefined) {
+    e.preventDefault();
+    const t = D[actual().clave][e.target.dataset.undo], antes = JSON.parse(originales.get(t));
+    for (const k in t) delete t[k];
+    Object.assign(t, antes); catalogo(); panel();
+    return $("aviso").textContent = "↩ Artículo como estaba. Tocá Guardar cambios para publicarlo.";
+  }
   const f = e.target.closest("fieldset"), q = e.target.dataset.quitar, l = D[actual().clave];
   if (q !== undefined) { e.preventDefault(); l[f.dataset.i].fotos.splice(q,1); }
   else if ("borrar" in e.target.dataset) l.splice(f.dataset.i,1);
@@ -613,20 +636,28 @@ $("escanear").onclick = async () => {
 };
 $("salir").addEventListener("click", cerrarCamara);
 // deshacer
-var historial = [], ultimo;
+var historial = [], ultimo, orden = [];
 function foto_(){ return JSON.stringify([listas.map(l => D[l.clave]), D.ed]); }
 function anotar(){
   const ahora_ = foto_();
-  if (ultimo && ultimo != ahora_) { historial.push(ultimo); if (historial.length > 15) historial.shift(); }
-  ultimo = ahora_; $("deshacer").disabled = !historial.length;
+  if (ultimo && ultimo != ahora_) { historial.push(ultimo); if (historial.length > 15) historial.shift(); orden.push({texto:"último cambio"}); }
+  ultimo = ahora_; botonDeshacer();
+}
+function botonDeshacer(){
+  const u = orden[orden.length - 1];
+  $("deshacer").disabled = !u; $("deshacer").textContent = u ? "↩ Deshacer: " + u.texto : "↩ Deshacer";
 }
 $("deshacer").onclick = () => {
+  const u = orden.pop(); if (!u) return;
+  if (u.fn) { botonDeshacer(); return u.fn(); }
+  if (!historial.length) return botonDeshacer();
   const [l, ed] = JSON.parse(historial.pop());
+  listas.forEach((x,n) => { if (l[n].length == D[x.clave].length) l[n].forEach((t,i) => { const o = originales.get(D[x.clave][i]); if (o) originales.set(t, o); }); });
   listas.forEach((x,n) => D[x.clave] = l[n]);
   Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; Object.assign(D.ed, ed);
   textos.forEach((el,i) => { el.innerText = base[i].x; }); logo.src = original[0]; muneco.src = original[1];
   carrito.clear(); verCarrito(); aplicar(); ultimo = foto_(); catalogo(); panel(); editor(); opciones();
-  $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
+  botonDeshacer(); $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
 };
 // asistente
 const RESPUESTAS = [
@@ -679,7 +710,7 @@ const API = "https://api.github.com/repos/pedlarcell-afk/PedlarCell/contents/ind
 const SB = "https://dnflxnpnjixjynlsinyj.supabase.co", KEY = "sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV";
 let clave = "", marca_ = null;
 const cab = (extra = {}) => ({apikey:KEY, ...(clave ? {Authorization:"Bearer " + clave} : {}), ...extra});
-function pantalla(){ $("dentro").hidden = !clave; $("login").style.display = clave ? "none" : "grid"; }
+function pantalla(){ $("dentro").hidden = !clave; $("login").style.display = clave ? "none" : "grid"; document.body.classList.toggle("logueado", !!clave); if (!clave && $("volverPanel")) $("volverPanel").hidden = true; }
 $("login").onsubmit = async e => {
   e.preventDefault();
   $("msg").textContent = "Verificando…";
@@ -714,7 +745,7 @@ async function cargar(){
       Object.assign(D.ed, x.ed);
       if (x.dolar) { D.dolar = x.dolar; D.fecha = x.fecha; }
       if (x.musica) $("musica").src = D.musica = x.musica;
-      historial.length = 0; ultimo = null;
+      historial.length = 0; ultimo = null; orden = orden.filter(u => u.fn);
       aplicar(); editor(); catalogo(); panel(); opciones();
     }
   } catch { marca_ = null; }
@@ -750,7 +781,7 @@ $("publicar").onclick = async () => {
     const filas = await r.json();
     if (!filas.length) return aviso("❌ No se guardó: hay una versión más nueva o tu sesión no tiene permiso. Recargá e ingresá de nuevo.");
     marca_ = filas[0].actualizado;
-    aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". Se ven al recargar la página.");
+    originales = new WeakMap(); panel(); aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". Se ven al recargar la página.");
   } catch (e) {
     aviso("❌ No se guardaron los cambios (error " + e.message + "). Si pasó más de una hora, salí y volvé a ingresar.");
   } finally { $("publicar").disabled = false; }
@@ -860,6 +891,8 @@ async function api(ruta, opciones = {}){
   } catch (e) { return {error:e.message}; }
 }
 const rpc = (nombre, datos) => api("rpc/" + nombre, {method:"POST", body:JSON.stringify(datos)});
+const equipoPropio = () => { try { return clave || localStorage.getItem("equipoAdmin"); } catch { return clave; } };
+const registrar = evento => { if (!equipoPropio() && location.hash != "#admin") fetch(SB + "/rest/v1/rpc/contar", {method:"POST", keepalive:true, headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({p_evento:evento})}).catch(() => {}); };
 async function cargarPreguntas(){ const r = await api("preguntas?select=id,item_id,pregunta,respuesta&order=id.asc"); if (!r.error) preguntas = r.data || []; }
 const listaPreg = id => preguntas.filter(q => q.item_id == id).map(q => `<div class="preg">❓ ${esc(q.pregunta)}<span class="resp">${q.respuesta ? "↳ " + esc(q.respuesta) : "Sin responder todavía"}</span></div>`).join("") || `<div class="preg">Todavía no hay preguntas.</div>`;
 const refrescarQa = d => { d.querySelector(".lista").innerHTML = listaPreg(d.dataset.qa); d.querySelector("summary").textContent = `💬 Preguntas (${preguntas.filter(q => q.item_id == d.dataset.qa).length})`; };
@@ -1141,8 +1174,32 @@ function pintarItems(){
   resumen();
 }
 // Panel: pestañas y resumen
+// quienes publicaron en el Market o en Técnicos
+const enlaceWsp = (x, texto) => `<a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent(`Hola${x.nombre_publico ? " " + x.nombre_publico : ""}, te escribo de Pedlar Cell por tu publicación "${x.titulo}".`)}">${texto}</a>`;
+const tieneTel = x => String(x.contacto || "").replace(/\D/g,"").length >= 8;
+function contactos(){
+  try { if (clave) localStorage.setItem("equipoAdmin", "1"); } catch {}
+  const q = sinTildes($("buscarContacto").value), personas = new Map();
+  for (const x of items.filter(tieneTel)) { const n = numeroWsp(x.contacto); personas.set(n, [...(personas.get(n) || []), x]); }
+  $("listaContactos").innerHTML = [...personas.values()].filter(l => sinTildes(l.map(x => [x.vendedor, x.nombre_publico, x.contacto, x.titulo].join(" ")).join(" ")).includes(q)).map(l => `<div class="contacto"><b>${esc(l[0].vendedor || l[0].nombre_publico || "Sin nombre")}</b><small>${esc(l[0].contacto)}</small>${l.map(x => `<div class="pub"><p>${x.tipo == "Repuesto" ? "🔩" : "🤝"} ${esc(x.titulo)}${x.aprobado ? "" : " (por aprobar)"}</p>${enlaceWsp(x, "WhatsApp")}</div>`).join("")}</div>`).join("") || "<p>Todavía no hay contactos para mostrar.</p>";
+}
+$("buscarContacto").oninput = contactos;
+// contadores por día (solo números, sin datos de las personas)
+const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});
+async function estadisticas(){
+  const r = await api("estadisticas?select=dia,evento,total&dia=gte." + diaAR(29) + "&order=dia.desc"), caja = $("estadisticas");
+  if (r.error) return caja.innerHTML = "<p>No se pudieron cargar las estadísticas.</p>";
+  const filas = r.data || [], tipos = [["visita","👥 Visitas"],["publicacion","📢 Publicaron"],["whatsapp","💬 WhatsApp"]];
+  const val = (dia, e) => filas.find(f => f.dia == dia && f.evento == e)?.total || 0, suma = (dias, e) => [...Array(dias).keys()].reduce((s,i) => s + val(diaAR(i), e), 0);
+  const fecha = d => d.split("-").reverse().slice(0,2).join("/"), semana = [6,5,4,3,2,1,0].map(i => diaAR(i)), max = Math.max(1, ...semana.map(d => val(d,"visita")));
+  const tarjetas = (titulo, dias) => `<h3>${titulo}</h3><div class="cifras">${tipos.map(([e,n]) => `<div><b>${suma(dias,e)}</b><small>${n}</small></div>`).join("")}</div>`;
+  const dias = [...new Set(filas.map(f => f.dia))];
+  caja.innerHTML = tarjetas("Hoy", 1) + tarjetas("Últimos 7 días", 7) + tarjetas("Últimos 30 días", 30)
+    + `<h3>Visitas de la semana</h3><div class="barras">${semana.map(d => `<div><b>${val(d,"visita")}</b><i style="height:${Math.round(val(d,"visita")/max*80)}px"></i><small>${fecha(d)}</small></div>`).join("")}</div>`
+    + `<h3>Día por día</h3><table><tr><th>Día</th><th>Visitas</th><th>Publicaron</th><th>WhatsApp</th></tr>${dias.map(d => `<tr><td>${fecha(d)}</td>${tipos.map(([e]) => `<td>${val(d,e)}</td>`).join("")}</tr>`).join("")}</table>${dias.length ? "" : "<p>Todavía no hay datos. Empiezan a sumarse desde que se sube esta versión.</p>"}<p><small>Visitas: una por celular o PC por día, sin contar los tuyos. WhatsApp: veces que tocaron un botón para escribir (no confirma que hayan enviado el mensaje).</small></p>`;
+}
 function marcar(n){
-  $("tabs").style.top = document.querySelector("header").offsetHeight + "px";
+  $("tabs").style.top = "0px";
   for (const b of $("tabs").children) {
     let i = b.querySelector("em"); if (!i) b.append(i = document.createElement("em"));
     i.textContent = n[b.dataset.tab] || ""; i.hidden = !n[b.dataset.tab];
@@ -1168,13 +1225,14 @@ function resumen(){
   const tarjeta = (n, texto, t, alerta) => `<button type="button" class="tarjeta${alerta && n ? " ojo" : ""}" data-tab="${t}"><b>${n}</b>${texto}</button>`;
   const boton = (atr, valor, texto, linea) => `<button type="button" class="btn${linea ? " linea" : ""}" ${atr}="${valor}">${texto}</button>`;
   const fila = (etiqueta, x, acciones) => `<div class="pendiente">${fotosDe(x)[0] ? `<img src="${esc(fotosDe(x)[0])}" alt="">` : `<i></i>`}<div><b>${etiqueta}</b> ${esc(x.titulo)}<div class="acc">${acciones}</div></div></div>`;
-  const ir = x => boton("data-tab", tabDe(x), "Ver", 1);
+  const ir = x => boton("data-tab", tabDe(x), "Ver", 1) + (tieneTel(x) ? enlaceWsp(x, "WhatsApp") : "");
   const atender = [
     ...pend.map(x => fila("Aprobar", x, boton("data-ok", x.id, "✅ Aprobar") + boton("data-id", x.id, "Rechazar", 1) + ir(x))),
-    ...vendidos.map(x => fila("Vendido", x, boton("data-id", x.id, "Dar de baja") + boton("data-descartar", x.id, "Descartar aviso", 1))),
+    ...vendidos.map(x => fila("Vendido", x, boton("data-id", x.id, "Dar de baja") + boton("data-descartar", x.id, "Descartar aviso", 1) + (tieneTel(x) ? enlaceWsp(x, "WhatsApp") : ""))),
     ...vencen.map(x => fila("Por vencer", x, boton("data-renovar", x.id, "Renovar 10 días") + ir(x))),
     ...sinResp.map(x => fila("Pregunta", x, ir(x)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
+  contactos(); estadisticas();
   marcar({resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
@@ -1205,7 +1263,7 @@ async function cargarItems(){
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = $("repList").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
-  items = data; await cargarPreguntas(); pintarItems();
+  items = data.filter(x => !borrando.has("items" + x.id)); await cargarPreguntas(); preguntas = preguntas.filter(q => !borrando.has("preguntas" + q.id)); pintarItems();
 }
 const firma = l => JSON.stringify(l.map(x => [x.id, x.publicado_at, x.aprobado, x.aviso_vendido, x.revisado]));
 let revisando = false;
@@ -1357,18 +1415,47 @@ $("tabs").onclick = $("resumen").onclick = e => {
 };
 pestana("resumen");
 $("adminRep").onclick = (...a) => $("adminItems").onclick(...a);
+// Deshacer decisiones sobre publicaciones
+const borrando = new Set();
+function anotarAccion(texto, fn){ const u = {texto, fn}; orden.push(u); botonDeshacer(); return u; }
+async function volverA(id, datos){
+  const {data, error} = await pedirItems("?id=eq." + id, {method:"PATCH", body:JSON.stringify(datos)});
+  $("iMsg").textContent = error || !data.length ? "❌ No se pudo deshacer. Salí y volvé a ingresar." : "↩ Listo, se deshizo.";
+  await cargarItems();
+}
+// la eliminación espera 10 segundos: hasta entonces se puede deshacer
+function borrarConEspera(tabla, id, texto){
+  borrando.add(tabla + id);
+  if (tabla == "items") items = items.filter(x => x.id != id); else preguntas = preguntas.filter(q => q.id != id);
+  pintarItems();
+  const barra = document.createElement("div"); barra.className = "esperaBorrar";
+  barra.innerHTML = `<span></span><button type="button" class="btn">↩ Deshacer</button>`;
+  barra.querySelector("span").textContent = "Eliminando: " + texto;
+  $("pilaBorrar").append(barra);
+  const cerrar = () => { clearTimeout(reloj); barra.remove(); orden = orden.filter(o => o != u); botonDeshacer(); };
+  const volver = async () => { cerrar(); borrando.delete(tabla + id); await cargarItems(); $("iMsg").textContent = "↩ No se eliminó."; };
+  const u = anotarAccion("eliminar " + texto, volver);
+  barra.querySelector("button").onclick = volver;
+  const reloj = setTimeout(async () => {
+    cerrar();
+    const {data, error} = tabla == "items" ? await pedirItems("?id=eq." + id, {method:"DELETE"}) : await api(tabla + "?id=eq." + id, {method:"DELETE"});
+    borrando.delete(tabla + id);
+    if (error || (data && !data.length)) { console.error("Supabase delete:", error || "sin permiso"); $("iMsg").textContent = "❌ No se eliminó. Salí y volvé a ingresar."; }
+    await cargarItems();
+  }, 10000);
+}
 $("adminItems").onclick = async e => {
   const bp = e.target.dataset.borrarpreg;
   if (bp) {
-    if (!confirm("¿Borrar esta pregunta?")) return;
-    const {error} = await api("preguntas?id=eq." + Number(bp), {method:"DELETE"});
-    if (error) return $("iMsg").textContent = "❌ No se borró. Salí y volvé a ingresar.";
-    return cargarItems();
+    if (confirm("¿Borrar esta pregunta?")) borrarConEspera("preguntas", Number(bp), "una pregunta");
+    return;
   }
   const ok = e.target.dataset.ok;
   if (ok) {
+    const antes = items.find(x => String(x.id) == ok);
     const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(ok), {method:"PATCH", body:JSON.stringify({aprobado:true})});
     if (error || !data.length) { console.error("Supabase update items:", error || "sin permiso"); return $("iMsg").textContent = "❌ No se aprobó. Salí y volvé a ingresar."; }
+    anotarAccion("aprobar " + (antes?.titulo || ""), () => volverA(ok, {aprobado:false, publicado_at:antes?.publicado_at || null}));
     await cargarItems();
     const x = items.find(x => String(x.id) == ok);
     $("iMsg").innerHTML = "✅ Aprobada: ya está visible. " + (x && String(x.contacto || "").replace(/\D/g,"").length >= 8 ? avisoVendedor(x) : "");
@@ -1383,15 +1470,15 @@ $("adminItems").onclick = async e => {
   }
   const {renovar, descartar} = e.target.dataset;
   if (renovar || descartar) {
+    const previo = items.find(x => String(x.id) == (renovar || descartar));
     const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(renovar || descartar), {method:"PATCH", body:JSON.stringify(renovar ? {publicado_at:new Date().toISOString()} : {aviso_vendido:false})});
     if (error || !data.length) { console.error("Supabase update items:", error || "sin permiso"); return $("iMsg").textContent = "❌ No se pudo. Salí y volvé a ingresar."; }
+    anotarAccion((renovar ? "renovar " : "descartar aviso de ") + (previo?.titulo || ""), () => volverA(previo.id, renovar ? {publicado_at:previo.publicado_at} : {aviso_vendido:true}));
     return cargarItems();
   }
   const id = e.target.dataset.id;
   if (!id || !confirm("¿Eliminar esta publicación?")) return;
-  const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(id), {method:"DELETE"});
-  if (error || !data.length) { console.error("Supabase delete items:", error || "sin permiso o ya borrado"); return $("iMsg").textContent = "❌ No se eliminó. Salí y volvé a ingresar."; }
-  items = items.filter(x => String(x.id) !== id); pintarItems(); $("iMsg").textContent = "Eliminado.";
+  borrarConEspera("items", Number(id), items.find(x => String(x.id) == id)?.titulo || "la publicación");
 };
 // Compartir un producto y abrir el enlace compartido
 const SITIO = "https://pedlarcell-afk.github.io/PedlarCell/";
@@ -1431,13 +1518,58 @@ $("abrirCotizar").onclick = () => $("cotizar").showModal();
 document.querySelector("#cotizar [data-x]").onclick = () => $("cotizar").close();
 $("cotForm").onsubmit = e => {
   e.preventDefault();
+  registrar("whatsapp");
   window.open(wa(`Hola Pedlar Cell, quiero cotizar mi equipo:\nModelo: ${$("cModelo").value}\nEstado: ${$("cEstado").value}\nBatería: ${$("cBat").value || "no sé"}\nDetalles: ${$("cDet").value || "-"}`), "_blank", "noopener");
   $("cotizar").close();
 };
+document.addEventListener("click", e => { if (e.target.closest('a[href^="https://wa.me/5"], [data-wsp]')) registrar("whatsapp"); }, true);
+setTimeout(() => { try { const hoy = new Date().toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"}); if (localStorage.getItem("visitaDia") != hoy && !equipoPropio() && location.hash != "#admin") { localStorage.setItem("visitaDia", hoy); registrar("visita"); } } catch {} }, 1500);
 const ver = () => {
   const si = location.hash == "#admin", antes = document.body.classList.contains("modo-admin");
   $("admin").classList.toggle("ver", si); document.body.classList.toggle("modo-admin", si);
   if (si != antes) scrollTo(0, 0);
+  $("volverPanel").hidden = si || !clave;
+};
+$("vistaPrevia").onclick = () => { location.hash = "#bienvenida"; };
+$("volverPanel").onclick = () => { location.hash = "#admin"; };
+$("abrir").addEventListener("click", () => { if (document.body.classList.contains("modo-admin")) menuPanel(); });
+function menuPanel(){
+  $("menuAdm").innerHTML = `<input type="search" id="buscarPanel" placeholder="🔍 Buscar producto o servicio" aria-label="Buscar en el panel"><div id="hallazgos"></div>
+    <h3>Catálogo</h3>${listas.map(l => `<button type="button" data-cat="${l.clave}">${l.titulo} <small>${D[l.clave].length}</small></button>`).join("")}
+    <button type="button" data-ir="agregar">➕ Agregar producto</button>
+    <h3>Editar</h3><button type="button" data-ir="servicios">🔧 Servicios</button><button type="button" data-ir="textos">✏️ Textos, logo y colores</button><button type="button" data-ir="pagos">💳 Métodos de pago</button>
+    <h3>Publicaciones</h3><button type="button" data-ir="contactos">📞 Contactos</button><button type="button" data-ir="market">🤝 Market Place</button><button type="button" data-ir="repuestos">🔩 Repuestos</button>`;
+  $("buscarPanel").oninput = e => {
+    const q = sinTildes(e.target.value);
+    if (q.length < 2) return $("hallazgos").innerHTML = "";
+    const prod = listas.flatMap(l => D[l.clave].map((t,i) => [l, t, i])).filter(([,t]) => sinTildes((t.modelo || "") + " " + detalle(t)).includes(q)).slice(0, 15);
+    const serv = D.ed.servicios || E.servicios;
+    $("hallazgos").innerHTML = prod.map(([l,t,i]) => `<button type="button" data-prod="${l.clave}|${i}">${esc(t.modelo)} ${esc(detalle(t))}</button>`).join("")
+      + serv.filter(s => sinTildes(s[1] + " " + s[2]).includes(q)).map(s => `<button type="button" data-ir="servicios">🔧 ${esc(s[1])}</button>`).join("") || "<p>No hay resultados.</p>";
+  };
+}
+function irAlEditor(selector){
+  pestana("config");
+  const c = $("editor").querySelector(selector);
+  $("editor").closest("details").open = true;
+  setTimeout(() => { (c || $("editor")).scrollIntoView({block:"center"}); c?.focus({preventScroll:true}); }, 50);
+}
+$("menuAdm").onclick = e => {
+  const b = e.target.closest("button"); if (!b || !clave) return;
+  const {cat, prod, ir} = b.dataset;
+  $("menu").close();
+  if (cat || prod) {
+    const [c, i] = (prod || cat).split("|");
+    pestana("productos"); $("marcador").value = c; $("porMarca").value = ""; $("buscar").value = prod ? D[c][i].modelo : ""; panel();
+    const fs = prod && $("fichas").querySelector(`fieldset[data-i="${i}"]`);
+    if (fs) fs.closest("details").open = true;
+    return setTimeout(() => (fs ? fs.closest("details") : $("marcador")).scrollIntoView({block:"start"}), 50);
+  }
+  if (ir == "agregar") { pestana("productos"); $("altaCaja").open = true; return setTimeout(() => $("altaCaja").scrollIntoView(), 50); }
+  if (ir == "servicios") return irAlEditor('[data-lista="servicios"]');
+  if (ir == "pagos") return irAlEditor("[data-pagos]");
+  if (ir == "textos") return irAlEditor("[data-e]");
+  pestana(ir); $("tabs").scrollIntoView();
 };
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = cargar(); window.listo.then(traerDolar);
 </script>
