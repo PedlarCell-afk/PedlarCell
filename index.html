@@ -289,6 +289,7 @@ body.logueado #salirAdmin{display:none}
     <li>Verificá que no tenga cuentas puestas (iCloud o Google).</li>
     <li>Encontrate en un lugar público o en nuestro local, y no envíes señas por adelantado.</li>
     <li>El sello <span class="revisado">✔ Revisado por Pedlar Cell</span> indica que revisamos ese equipo en el local.</li></ul></details>
+  <p><input type="search" id="buscarMarket" maxlength="60" placeholder="🔍 Buscar en el Market: iPhone, Samsung A15, notebook..." aria-label="Buscar en el Market Place" style="width:100%;max-width:480px"></p>
   <p id="zona"><label>📍 ¿De dónde sos? <input id="miLocalidad" list="pueblos" maxlength="60" value="Venado Tuerto" placeholder="Escribí tu localidad" autocomplete="off"></label><br><small id="zonaMsg">Te mostramos primero los equipos de tu localidad.</small></p>
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
   <div id="propiosCaja" hidden><h3>Celulares de Pedlar Cell</h3><div class="grilla" id="marketPropios"></div></div>
@@ -422,8 +423,15 @@ function ficha(t, clave, i, campos){
     <a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + t.modelo + (detalle(t) ? " (" + detalle(t) + ")" : ""))}">${esc(window.ETQ?.consultar || "Consultar por WhatsApp")}</a><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="p-${encodeURIComponent(llaveDe(t))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`;
 }
 // los celulares del local también salen en el Market Place, salvo que se desmarque
+// buscador del Market: tienen que estar todas las palabras, sin importar mayúsculas ni tildes
+function enBusqueda(...datos){
+  const q = $("buscarMarket").value.trim();
+  if (!q) return true;
+  const plano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), texto = plano(datos.filter(Boolean).join(" "));
+  return plano(q).split(/\s+/).every(p => texto.includes(p));
+}
 function marketPropios(){
-  const l = listas.find(l => l.clave == "telefonos"), mios = D.telefonos.map((t,i) => [t,i]).filter(([t]) => t.disponible && hayStock(t) && t.enMarket !== false);
+  const l = listas.find(l => l.clave == "telefonos"), mios = D.telefonos.map((t,i) => [t,i]).filter(([t]) => t.disponible && hayStock(t) && t.enMarket !== false && enBusqueda(t.modelo, marcaDe(t), t.memoria, t.color, t.estado, t.descripcion));
   $("propiosCaja").hidden = !mios.length;
   $("marketPropios").innerHTML = mios.map(([t,i]) => ficha(t, "telefonos", i, l.campos).replace(">", `><span class="revisado">🏪 Vende Pedlar Cell</span>`)).join("");
 }
@@ -1304,6 +1312,7 @@ for (const campo of [$("miLocalidad"), $("pLocalidad")]) campo.addEventListener(
   }, 300);
 });
 $("miLocalidad").onfocus = e => e.target.select();
+$("buscarMarket").oninput = () => { marketPropios(); pintarItems(); };
 $("miLocalidad").onchange = () => { try { localStorage.setItem("pedlarLocalidad", $("miLocalidad").value.trim()); } catch {} pintarItems(); };
 // Muestras mientras no haya repuestos reales: sin precio ni contacto
 function ejemplosRep(){
@@ -1322,7 +1331,8 @@ function pintarItems(){
   const hay = lista.filter(esMia).length;
   $("zonaMsg").textContent = !mia ? "Te mostramos primero los equipos de tu localidad." : hay ? `${hay} publicación(es) de tu localidad, primero en la lista.` : "Todavía no hay publicaciones de esa localidad. Te mostramos todas.";
   const tarjetas = l => l.map(x => `<article class="item prod" data-abrir="${x.id}">${esMia(x) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fotoDe(x)}${x.revisado ? `<span class="revisado">✔ Revisado por Pedlar Cell</span>` : ""}<h3><button type="button">${esc(x.titulo)}</button></h3>${precioDe(x)}${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}${x.ofertas ? `<small>🏷️ Recibe ofertas</small>` : ""}<button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`).join("");
-  $("marketLista").innerHTML = tarjetas(lista) || "<p>Todavía no hay publicaciones.</p>";
+  const q = $("buscarMarket").value.trim();
+  $("marketLista").innerHTML = tarjetas(lista.filter(x => enBusqueda(x.titulo, x.tipo, x.memoria, x.color, x.estado, x.descripcion, x.localidad))) || (q ? `<p>No hay publicaciones de usuarios para «${esc(q)}».</p>` : "<p>Todavía no hay publicaciones.</p>");
   $("repList").innerHTML = tarjetas(vigentes().filter(x => x.tipo == "Repuesto").sort((a,b) => esMia(b) - esMia(a))) || ejemplosRep();
   contar();
   if (!clave) return $("adminItems").innerHTML = $("adminRep").innerHTML = $("resumen").innerHTML = "";
