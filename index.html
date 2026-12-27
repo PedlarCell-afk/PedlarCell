@@ -398,6 +398,8 @@ const llaveDe = t => [t.modelo, t.memoria, t.color, t.bateria].join("|");
 const hayStock = t => t.stock === undefined || t.stock === "" || t.stock > 0;
 const tope = t => t.stock === undefined || t.stock === "" ? 99 : t.stock;
 function ficha(t, clave, i, campos){
+  // muestra: sin precio ni venta
+  if (t.ejemplo) return `<article class="item prod"><span class="sello">EJEMPLO</span><img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}"><h3>${esc(t.modelo)}</h3><p><small>${esc(t.descripcion)}<br>Publicación de muestra, no está a la venta.</small></p></article>`;
   return `<article class="item prod">
     ${t.oferta ? `<span class="sello">OFERTA</span>` : ""}
     ${t.fotos[0] || clave == "telefonos" ? visor(`<img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}">`, t.fotos.length) : ""}
@@ -565,7 +567,7 @@ function panel(){
   $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))} <button type="button" class="undoArt" data-undo="${i}" title="Deshacer los cambios de este artículo" ${(originales.has(t) || originales.set(t, JSON.stringify(t)), cambiado(t)) ? "" : "hidden"}>↩ Deshacer</button></summary><fieldset data-i="${i}">
-    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
+    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"],["ejemplo","Es un ejemplo (se muestra sin precio y no se vende)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
     ${camposCosto(t)}
