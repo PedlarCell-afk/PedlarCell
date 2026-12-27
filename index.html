@@ -97,6 +97,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #cajaMarket>summary{display:none}
 body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
 body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+#propiosCaja[hidden]{display:none}
 #pEnacom{border:1px solid #facc15;border-radius:10px;padding:10px;grid-column:1/-1}#pEnacom[hidden]{display:none}#pEnacom p{margin:6px 0}.imei .captura{display:block;width:120px;border-radius:8px;cursor:zoom-in;margin:6px 0}.imei .captura.grande{width:100%;cursor:zoom-out}.imei strong{display:block;color:#facc15;margin:6px 0}
 .reporte{background:var(--panel);border:1px solid #facc15;border-radius:10px;padding:10px;margin-top:8px;overflow-wrap:anywhere}.reporte.hecho{border-color:#444;opacity:.65}.reporte small{display:block}.reporte p{margin:8px 0;white-space:pre-wrap}.reporte .acc{display:flex;flex-wrap:wrap;gap:6px}.reporte .acc .btn{margin:0;padding:8px 12px;font-size:.8rem}#textoReportes{width:100%;margin-top:8px}
 .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cifras div{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px 4px;text-align:center}.cifras b{display:block;font-size:1.5rem}.cifras small{font-size:.72rem}.barras{display:flex;align-items:flex-end;gap:6px;background:var(--panel);border-radius:10px;padding:10px}.barras div{flex:1;text-align:center;font-size:.7rem}.barras i{display:block;min-height:2px;background:#facc15;border-radius:4px 4px 0 0;margin:2px 0}#estadisticas table{width:100%;border-collapse:collapse;font-size:.85rem}#estadisticas td,#estadisticas th{padding:6px 4px;border-bottom:1px solid #444;text-align:center}
@@ -242,6 +243,7 @@ body.logueado #salirAdmin{display:none}
     <div id="nPrevias" class="previas"></div>
     <label>Descripción<textarea id="nDesc" rows="2"></textarea></label>
     <label><input type="checkbox" id="nDisp" checked> Visible en la página</label>
+    <label><input type="checkbox" id="nMarket" checked> Mostrar también en Market Place (solo celulares)</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
     <label><input type="checkbox" id="nOferta"> Oferta</label>
     <button class="btn" type="button" id="nuevo">Guardar producto</button><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
@@ -275,6 +277,7 @@ body.logueado #salirAdmin{display:none}
     <li>El sello <span class="revisado">✔ Revisado por Pedlar Cell</span> indica que revisamos ese equipo en el local.</li></ul></details>
   <p id="zona"><label>📍 ¿De dónde sos? <input id="miLocalidad" list="localidades" maxlength="60" placeholder="Ej: Rosario" autocomplete="address-level2"></label><br><small id="zonaMsg">Te mostramos primero los equipos de tu localidad.</small></p>
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
+  <div id="propiosCaja" hidden><h3>Celulares de Pedlar Cell</h3><div class="grilla" id="marketPropios"></div></div>
 </section>
 
 <section id="repuestos" data-fijo hidden>
@@ -395,7 +398,14 @@ function ficha(t, clave, i, campos){
     <button class="btn" ${hayStock(t) ? "" : "disabled"} data-add="${clave}|${i}">${esc(window.ETQ?.agregar && window.ETQ.agregar != "Agregar a mi consulta" ? window.ETQ.agregar : "Agregar al carrito")}</button>
     <a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + t.modelo + (detalle(t) ? " (" + detalle(t) + ")" : ""))}">${esc(window.ETQ?.consultar || "Consultar por WhatsApp")}</a><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="p-${encodeURIComponent(llaveDe(t))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`;
 }
+// los celulares del local también salen en el Market Place, salvo que se desmarque
+function marketPropios(){
+  const l = listas.find(l => l.clave == "telefonos"), mios = D.telefonos.map((t,i) => [t,i]).filter(([t]) => t.disponible && hayStock(t) && t.enMarket !== false);
+  $("propiosCaja").hidden = !mios.length;
+  $("marketPropios").innerHTML = mios.map(([t,i]) => ficha(t, "telefonos", i, l.campos).replace(">", `><span class="revisado">🏪 Vende Pedlar Cell</span>`)).join("");
+}
 function catalogo(){
+  marketPropios();
   $("cotiz").textContent = D.dolar ? `Dólar blue venta en Venado Tuerto: ${pesos(D.dolar)} (${D.fecha})` : "";
   let menu = "";
   $("catalogo").innerHTML = listas.map(({clave, titulo, campos}) => {
@@ -468,7 +478,7 @@ function verCarrito(){
   if (total) pedido += `\nTotal: ${pesos(total)} (${usd(total)})`;
   $("enviar").hidden = !n; $("enviar").href = wa(pedido); $("pedido").textContent = `🛒 Carrito (${n})`;
 }
-$("catalogo").onclick = $("inicio").onclick = $("resultados").onclick = e => {
+$("marketPropios").onclick = $("catalogo").onclick = $("inicio").onclick = $("resultados").onclick = e => {
   const todo = e.target.dataset.todo;
   if (todo) { verTodo[todo] = !verTodo[todo]; catalogo(); if (!verTodo[todo]) $(todo).scrollIntoView(); return; }
   if (e.target.closest(".minis img")) e.target.closest(".item").querySelector(".foto").src = e.target.src;
@@ -500,7 +510,7 @@ function panel(){
   $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))} <button type="button" class="undoArt" data-undo="${i}" title="Deshacer los cambios de este artículo" ${(originales.has(t) || originales.set(t, JSON.stringify(t)), cambiado(t)) ? "" : "hidden"}>↩ Deshacer</button></summary><fieldset data-i="${i}">
-    ${[["disponible","Visible en la página"],["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${t[k]?"checked":""}> ${n}</label>`).join("")}
+    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
     ${Object.entries(campos).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
@@ -566,7 +576,7 @@ $("nuevo").onclick = async () => {
   const t = D[clave][$("nBase").value];
   await cola;
   const nuevas = [...pend];
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
   pend = []; previas();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
@@ -863,7 +873,7 @@ const DIAS = 10;
 const quedan = x => Math.ceil((new Date(x.publicado_at).getTime() + DIAS * 864e5 - Date.now()) / 864e5);
 const fotosDe = x => [x.foto, ...(x.extras || [])].filter(f => /^data:image\/(jpeg|svg\+xml)[;,]/.test(f || "")).slice(0, 4);
 const fotoDe = x => { const l = fotosDe(x); return l.length ? visor(`<img class="foto" src="${esc(l[0])}" alt="${esc(x.titulo)}">`, l.length) + (l.length > 1 ? `<div class="minis">${l.map((f,n) => `<img src="${esc(f)}" alt="Foto ${n+1}">`).join("")}</div>` : "") : ""; };
-document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #repList .minis img, #verCont .minis img, #adminItems .minis img, #adminRep .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
+document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #marketPropios .minis img, #repList .minis img, #verCont .minis img, #adminItems .minis img, #adminRep .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
 // Flechas para pasar las fotos (clic o deslizando el dedo)
 function pasarFoto(v, paso){
   const todas = [...v.closest(".item").querySelectorAll(".minis img")], img = v.querySelector(".foto");
