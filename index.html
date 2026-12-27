@@ -97,6 +97,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #cajaMarket>summary{display:none}
 body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
 body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+#nImeiCaja[hidden]{display:none}.avisoImei{color:#facc15}
 .costo{border:1px solid #444;border-radius:10px;padding:8px}.costo p{margin:4px 0}.costo .gana{font-size:.85rem}
 .nMay[hidden]{display:none!important}
 .item small.etq{display:block;margin-bottom:-6px;opacity:.75}.mayor{border:1px dashed #facc15;border-radius:8px;padding:6px 8px;font-size:.8rem;color:#facc15}.mayor b{display:block;font-size:1.05rem}
@@ -239,6 +240,7 @@ body.logueado #salirAdmin{display:none}
     <label>Copiar datos de uno ya cargado (opcional)<select id="nBase"></select></label>
     <label>Cantidad en stock<input id="nStock" type="number" min="0"></label>
     <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
+    <label id="nImeiCaja">🔒 IMEI (opcional, solo lo ves vos; varios separados por coma)<input id="nImei" inputmode="numeric" maxlength="500"></label>
     <label>🔒 Precio de costo en pesos (solo lo ves vos)<input id="nCosto" type="number" min="0"></label>
     <label>🔒 Precio de costo en dólares<input id="nCostoUsd" type="number" min="0"></label>
     <label>Precio minorista en pesos<input id="nPrecio" type="number"></label>
@@ -527,14 +529,21 @@ function ganancia(t){
   return [linea("minorista", ars(t)), linea("mayorista, por unidad", arsMayor(t))].filter(Boolean).join("<br>");
 }
 const camposCosto = t => `<div class="costo" style="grid-column:1/-1"><p>🔒 Precio de costo (solo lo ves vos)</p>${[["costo","Costo en pesos"],["costo_usd","Costo en dólares"]].map(([k,n]) => `<label>${n}<input type="number" min="0" data-costo="${k}" value="${esc((costos.get(t.cid) || {})[k] ?? "")}"></label>`).join("")}<p class="gana">${ganancia(t)}</p></div>`;
+// IMEI de los celulares propios: opcional y privado; admite varios separados por coma
+function avisoImei(texto){
+  const l = String(texto || "").split(/[,;\n]+/).map(s => s.replace(/\s/g,"")).filter(Boolean);
+  const mal = l.filter(v => !imeiValido(v)), bloq = l.filter(v => bloqueados.some(b => b.imei == v));
+  return [mal.length ? "⚠️ Revisá este IMEI: " + mal.join(", ") : "", bloq.length ? "⛔ Está en tus IMEI rechazados: " + bloq.join(", ") : ""].filter(Boolean).join(" · ");
+}
+const campoImei = t => { const v = (costos.get(t.cid) || {}).imei || ""; return `<label style="grid-column:1/-1">IMEI (opcional; si hay varios, separalos con coma)<input data-costo="imei" inputmode="numeric" maxlength="500" value="${esc(v)}"></label><small class="avisoImei" style="grid-column:1/-1">${esc(avisoImei(v))}</small>`; };
 function ponerCosto(t, k, valor){
   t.cid ||= crypto.randomUUID();
   if (!costosSucios.has(t.cid)) costosAntes.set(t.cid, costos.get(t.cid));
-  costos.set(t.cid, {...costos.get(t.cid), cid:t.cid, [k]:valor === "" ? null : Number(valor)});
+  costos.set(t.cid, {...costos.get(t.cid), cid:t.cid, [k]:valor === "" ? null : k == "imei" ? valor.trim() : Number(valor)});
   costosSucios.add(t.cid);
 }
 async function cargarCostos(){
-  const r = await api("costos?select=cid,costo,costo_usd&limit=5000");
+  const r = await api("costos?select=cid,costo,costo_usd,imei&limit=5000");
   if (r.error) return;
   const nuevos = new Map((r.data || []).map(c => [c.cid, c]));
   for (const cid of costosSucios) nuevos.set(cid, costos.get(cid));
@@ -543,7 +552,7 @@ async function cargarCostos(){
 }
 async function guardarCostos(){
   if (!costosSucios.size) return;
-  const filas = [...costosSucios].map(cid => ({cid, costo:null, costo_usd:null, ...costos.get(cid), actualizado:new Date().toISOString()}));
+  const filas = [...costosSucios].map(cid => ({cid, costo:null, costo_usd:null, imei:null, ...costos.get(cid), actualizado:new Date().toISOString()}));
   const r = await fetch(SB + "/rest/v1/costos", {method:"POST", headers:cab({"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"}), body:JSON.stringify(filas)});
   if (!r.ok) throw new Error("costos " + r.status);
   costosSucios = new Set(); costosAntes = new Map();
@@ -560,6 +569,7 @@ function panel(){
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
     ${camposCosto(t)}
+    ${esCel ? campoImei(t) : ""}
     ${Object.entries(campos).filter(([k]) => t.mayorista || !k.startsWith("precioMayor")).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
     <div style="grid-column:1/-1"><p>Fotos (${t.fotos.length} de 4). La primera es la portada.</p>
       <div class="previas">${t.fotos.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-quitar="${n}">Quitar</button></span>`).join("")}</div>
@@ -584,6 +594,7 @@ $("fichas").onchange = async e => {
   }
   if (k == "mayorista") panel();
   const f = $("fichas").querySelector(`fieldset[data-i="${D[actual().clave].indexOf(t)}"]`); if (f) f.querySelector(".gana").innerHTML = ganancia(t);
+  const ai = f?.querySelector(".avisoImei"); if (ai) ai.textContent = avisoImei((costos.get(t.cid) || {}).imei);
   const u = $("fichas").querySelector(`[data-undo="${D[actual().clave].indexOf(t)}"]`); if (u) u.hidden = !cambiado(t);
   catalogo();
 };
@@ -604,7 +615,7 @@ $("fichas").onclick = e => {
 };
 $("nCat").innerHTML = $("marcador").innerHTML;
 $("nMarca").innerHTML += MARCAS.map(m => `<option>${m}</option>`).join("");
-const opciones = () => { $("nMarcaCaja").hidden = $("nCat").value != "telefonos"; $("nBase").innerHTML = '<option value="">No copiar: es un producto nuevo</option>' + D[$("nCat").value].map((t,i) => `<option value="${i}">${esc(t.modelo)} ${esc(detalle(t))}</option>`).join(""); };
+const opciones = () => { $("nMarcaCaja").hidden = $("nImeiCaja").hidden = $("nCat").value != "telefonos"; $("nBase").innerHTML = '<option value="">No copiar: es un producto nuevo</option>' + D[$("nCat").value].map((t,i) => `<option value="${i}">${esc(t.modelo)} ${esc(detalle(t))}</option>`).join(""); };
 $("nCat").onchange = opciones; opciones();
 $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
@@ -633,6 +644,8 @@ $("nuevo").onclick = async () => {
   D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), mayorista:$("nMayorSi").checked, precioMayor:Number($("nMayor").value), precioMayorUsd:Number($("nMayorUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
   const nuevo = D[clave][0]; nuevo.cid = crypto.randomUUID();
   for (const [id,k] of [["nCosto","costo"],["nCostoUsd","costo_usd"]]) { if ($(id).value !== "") ponerCosto(nuevo, k, $(id).value); $(id).value = ""; }
+  if (clave == "telefonos" && $("nImei").value.trim()) ponerCosto(nuevo, "imei", $("nImei").value);
+  $("nImei").value = "";
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
   pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = ""; $("nMayorSi").checked = false; verMayorista();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
