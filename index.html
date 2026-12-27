@@ -289,7 +289,7 @@ body.logueado #salirAdmin{display:none}
     <li>Verificá que no tenga cuentas puestas (iCloud o Google).</li>
     <li>Encontrate en un lugar público o en nuestro local, y no envíes señas por adelantado.</li>
     <li>El sello <span class="revisado">✔ Revisado por Pedlar Cell</span> indica que revisamos ese equipo en el local.</li></ul></details>
-  <p id="zona"><label>📍 ¿De dónde sos? <input id="miLocalidad" list="localidades" maxlength="60" placeholder="Ej: Rosario" autocomplete="address-level2"></label><br><small id="zonaMsg">Te mostramos primero los equipos de tu localidad.</small></p>
+  <p id="zona"><label>📍 ¿De dónde sos? <input id="miLocalidad" list="pueblos" maxlength="60" value="Venado Tuerto" placeholder="Escribí tu localidad" autocomplete="off"></label><br><small id="zonaMsg">Te mostramos primero los equipos de tu localidad.</small></p>
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
   <div id="propiosCaja" hidden><h3>Celulares de Pedlar Cell</h3><div class="grilla" id="marketPropios"></div></div>
 </section>
@@ -1286,7 +1286,24 @@ $("misLista").addEventListener("submit", async e => {
 });
 const vigentes = () => items.filter(x => x.aprobado && quedan(x) > 0);
 const sinTildes = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-try { $("miLocalidad").value = localStorage.getItem("pedlarLocalidad") || ""; } catch {}
+try { $("miLocalidad").value = localStorage.getItem("pedlarLocalidad") || "Venado Tuerto"; } catch {}
+// localidades de todo el país (API oficial Georef); siempre se puede escribir a mano
+const cercanas = $("pueblos").innerHTML;
+let esperaLocalidad, pedidoLocalidad = "";
+for (const campo of [$("miLocalidad"), $("pLocalidad")]) campo.addEventListener("input", () => {
+  clearTimeout(esperaLocalidad);
+  const q = pedidoLocalidad = campo.value.trim();
+  if (q.length < 3) return void ($("pueblos").innerHTML = cercanas);
+  esperaLocalidad = setTimeout(async () => {
+    try {
+      const r = await fetch("https://apis.datos.gob.ar/georef/api/localidades-censales?campos=nombre,provincia.nombre&max=10&nombre=" + encodeURIComponent(q));
+      const {localidades_censales:l = []} = await r.json();
+      if (q != pedidoLocalidad) return;
+      $("pueblos").innerHTML = cercanas + l.filter(x => !cercanas.includes(`"${esc(x.nombre)}"`)).map(x => `<option value="${esc(x.nombre)}">${esc(x.provincia.nombre)}</option>`).join("");
+    } catch {}
+  }, 300);
+});
+$("miLocalidad").onfocus = e => e.target.select();
 $("miLocalidad").onchange = () => { try { localStorage.setItem("pedlarLocalidad", $("miLocalidad").value.trim()); } catch {} pintarItems(); };
 // Muestras mientras no haya repuestos reales: sin precio ni contacto
 function ejemplosRep(){
