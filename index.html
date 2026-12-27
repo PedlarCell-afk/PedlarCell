@@ -88,6 +88,15 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 .grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grilla .item{padding:10px;gap:6px;overflow-wrap:anywhere;font-size:.82rem}
 .grilla .foto{height:140px}.grilla .item h3{font-size:.95rem;line-height:1.25}.grilla .precio{font-size:1.05rem}.grilla .usd{font-size:.9rem}.grilla .item .btn{padding:8px 4px;font-size:.78rem}.grilla .minis img{width:28px;height:28px}
 #rubros{display:flex;overflow-x:auto}#rubros .item{flex:0 0 104px;text-align:center;align-items:center}#rubros span{font-size:1.6rem}#rubros h3{font-size:.75rem;overflow-wrap:normal}#rubros strong{display:none}}
+#menu{padding:0;animation:lateral .25s}@keyframes lateral{from{transform:translateX(-100%)}}
+#menu .cabeza{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--rojo);color:#fff;position:sticky;top:0;z-index:1}#menu .cabeza button{margin:0;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
+#marcas,#menu .pie{padding:0 14px 14px}#marcas h3{font-size:.8rem;text-transform:uppercase;color:var(--gris)}
+#marcas a,#marcas summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 10px;border-radius:8px;border:0;text-decoration:none;cursor:pointer}#marcas a:hover,#marcas summary:hover{background:#26262d}
+#marcas details a{padding-left:34px;color:var(--gris)}#marcas small{background:#2b2b33;color:var(--texto);border-radius:20px;padding:1px 9px}#marcas summary{list-style:none}#marcas summary span::after{content:" ▾"}
+#menu .pie{display:grid;gap:8px;text-align:center;border-top:1px solid #333;padding-top:14px}#menu .pie p{color:var(--gris);font-size:.8rem}
+#toast{position:fixed;top:10px;left:12px;right:12px;max-width:420px;margin:auto;z-index:20;background:#15803d;color:#fff;border:0;border-radius:12px;padding:14px;font:700 .95rem Archivo,Arial,sans-serif;box-shadow:0 8px 24px #000;cursor:pointer}#toast[hidden]{display:none}
+.aviso{display:block;padding:10px 0;border-bottom:1px solid #333;text-decoration:none}
+.navdlg{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.navdlg button{margin:0;padding:10px 14px;border:1px solid #555;border-radius:8px;background:#26262d;color:#fff;font:600 .9rem Archivo,Arial,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -97,7 +106,9 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   <div class="acciones"><button type="button" class="campana" id="campana" aria-label="Notificaciones">🔔<b hidden></b></button><button class="btn linea" onclick="document.getElementById('pagos').showModal()">Métodos de pago</button>
   <a class="btn" href="https://wa.me/5493462575559" target="_blank" rel="noopener">WhatsApp</a></div>
 </header>
-<dialog id="menu"><button data-cerrar>✕ Cerrar</button><nav id="marcas"></nav></dialog>
+<dialog id="menu"><div class="cabeza"><strong>PEDLAR CELL</strong><button data-cerrar aria-label="Cerrar menú">✕</button></div><nav id="marcas"></nav>
+<div class="pie"><button type="button" class="btn" data-abre="abrirPublicar">➕ Publicar mi equipo</button><button type="button" class="btn linea" data-abre="abrirCotizar">💰 Cotizar mi equipo</button><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559">WhatsApp</a><p>Rivadavia y Edison, Venado Tuerto<br>Lunes a sábado, 9 a 13 y 16 a 21 hs.</p></div></dialog>
+<button type="button" id="toast" hidden></button>
 <dialog id="carro"><button data-cerrar>✕ Cerrar</button><h3>Tu pedido</h3><div id="lineas"></div><p id="total"></p><a class="btn wsp" id="enviar" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></dialog>
 <button class="btn" id="bot" aria-label="Abrir asistente">💬 Ayuda</button>
 <dialog id="chat"><button data-x>✕ Cerrar</button><h3>Asistente automático</h3><div id="charla"><p>¡Hola! Elegí una pregunta o escribí la tuya.</p></div><div id="rapidas"></div><p><input id="pregunta" placeholder="Escribí tu consulta" aria-label="Tu consulta"></p></dialog>
@@ -310,7 +321,12 @@ function catalogo(){
     }).join("");
     return `<section id="cat-${clave}" hidden><h2>${titulo}</h2>${items.length ? cuerpo : `<p>Todavía no cargamos estos productos.</p><a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, quiero consultar por " + titulo)}">Consultar por WhatsApp</a>`}</section>`;
   }).join("");
-  $("marcas").innerHTML = '<h3>Productos</h3>' + menu + '<h3>Market Place</h3><a href="#market">Publicaciones</a><h3>Servicios</h3><a href="#servicio">Servicio técnico</a><h3>El local</h3><a href="#local">Visitanos</a>';
+  const iconos = ["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒"], cuantos = l => `<small>${l.length}</small>`;
+  const hay = clave => D[clave].filter(t => t.disponible);
+  $("marcas").innerHTML = '<h3>Productos</h3>' + listas.map(({clave, titulo}, n) => clave == "telefonos"
+    ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
+    : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
+    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Market Place</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
   const destacados = (titulo, campo, id) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => t.disponible && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
@@ -380,6 +396,7 @@ $("lineas").onclick = e => {
 };
 $("abrir").onclick = () => $("menu").showModal();
 $("pedido").onclick = () => { verCarrito(); $("carro").showModal(); };
+$("menu").querySelector(".pie").onclick = e => { const b = e.target.closest("[data-abre]"); if (b) $(b.dataset.abre).click(); };
 for (const id of ["menu","carro"]) $(id).addEventListener("click", e => { if (e.target == $(id) || e.target.closest("a[href^='#'], [data-cerrar]")) $(id).close(); });
 $("marcador").innerHTML = listas.map(l => `<option value="${l.clave}">${l.titulo}</option>`).join("");
 const actual = () => listas.find(l => l.clave == $("marcador").value);
@@ -449,7 +466,7 @@ $("nuevo").onclick = async () => {
   const t = D[clave][$("nBase").value];
   await cola;
   const nuevas = [...pend];
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked});
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
   pend = []; previas();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
@@ -754,14 +771,26 @@ function pintarItems(){
   $("adminItems").innerHTML = `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
     + "<h3>Publicadas y vencidas</h3>" + items.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join("");
 }
-const visto = () => { try { return Number(localStorage.getItem("pedlarVisto")) || 0; } catch { return 0; } };
+// Notificaciones: productos nuevos del local y del Market Place
+let desde = 0;
+try { desde = Number(localStorage.getItem("pedlarVistoT")) || 0; } catch {}
+const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedlarVistoT", desde); } catch {} };
+if (!desde) marcarVisto();
 function novedades(){
-  if (!clave) return vigentes().filter(x => x.id > visto()).map(x => "🆕 Nueva publicación: " + x.titulo);
-  return [...items.filter(x => !x.aprobado).map(x => "⏳ Pendiente de aprobación: " + x.titulo), ...items.filter(x => x.aviso_vendido).map(x => "✅ Avisan que se vendió: " + x.titulo)];
+  if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
+  const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => t.disponible && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
+  const market = vigentes().filter(x => new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:"🤝 Nuevo en Market Place: " + x.titulo, href:"#market"}));
+  return [...local_, ...market];
 }
 function contar(){
   const n = novedades().length;
   for (const id of ["campana","campana2"]) { const b = $(id).querySelector("b"); b.textContent = n; b.hidden = !n; }
+}
+let reloj_ = null;
+function avisoEmergente(lista){
+  $("toast").textContent = "🔔 " + lista[0].t.replace(/^\S+ /, "") + (lista.length > 1 ? ` (+${lista.length - 1} más)` : "");
+  $("toast").hidden = false; clearTimeout(reloj_); reloj_ = setTimeout(() => $("toast").hidden = true, 8000);
+  try { navigator.vibrate?.(200); } catch {}
 }
 async function cargarItems(){
   const columnas = clave ? "*" : "id,nombre_publico,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
@@ -770,17 +799,50 @@ async function cargarItems(){
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
   items = data; pintarItems();
 }
-setInterval(() => { if (!document.hidden) cargarItems(); }, 60000);
-$("campana").onclick = $("campana2").onclick = () => {
+const firma = l => JSON.stringify(l.map(x => [x.id, x.publicado_at, x.aprobado, x.aviso_vendido]));
+let revisando = false;
+async function revisar(){
+  if (revisando || document.hidden) return;
+  revisando = true;
+  try {
+    const antes = new Set(novedades().map(x => x.k));
+    const col = "id,publicado_at,aprobado" + (clave ? ",aviso_vendido" : "");
+    const {data} = await pedirItems("?select=" + col + "&order=created_at.desc");
+    if (data && firma(data) != firma(items.map(x => clave ? x : {...x, aviso_vendido:undefined}))) await cargarItems();
+    if (!clave) await revisarTienda();
+    contar();
+    const nuevos = novedades().filter(x => !antes.has(x.k));
+    if (nuevos.length) avisoEmergente(nuevos);
+  } finally { revisando = false; }
+}
+async function revisarTienda(){
+  try {
+    const r = await fetch(SB + "/rest/v1/tienda?id=eq.1&select=actualizado", {headers:{apikey:KEY}, cache:"no-store"});
+    const [fila] = r.ok ? await r.json() : [];
+    if (!fila || fila.actualizado == marca_) return;
+    const llave = t => [t.modelo, t.memoria, t.color, t.bateria].join("|");
+    const pedidos = [...carrito].map(([t,c]) => [llave(t), c]), dolar = D.dolar, fecha = D.fecha, y = scrollY;
+    await cargar();
+    D.dolar = dolar; D.fecha = fecha; carrito.clear();
+    const todos = listas.flatMap(l => D[l.clave]);
+    for (const [k,c] of pedidos) { const t = todos.find(x => llave(x) == k && x.disponible); if (t) carrito.set(t, c); }
+    catalogo(); verCarrito(); scrollTo({top:y, behavior:"instant"});
+  } catch (e) { console.error("Revisar novedades:", e); }
+}
+setInterval(revisar, 30000);
+document.addEventListener("visibilitychange", revisar);
+$("campana").onclick = $("campana2").onclick = $("toast").onclick = () => {
+  $("toast").hidden = true;
   const l = novedades();
-  $("listaAvisos").innerHTML = (l.map(t => `<p>${esc(t)}</p>`).join("") || "<p>No hay novedades.</p>") + (clave ? `<a class="btn" href="#admin">Revisar publicaciones</a>` : `<a class="btn" href="#market">Ver Market Place</a>`);
+  $("listaAvisos").innerHTML = l.map(x => `<a class="aviso" href="${x.href}">${esc(x.t)}</a>`).join("") || "<p>No hay novedades.</p>";
   $("avisos").showModal();
-  if (!clave) { try { localStorage.setItem("pedlarVisto", Math.max(0, ...items.map(x => x.id))); } catch {} contar(); }
+  if (!clave) { marcarVisto(); contar(); }
 };
 $("avisos").addEventListener("click", e => {
-  if (!e.target.closest("[data-x], a")) return;
+  const a = e.target.closest("a");
+  if (!e.target.closest("[data-x]") && !a) return;
   $("avisos").close();
-  if (clave && e.target.closest("a")) { $("cajaMarket").open = true; setTimeout(() => $("cajaMarket").scrollIntoView(), 150); }
+  if (clave && a) { $("cajaMarket").open = true; setTimeout(() => $("cajaMarket").scrollIntoView(), 150); }
 });
 $("marketLista").onclick = async e => {
   const id = e.target.dataset.vendido;
@@ -890,6 +952,54 @@ addEventListener("hashchange", ver); ver(); panel(); catalogo(); cargar().then(t
   barra.append(enlace("#bienvenida","🏠","Inicio"), enlace("#market","🤝","Market"), document.getElementById("pedido"), document.getElementById("bot"), document.getElementById("son"));
   document.body.append(barra);
 }
+</script>
+<script>
+// Ventanas: botón "Volver" y botón "atrás" del celular
+(() => {
+  const pila = [];
+  let destino = null, pedido = false, volviendo = false;
+  const nivel = () => history.state?.v || 0;
+  const programar = () => { if (!pedido) { pedido = true; setTimeout(acomodar); } };
+  const acomodar = () => {
+    pedido = false;
+    if (volviendo) return;
+    const sobra = nivel() - pila.length;
+    if (sobra > 0) { volviendo = true; history.go(-sobra); } else ir();
+  };
+  const ir = () => {
+    const h = destino; destino = null;
+    if (!h) return;
+    if (location.hash != h) location.hash = h; else document.getElementById(h.slice(1))?.scrollIntoView();
+  };
+  for (const d of document.querySelectorAll("dialog")) {
+    new MutationObserver(() => {
+      const i = pila.indexOf(d);
+      if (d.open && i < 0) { pila.push(d); history.pushState({v:pila.length}, ""); }
+      else if (!d.open && i >= 0) { pila.splice(i, 1); programar(); }
+    }).observe(d, {attributes:true, attributeFilter:["open"]});
+    // enlaces internos: cerrar todo y recién ahí navegar
+    d.addEventListener("click", e => {
+      const a = e.target.closest("a[href^='#']");
+      if (!a) return;
+      e.preventDefault(); destino = a.getAttribute("href");
+      for (const x of [...pila]) x.close();
+    }, true);
+    if (d.id == "menu") continue;
+    const cerrar = d.querySelector("[data-x], [data-cerrar], form[method=dialog]");
+    const fila = document.createElement("div"); fila.className = "navdlg";
+    fila.innerHTML = '<button type="button">← Volver</button>';
+    fila.firstChild.onclick = () => d.close();
+    if (cerrar && cerrar.tagName == "BUTTON") {
+      d.insertBefore(fila, cerrar); fila.append(cerrar);
+      cerrar.addEventListener("click", () => setTimeout(() => { for (const x of [...pila]) x.close(); }));
+    } else d.prepend(fila);
+  }
+  addEventListener("popstate", () => {
+    volviendo = false;
+    while (pila.length > nivel()) pila.pop().close();
+    ir();
+  });
+})();
 </script>
 </body>
 </html>
