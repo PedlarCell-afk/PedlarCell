@@ -408,7 +408,7 @@ const hayStock = t => t.stock === undefined || t.stock === "" || t.stock > 0;
 const tope = t => t.stock === undefined || t.stock === "" ? 99 : t.stock;
 function ficha(t, clave, i, campos){
   // muestra: sin precio ni venta
-  if (t.ejemplo) return `<article class="item prod"><span class="sello">EJEMPLO</span><img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}"><h3>${esc(t.modelo)}</h3><p><small>${esc(t.descripcion)}<br>Publicación de muestra, no está a la venta.</small></p></article>`;
+  if (t.ejemplo) return `<article class="item prod"><span class="sello">EJEMPLO</span><img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}"><h3>${esc(t.modelo)}</h3><div class="lugar">📍 Venado Tuerto</div><p><small>${esc(t.descripcion)}<br>Publicación de muestra, no está a la venta.</small></p><button type="button" class="btn">➕ Publicá el tuyo</button></article>`;
   return `<article class="item prod">
     ${t.oferta ? `<span class="sello">OFERTA</span>` : ""}
     ${t.fotos[0] || clave == "telefonos" ? visor(`<img class="foto" src="${t.fotos[0] || dibujo(t)}" alt="${esc(t.modelo)}">`, t.fotos.length) : ""}
@@ -436,7 +436,7 @@ function enBusqueda(...datos){
 }
 function marketPropios(){
   const l = listas.find(l => l.clave == "telefonos"), mios = D.telefonos.map((t,i) => [t,i]).filter(([t]) => t.disponible && hayStock(t) && t.enMarket !== false && !t.ejemplo && enBusqueda(t.modelo, marcaDe(t), t.memoria, t.color, t.estado, t.descripcion));
-  // muestras: se ven como publicaciones mientras no haya ninguna real
+  // muestras para animar a publicar: se ven mientras haya menos de 5 publicaciones reales
   $("marketEjemplos").innerHTML = D.telefonos.map((t,i) => t.ejemplo && t.disponible && enBusqueda(t.modelo, marcaDe(t), t.descripcion) ? ficha(t, "telefonos", i, l.campos) : "").join("");
   $("propiosCaja").hidden = !mios.length;
   $("marketPropios").innerHTML = mios.map(([t,i]) => ficha(t, "telefonos", i, l.campos).replace(">", `><span class="revisado">🏪 Vende Pedlar Cell</span>`)).join("");
@@ -1318,6 +1318,7 @@ for (const campo of [$("miLocalidad"), $("pLocalidad")]) campo.addEventListener(
   }, 300);
 });
 $("miLocalidad").onfocus = e => e.target.select();
+$("marketEjemplos").onclick = e => { if (e.target.closest("button")) $("abrirPublicar").click(); };
 $("buscarMarket").oninput = () => { marketPropios(); pintarItems(); };
 $("miLocalidad").onchange = () => { try { localStorage.setItem("pedlarLocalidad", $("miLocalidad").value.trim()); } catch {} pintarItems(); };
 // Muestras mientras no haya repuestos reales: sin precio ni contacto
@@ -1339,7 +1340,7 @@ function pintarItems(){
   const tarjetas = l => l.map(x => `<article class="item prod" data-abrir="${x.id}">${esMia(x) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fotoDe(x)}${x.revisado ? `<span class="revisado">✔ Revisado por Pedlar Cell</span>` : ""}<h3><button type="button">${esc(x.titulo)}</button></h3>${precioDe(x)}${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}${x.ofertas ? `<small>🏷️ Recibe ofertas</small>` : ""}<button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`).join("");
   const q = $("buscarMarket").value.trim();
   $("marketLista").innerHTML = tarjetas(lista.filter(x => enBusqueda(x.titulo, x.tipo, x.memoria, x.color, x.estado, x.descripcion, x.localidad))) || `<p class="vacio" style="grid-column:1/-1">${q ? `No hay publicaciones de usuarios para «${esc(q)}».` : "Todavía no hay publicaciones."}</p>`;
-  $("marketEjemplos").hidden = lista.length > 0;
+  $("marketEjemplos").hidden = lista.length >= 5;
   $("repList").innerHTML = tarjetas(vigentes().filter(x => x.tipo == "Repuesto").sort((a,b) => esMia(b) - esMia(a))) || ejemplosRep();
   contar();
   if (!clave) return $("adminItems").innerHTML = $("adminRep").innerHTML = $("resumen").innerHTML = "";
