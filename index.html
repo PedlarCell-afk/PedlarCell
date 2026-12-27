@@ -177,7 +177,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <button class="btn linea" type="button" id="abrirCotizar" data-fijo>Cotizar mi equipo</button>
     <a class="btn linea" href="#market" data-fijo>Market Place</a>
     <a class="btn linea" data-fijo href="#repuestos">Técnicos (Repuestos)</a>
-    <a class="btn linea" data-fijo target="_blank" rel="noopener" href="https://wa.me/5493462306001?text=Hola%20Dojo%2C%20quiero%20acordar%20una%20reuni%C3%B3n%20por%20el%20sistema%20de%20gesti%C3%B3n%20de%20reparaciones">Sistema de gestión de reparaciones</a>
+    <a class="btn linea" data-fijo data-otro target="_blank" rel="noopener" href="https://wa.me/5493462306001?text=Hola%20Dojo%2C%20quiero%20acordar%20una%20reuni%C3%B3n%20por%20el%20sistema%20de%20gesti%C3%B3n%20de%20reparaciones">Sistema de gestión de reparaciones</a>
   </div>
   <p data-fijo><a href="terminos.html#arrepentimiento" style="font-size:.8rem;text-decoration:underline">BOTÓN DE ARREPENTIMIENTO</a></p>
 </div>
@@ -755,7 +755,7 @@ const logo = document.querySelector(".marca img"), muneco = document.querySelect
 function aplicar(){
   window.ETQ = E.etq; window.WSP = E.wsp.replace(/\D/g,"");
   textos.forEach((el,i) => { if (E.t[i] != null) el.innerText = E.t[i]; if (E.links[i]) el.href = E.links[i]; });
-  document.querySelectorAll("a[href^='https://wa.me/']").forEach(a => a.href = a.href.replace(/wa\.me\/\d+/, "wa.me/" + window.WSP));
+  document.querySelectorAll("a[href^='https://wa.me/']:not([data-otro])").forEach(a => a.href = a.href.replace(/wa\.me\/\d+/, "wa.me/" + window.WSP));
   document.documentElement.style.setProperty("--rojo", E.color);
   if (E.logo) logo.src = E.logo;
   if (E.muneco) muneco.src = E.muneco;
