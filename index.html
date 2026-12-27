@@ -90,6 +90,10 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #barraInf{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:#141418;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom)}
 #barraInf>a,#barraInf>button{position:static;flex:1;max-width:150px;min-width:0;margin:0;padding:10px 2px;background:none;border:0;border-radius:0;box-shadow:none;color:var(--texto);font:700 .72rem Archivo,Arial,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
 #barraInf>[hidden]{display:none}footer{padding-bottom:90px}.guardar{bottom:60px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}#tabs button{flex:1 1 30%;padding:10px 6px;border-radius:8px;border:1px solid #444;background:var(--panel);color:inherit;font:inherit;font-size:.85rem;cursor:pointer}#tabs button.activa{background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:700}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.tarjeta,.pendiente{background:var(--panel);border:1px solid #444;border-radius:10px;color:inherit;font:inherit;cursor:pointer}.tarjeta{padding:12px;font-size:.8rem}.tarjeta b{display:block;font-size:1.8rem}.tarjeta.ojo{border-color:#facc15}.tarjeta.ojo b{color:#facc15}
+.pendiente{display:flex;gap:10px;width:100%;text-align:left;padding:10px;margin-bottom:6px;font-size:.85rem}.pendiente b{flex:0 0 82px;color:#facc15}
+#cajaMarket>summary{display:none}
 #filtros{display:grid;gap:8px;margin-bottom:20px}#filtros input{width:100%;padding:12px;font:inherit;border-radius:8px;border:1px solid #444}#filtros div{display:flex;gap:6px;flex-wrap:wrap}#filtros select{flex:1 1 30%;min-width:0;padding:8px;border-radius:20px;font:inherit;font-size:.85rem}
 .btn.ancho{width:100%}#inicio .grilla .item h3{font-size:.95rem;margin:0}#resultados[hidden]{display:none}
 @media(max-width:700px){section{padding-left:12px;padding-right:12px}
@@ -193,14 +197,16 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <p id="msg" role="status"></p>
   </form>
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button> <button type="button" class="campana" id="campana2" aria-label="Notificaciones">🔔<b hidden></b></button>
-  <details class="caja" id="cajaMarket"><summary>🛒 Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><h3>Publicar yo un artículo</h3>
+  <nav id="tabs" aria-label="Secciones del panel">
+    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="config">⚙️ Ajustes</button>
+  </nav>
+  <p id="iMsg" role="status"></p>
+  <div data-pane="resumen"><div id="resumen"></div></div>
+  <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
-    <p id="iMsg" role="status"></p></div></details>
-
-  <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
-  <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
-  <button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer último cambio</button>
-  <div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
+    </div></details></div>
+  <div data-pane="repuestos" hidden><div id="adminRep" class="alta"></div></div>
+  <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <label>Categoría<select id="nCat"></select></label>
     <label>✏️ Nombre del producto (escribilo)<input id="nNombre" placeholder="Ej.: Samsung A15 o Funda silicona"></label>
     <label id="nMarcaCaja">Marca<select id="nMarca"><option value="">Según el nombre</option></select></label>
@@ -221,9 +227,12 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
-  <div id="fichas"></div>
-  <button class="btn" id="bajar">Descargar copia de seguridad</button>
-  <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div>
+  <div id="fichas"></div></div>
+  <div data-pane="config" hidden><p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
+  <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
+  <button class="btn" id="bajar">Descargar copia de seguridad</button></div>
+  <div id="barraGuardar" hidden><button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer último cambio</button>
+  <div class="guardar"><button class="btn" id="publicar">Guardar cambios</button><p id="aviso" role="status"></p></div></div>
   </div>
 </section>
 
@@ -813,7 +822,7 @@ const DIAS = 10;
 const quedan = x => Math.ceil((new Date(x.publicado_at).getTime() + DIAS * 864e5 - Date.now()) / 864e5);
 const fotosDe = x => [x.foto, ...(x.extras || [])].filter(f => /^data:image\/(jpeg|svg\+xml)[;,]/.test(f || "")).slice(0, 4);
 const fotoDe = x => { const l = fotosDe(x); return l.length ? visor(`<img class="foto" src="${esc(l[0])}" alt="${esc(x.titulo)}">`, l.length) + (l.length > 1 ? `<div class="minis">${l.map((f,n) => `<img src="${esc(f)}" alt="Foto ${n+1}">`).join("")}</div>` : "") : ""; };
-document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #repList .minis img, #verCont .minis img, #adminItems .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
+document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #repList .minis img, #verCont .minis img, #adminItems .minis img, #adminRep .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
 // Flechas para pasar las fotos (clic o deslizando el dedo)
 function pasarFoto(v, paso){
   const todas = [...v.closest(".item").querySelectorAll(".minis img")], img = v.querySelector(".foto");
@@ -1116,15 +1125,35 @@ function pintarItems(){
   $("marketLista").innerHTML = tarjetas(lista) || "<p>Todavía no hay publicaciones.</p>";
   $("repList").innerHTML = tarjetas(vigentes().filter(x => x.tipo == "Repuesto").sort((a,b) => esMia(b) - esMia(a))) || ejemplosRep();
   contar();
-  if (!clave) return $("adminItems").innerHTML = "";
+  if (!clave) return $("adminItems").innerHTML = $("adminRep").innerHTML = $("resumen").innerHTML = "";
   const vendedor = x => `<p>${esc(x.vendedor)}<br>${esc(x.email)}<br>IMEI: ${esc(x.imei || "-")}</p><a target="_blank" rel="noopener" href="https://wa.me/${String(x.contacto || "").replace(/\D/g,"")}">WhatsApp: ${esc(x.contacto || "-")}</a>`;
   const sello = x => `<button class="btn linea" type="button" data-revisar="${x.id}" data-valor="${x.revisado ? "" : "1"}">${x.revisado ? "Quitar sello Revisado" : "✔ Marcar como revisado"}</button>`;
   const borrar = x => `<button class="btn linea" type="button" data-id="${x.id}">Eliminar</button>`;
   const moderar = x => !(x.preguntas || x.chat || x.ofertas) ? "" : `<a class="btn linea" target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent("Hola, con este enlace administrás tu publicación (no lo compartas): " + SITIO + "#mis-preguntas-" + x.clave_vendedor)}">Enviar enlace privado al vendedor</a>` + preguntas.filter(q => q.item_id == x.id).map(q => `<p>❓ ${esc(q.pregunta)}${q.respuesta ? "<br>↳ " + esc(q.respuesta) : ""}<br><button class="btn linea" type="button" data-borrarpreg="${q.id}">Borrar pregunta</button></p>`).join("");
-  const pend = items.filter(x => !x.aprobado);
-  $("cajaMarket").querySelector("summary").textContent = `🛒 Market Place: ${pend.length} pendiente(s) de revisar`;
-  $("adminItems").innerHTML = `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${sello(x)}${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
-    + "<h3>Publicadas y vencidas</h3>" + items.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${moderar(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join("");
+  const panelDe = lista => { const pend = lista.filter(x => !x.aprobado); return `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${sello(x)}${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
+    + "<h3>Publicadas y vencidas</h3>" + lista.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${moderar(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join(""); };
+  $("adminItems").innerHTML = panelDe(items.filter(x => x.tipo != "Repuesto"));
+  $("adminRep").innerHTML = panelDe(items.filter(x => x.tipo == "Repuesto"));
+  resumen();
+}
+// Panel: pestañas y resumen
+function pestana(t){
+  for (const d of document.querySelectorAll("#dentro [data-pane]")) d.hidden = d.dataset.pane != t;
+  for (const b of $("tabs").children) b.classList.toggle("activa", b.dataset.tab == t);
+  $("barraGuardar").hidden = !["productos","config"].includes(t);
+  $("cajaMarket").open = true; $("iMsg").textContent = "";
+  if (t == "resumen" && clave) resumen();
+}
+function resumen(){
+  const rep = x => x.tipo == "Repuesto", tabDe = x => rep(x) ? "repuestos" : "market";
+  const pend = items.filter(x => !x.aprobado), activas = items.filter(x => x.aprobado && quedan(x) > 0);
+  const vencen = activas.filter(x => quedan(x) <= 2), vendidos = items.filter(x => x.aviso_vendido);
+  const sinResp = preguntas.filter(q => !q.respuesta).map(q => items.find(x => x.id == q.item_id)).filter(Boolean);
+  const sinStock = listas.flatMap(l => D[l.clave]).filter(t => t.stock !== "" && t.stock != null && Number(t.stock) <= 0);
+  const tarjeta = (n, texto, t, alerta) => `<button type="button" class="tarjeta${alerta && n ? " ojo" : ""}" data-tab="${t}"><b>${n}</b>${texto}</button>`;
+  const fila = (etiqueta, x) => `<button type="button" class="pendiente" data-tab="${tabDe(x)}"><b>${etiqueta}</b>${esc(x.titulo)}</button>`;
+  const atender = [...pend.map(x => fila("Aprobar", x)), ...vendidos.map(x => fila("Vendido", x)), ...vencen.map(x => fila("Por vencer", x)), ...sinResp.map(x => fila("Pregunta", x))];
+  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
 // Notificaciones: productos nuevos del local y del Market Place
 let desde = 0;
@@ -1201,7 +1230,7 @@ $("avisos").addEventListener("click", e => {
   const mia = a?.getAttribute("href").startsWith("#mis-preguntas-");
   if (mia) { e.preventDefault(); verMias(a.getAttribute("href").slice(15)); }
   else if (a?.getAttribute("href").startsWith("#chat-")) { e.preventDefault(); verChat(Number(a.getAttribute("href").slice(6))); }
-  if (clave && a) { $("cajaMarket").open = true; setTimeout(() => $("cajaMarket").scrollIntoView(), 150); }
+  if (clave && a) { pestana("resumen"); setTimeout(() => $("tabs").scrollIntoView(), 150); }
 });
 $("marketLista").onclick = async e => {
   const id = e.target.dataset.vendido;
@@ -1298,6 +1327,9 @@ $("pubForm").onsubmit = async e => {
 };
 $("login").addEventListener("pedlar-ingreso", cargarItems);
 $("salir").addEventListener("click", cargarItems);
+$("tabs").onclick = $("resumen").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) pestana(b.dataset.tab); };
+pestana("resumen");
+$("adminRep").onclick = (...a) => $("adminItems").onclick(...a);
 $("adminItems").onclick = async e => {
   const bp = e.target.dataset.borrarpreg;
   if (bp) {
