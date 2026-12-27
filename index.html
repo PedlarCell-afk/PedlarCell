@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="apple-touch-icon" href="logo.jpg">
 <title>Reparación y venta de celulares en Venado Tuerto | Pedlar Cell</title>
 <meta name="description" content="Servicio técnico de celulares, PC y notebooks en Venado Tuerto: cambio de módulo, batería y pin de carga. Venta de equipos y accesorios. Rivadavia y Edison.">
 <link rel="canonical" href="https://pedlarcell-afk.github.io/PedlarCell/">
@@ -946,6 +947,7 @@ function aplicar(){
   document.querySelectorAll("a[href^='https://wa.me/']:not([data-otro])").forEach(a => a.href = a.href.replace(/wa\.me\/\d+/, "wa.me/" + window.WSP));
   document.documentElement.style.setProperty("--rojo", E.color);
   if (E.logo) logo.src = E.logo;
+  if (E.logo) for (const l of document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')) l.href = E.logo;
   if (E.muneco) muneco.src = E.muneco;
   $("cinta").textContent = E.cinta.repeat(8);
   $("pagos").querySelector("ul").innerHTML = E.pagos.map(p => `<li>${esc(p)}</li>`).join("");
