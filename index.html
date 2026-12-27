@@ -172,6 +172,12 @@ body.logueado #salirAdmin{display:none}
 <dialog id="misPreg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Preguntas sobre mi publicación</h3><div id="misLista"></div></dialog>
 <dialog id="chatPriv" data-fijo><button type="button" data-x>✕ Cerrar</button><h3 id="chatTit">Chat</h3><p><small>Solo lo ven vos y la otra persona. No compartas claves ni códigos, y no envíes señas por adelantado.</small></p><div id="chatMsgs" aria-live="polite"></div><form id="chatForm"><input id="chatTxt" maxlength="500" required placeholder="Escribí un mensaje" aria-label="Mensaje" autocomplete="off"><button class="btn">Enviar</button></form></dialog>
 <dialog id="chats" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Mis chats</h3><div id="chatsLista"></div><button type="button" class="btn linea" id="salirGoogle">Cerrar sesión de Google</button></dialog>
+<dialog id="accesoTec" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Acceso solo para técnicos</h3>
+<p>¿Sos técnico? Completá tus datos para entrar. Se piden solo la primera vez.</p>
+<form id="tecForm" class="alta"><label>Nombre<input id="tNombre" minlength="2" maxlength="40" autocomplete="given-name" required></label><label>Apellido<input id="tApellido" minlength="2" maxlength="40" autocomplete="family-name" required></label><label>Celular (con característica)<input id="tCel" type="tel" maxlength="30" placeholder="Ej.: 3462 575559" autocomplete="tel" required></label>
+<label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="tSoy" required style="width:20px;height:20px;flex:none"> Declaro que soy técnico</label>
+<small>Pedlar Cell guarda estos datos para saber quién accede y poder contactarte. <a href="privacidad.html">Política de privacidad</a>.</small>
+<button class="btn" type="submit">Entrar</button><p id="tMsg" role="status"></p></form></dialog>
 <dialog id="reportar" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Reportar un problema</h3><p>Contanos qué pasó y lo revisamos.</p>
 <form id="repForm" class="alta"><label>¿Qué querés reportar?<select id="rTipo"><option value="error">Algo no funciona o da error</option><option value="queja">Una queja</option><option value="sugerencia">Una sugerencia</option></select></label><label>Contanos qué pasó<textarea id="rTexto" rows="4" minlength="5" maxlength="1000" required placeholder="Ej.: toqué «Enviar para revisión» y no pasó nada"></textarea></label><label>Tu nombre (opcional)<input id="rNombre" maxlength="80"></label><label>WhatsApp, si querés que te respondamos (opcional)<input id="rTel" type="tel" maxlength="30"></label><p><small>No escribas claves ni datos de tarjetas. Ver <a href="privacidad.html" target="_blank">Política de privacidad</a>.</small></p><button class="btn" id="rEnviar">Enviar reporte</button><p id="rMsg" role="status"></p></form></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
@@ -1378,7 +1384,7 @@ function detallesPub(p){
 function contactos(){
   try { if (clave) localStorage.setItem("equipoAdmin", "1"); } catch {}
   const q = sinTildes($("buscarContacto").value);
-  $("listaContactos").innerHTML = agenda.filter(c => sinTildes([c.nombre, c.telefono, c.email, ...c.publicaciones.map(p => p.titulo + " " + Object.values(p.detalles || {}).join(" "))].join(" ")).includes(q)).map(c => `<div class="contacto"><b>${esc(c.nombre || "Sin nombre")}</b><small>${esc([c.telefono, c.email].filter(Boolean).join(" · "))}</small><details><summary>📦 ${c.publicaciones.length} ${c.publicaciones.length == 1 ? "artículo" : "artículos"} · ver</summary>${[...c.publicaciones].reverse().map(p => `<div class="pub"><p>${p.tipo == "Repuesto" ? "🔩" : "🤝"} ${esc(p.titulo)} <small>${new Date(p.fecha).toLocaleDateString("es-AR")} · ${estadoPub(p.id)}</small></p><ul>${detallesPub(p)}</ul>${enlaceWsp({contacto:c.telefono, titulo:p.titulo, nombre_publico:(c.nombre || "").split(" ")[0]}, "WhatsApp")}</div>`).join("")}</details><button type="button" class="btn linea" data-olvidar="${c.id}">Eliminar contacto</button></div>`).join("") || "<p>Todavía no hay contactos para mostrar.</p>";
+  $("listaContactos").innerHTML = agenda.filter(c => sinTildes([c.nombre, c.telefono, c.email, ...c.publicaciones.map(p => p.titulo + " " + Object.values(p.detalles || {}).join(" "))].join(" ")).includes(q)).map(c => { const arts = c.publicaciones.filter(p => p.tipo != "Técnico"); return `<div class="contacto"><b>${esc(c.nombre || "Sin nombre")}</b>${arts.length < c.publicaciones.length ? " <span>🔧 Técnico</span>" : ""}<small>${esc([c.telefono, c.email].filter(Boolean).join(" · "))}</small>${enlaceWsp({contacto:c.telefono, titulo:"tu registro de técnico", nombre_publico:(c.nombre || "").split(" ")[0]}, "WhatsApp").repeat(arts.length ? 0 : 1)}<details ${arts.length ? "" : "hidden"}><summary>📦 ${arts.length} ${arts.length == 1 ? "artículo" : "artículos"} · ver</summary>${[...arts].reverse().map(p => `<div class="pub"><p>${p.tipo == "Repuesto" ? "🔩" : "🤝"} ${esc(p.titulo)} <small>${new Date(p.fecha).toLocaleDateString("es-AR")} · ${estadoPub(p.id)}</small></p><ul>${detallesPub(p)}</ul>${enlaceWsp({contacto:c.telefono, titulo:p.titulo, nombre_publico:(c.nombre || "").split(" ")[0]}, "WhatsApp")}</div>`).join("")}</details><button type="button" class="btn linea" data-olvidar="${c.id}">Eliminar contacto</button></div>`; }).join("") || "<p>Todavía no hay contactos para mostrar.</p>";
 }
 $("listaContactos").onclick = e => {
   const c = agenda.find(c => c.id == e.target.dataset.olvidar);
@@ -1504,7 +1510,7 @@ if (!desde) marcarVisto();
 function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
-  let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarTecnico"); } catch {}
+  let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarAccesoTec"); } catch {}
   const market = vigentes().filter(x => (x.tipo != "Repuesto" || tecnico) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
 }
@@ -1654,11 +1660,28 @@ const abrirEquipo = $("abrirPublicar").onclick;
 $("abrirPublicar").onclick = () => { if ($("pTipo").value == "Repuesto") modoPublicar(false); abrirEquipo(); };
 $("abrirRepuesto").onclick = () => { abrirEquipo(); modoPublicar(true); };
 modoPublicar(false);
+// la primera vez se piden los datos; después entra directo en ese navegador
+let tecnicoOk = false;
+const esTecnico = () => { if (tecnicoOk || equipoPropio()) return true; try { return !!localStorage.getItem("pedlarAccesoTec"); } catch { return false; } };
+$("tecForm").onsubmit = async e => {
+  e.preventDefault();
+  const tel = $("tCel").value.replace(/\D/g, "");
+  if ($("tNombre").value.trim().length < 2 || $("tApellido").value.trim().length < 2) return $("tMsg").textContent = "Escribí tu nombre y apellido.";
+  if (tel.length < 8 || tel.length > 15) return $("tMsg").textContent = "Revisá el número de celular, con la característica.";
+  $("tMsg").textContent = "Enviando…";
+  const {data, error} = await rpc("registrar_tecnico", {p_nombre:$("tNombre").value, p_apellido:$("tApellido").value, p_telefono:$("tCel").value});
+  if (error || data !== true) return $("tMsg").textContent = "No se pudo registrar. Probá de nuevo en un momento.";
+  tecnicoOk = true; try { localStorage.setItem("pedlarAccesoTec", "1"); } catch {}
+  $("tMsg").textContent = ""; $("accesoTec").close(); verRepuestos();
+};
+document.querySelector("#accesoTec [data-x]").onclick = () => $("accesoTec").close();
+// si cierra sin completar, el botón tiene que volver a funcionar
+$("accesoTec").addEventListener("close", () => { if (!esTecnico() && location.hash == "#repuestos") history.replaceState(null, "", "#bienvenida"); });
 function verRepuestos(){
   if (location.hash == "#market") $("repuestos").hidden = true;
   if (location.hash != "#repuestos") return;
+  if (!esTecnico()) { $("repuestos").hidden = true; if (!$("accesoTec").open) $("accesoTec").showModal(); return; }
   $("repuestos").hidden = false; $("repuestos").scrollIntoView();
-  try { localStorage.setItem("pedlarTecnico", "1"); } catch {}
 }
 addEventListener("hashchange", verRepuestos); verRepuestos();
 const pedirRam = () => { $("iRam").required = $("iMemoria").required = $("iTipo").value == "Celular"; };
