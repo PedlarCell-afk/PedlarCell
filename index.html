@@ -142,6 +142,9 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <p id="msg" role="status"></p>
   </form>
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button> <button type="button" class="campana" id="campana2" aria-label="Notificaciones">🔔<b hidden></b></button>
+  <details class="caja" id="cajaMarket"><summary>🛒 Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><h3>Publicar yo un artículo</h3>
+    <form id="itemForm" class="alta"><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
+    <p id="iMsg" role="status"></p></div></details>
 
   <p>Dólar blue venta, Venado Tuerto: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" id="auto">Traer de InfoDolar</button> <span id="estado"></span></p>
   <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
@@ -164,9 +167,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
     <label><input type="checkbox" id="nOferta"> Oferta</label>
     <button class="btn" type="button" id="nuevo">Guardar producto</button><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
   <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
-  <details class="caja"><summary>🛒 Market Place</summary><div class="alta">
-    <form id="itemForm" class="alta"><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
-    <p id="iMsg" role="status"></p><div id="adminItems"></div></div></details>
+  
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
   <div id="fichas"></div>
@@ -699,6 +700,7 @@ function pintarItems(){
   const vendedor = x => `<p>${esc(x.vendedor)}<br>${esc(x.email)}<br>IMEI: ${esc(x.imei || "-")}</p><a target="_blank" rel="noopener" href="https://wa.me/${String(x.contacto || "").replace(/\D/g,"")}">WhatsApp: ${esc(x.contacto || "-")}</a>`;
   const borrar = x => `<button class="btn linea" type="button" data-id="${x.id}">Eliminar</button>`;
   const pend = items.filter(x => !x.aprobado);
+  $("cajaMarket").querySelector("summary").textContent = `🛒 Market Place: ${pend.length} pendiente(s) de revisar`;
   $("adminItems").innerHTML = `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
     + "<h3>Publicadas y vencidas</h3>" + items.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join("");
 }
@@ -720,14 +722,14 @@ async function cargarItems(){
 setInterval(() => { if (!document.hidden) cargarItems(); }, 60000);
 $("campana").onclick = $("campana2").onclick = () => {
   const l = novedades();
-  $("listaAvisos").innerHTML = (l.map(t => `<p>${esc(t)}</p>`).join("") || "<p>No hay novedades.</p>") + `<a class="btn" href="#market">Ver Market Place</a>`;
+  $("listaAvisos").innerHTML = (l.map(t => `<p>${esc(t)}</p>`).join("") || "<p>No hay novedades.</p>") + (clave ? `<a class="btn" href="#admin">Revisar publicaciones</a>` : `<a class="btn" href="#market">Ver Market Place</a>`);
   $("avisos").showModal();
   if (!clave) { try { localStorage.setItem("pedlarVisto", Math.max(0, ...items.map(x => x.id))); } catch {} contar(); }
 };
 $("avisos").addEventListener("click", e => {
   if (!e.target.closest("[data-x], a")) return;
   $("avisos").close();
-  if (clave && e.target.closest("a")) { const caja = $("adminItems").closest("details"); caja.open = true; setTimeout(() => caja.scrollIntoView(), 100); }
+  if (clave && e.target.closest("a")) { $("cajaMarket").open = true; setTimeout(() => $("cajaMarket").scrollIntoView(), 150); }
 });
 $("marketLista").onclick = async e => {
   const id = e.target.dataset.vendido;
