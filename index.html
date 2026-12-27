@@ -255,9 +255,13 @@ const servicios = [
   ["🪟","Cambio de vidrios","Reparación de vidrio dañado."],
   ["🔊","Parlantes, micrófonos y auxiliares","Cambio de componentes."],
   ["💧","Celulares mojados","Revisión y solución."],
-  ["⚙️","Software, virus y optimización","Mantenimiento del sistema."],
+  ["⚙️","Software","Mantenimiento del sistema."],
+  ["🧹","Limpieza de virus","Eliminamos virus y aplicaciones maliciosas."],
+  ["🚀","Optimización de equipos","Para que tu equipo funcione más fluido."],
   ["🔓","Cuenta Google y liberaciones","Cuenta Google desde $25.000. Solo equipos propios, con comprobante."],
-  ["🖥️","PC y notebooks","Servicio técnico y mantenimiento."]
+  ["🖥️","PC y notebooks","Formateo e instalación de programas, limpieza de virus, limpieza interna y pasta térmica, ampliación de RAM y disco SSD, cambio de pantalla, teclado y batería."],
+  ["🔄","Pase de datos","Pasamos tu información del equipo viejo al nuevo."],
+  ["💳","Cargas virtuales","Recargá el saldo de tu celular en el local."]
 ];
 function dibujar(id, lista){
   document.getElementById(id).innerHTML = lista.map(([icono, nombre, texto]) => `<article class="item"><span aria-hidden="true">${icono}</span><h3>${nombre}</h3><p>${texto}</p><a class="btn linea" target="_blank" rel="noopener" href="https://wa.me/${window.WSP || "5493462575559"}?text=${encodeURIComponent("Hola, quiero consultar por: " + nombre)}">Consultar</a></article>`).join("");
@@ -281,7 +285,8 @@ const listas = [
   {clave:"auriculares", titulo:"Auriculares", campos:base_},
   {clave:"vidrios", titulo:"Vidrios templados / Hydroglas", campos:base_},
   {clave:"fundas", titulo:"Fundas", campos:base_},
-  {clave:"accesorios", titulo:"Accesorios", campos:base_}
+  {clave:"accesorios", titulo:"Accesorios", campos:base_},
+  {clave:"perifericos", titulo:"Periféricos", campos:base_}
 ];
 for (const {clave, titulo} of listas) D[clave] ||= [];
 if (false) { for (const {clave, titulo} of listas.slice(2)) if (!D[clave].length) D[clave].push({modelo:titulo, descripcion:"Consultanos modelos y precios.", precio:0, disponible:true, fotos:[]}); D.catalogo2 = 1; }
@@ -336,13 +341,13 @@ function catalogo(){
     }).join("");
     return `<section id="cat-${clave}" hidden><h2>${titulo}</h2>${items.length ? cuerpo : `<p>Todavía no cargamos estos productos.</p><a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, quiero consultar por " + titulo)}">Consultar por WhatsApp</a>`}</section>`;
   }).join("");
-  const iconos = ["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒"], cuantos = l => `<small>${l.length}</small>`;
+  const iconos = ["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"], cuantos = l => `<small>${l.length}</small>`;
   const hay = clave => D[clave].filter(t => t.disponible);
   $("marcas").innerHTML = '<h3>Productos</h3>' + listas.map(({clave, titulo}, n) => clave == "telefonos"
     ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
     + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Market Place</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
-  $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
+  $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
   const destacados = (titulo, campo, id) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => t.disponible && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
