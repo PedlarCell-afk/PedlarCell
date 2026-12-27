@@ -89,6 +89,9 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 @media(max-width:520px){header{flex-wrap:wrap}header .acciones{gap:6px;width:100%;justify-content:flex-end;margin-top:8px}.marca span{display:inline;font-size:1.1rem}}
 #tuto{width:min(92vw,380px)}#barra{height:6px;background:#333;border-radius:4px;margin:10px 0}#barra i{display:block;height:100%;background:var(--rojo);border-radius:4px;transition:width .4s}
 #paso{min-height:250px;text-align:center;animation:entra .5s}#paso .icono{font-size:3.5rem}#paso .ej{background:#fff;color:#111;border-radius:8px;padding:10px;margin-top:12px;text-align:left;white-space:pre-line}
+.muneco{cursor:pointer;animation:flota 3s ease-in-out infinite}.muneco.risa{animation:risa .45s ease-in-out 3}
+@keyframes flota{50%{translate:0 -9px}}@keyframes risa{25%{rotate:-4deg;scale:1.04}75%{rotate:4deg;scale:1.04}}
+@media(prefers-reduced-motion:reduce){.muneco,.muneco.risa{animation:none}}
 @keyframes entra{from{opacity:0;transform:translateX(30px)}}.controles{display:flex;gap:10px;justify-content:center}.controles button{padding:9px 14px;cursor:pointer}
 .item span.sello{font-size:.9rem}.item span.btn{font-size:1rem;text-align:center}
 #barraInf{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;background:#141418;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom)}
@@ -964,6 +967,17 @@ E.pagos ||= [...document.querySelectorAll("#pagos li")].map(l => l.textContent);
 const textos = [...document.querySelectorAll("header .btn, .marca, .hero h1, .hero p, .hero .btn, section:not(#admin) h2, #local p, #local .btn, footer p, footer a:not([href='#admin']), #pagos h3, #pagos button")].filter(el => (!el.matches(".marca") || !el.querySelector("img")) && !el.closest("[data-fijo]"));
 const base = textos.map(el => ({x:el.innerText.trim(), href:el.getAttribute("href")}));
 const logo = document.querySelector(".marca img"), muneco = document.querySelector(".muneco");
+// el muñeco se ríe al pasarle el mouse o tocarlo; la cara es solo para el dibujo original
+const serio = muneco.src;
+new Image().src = "muneco-risa.jpg";
+let finRisa;
+const reir = si => {
+  clearTimeout(finRisa); muneco.classList.toggle("risa", si);
+  if (!D.ed?.muneco) muneco.src = si ? "muneco-risa.jpg" : serio;
+};
+muneco.onpointerenter = e => { if (e.pointerType == "mouse") reir(true); };
+muneco.onpointerleave = e => { if (e.pointerType == "mouse") reir(false); };
+muneco.onclick = () => { reir(true); finRisa = setTimeout(reir, 1800, false); };
 function aplicar(){
   window.ETQ = E.etq; window.WSP = E.wsp.replace(/\D/g,"");
   textos.forEach((el,i) => { if (E.t[i] != null) el.innerText = E.t[i]; if (E.links[i]) el.href = E.links[i]; });
