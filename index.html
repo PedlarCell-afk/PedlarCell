@@ -648,14 +648,14 @@ $("nuevo").onclick = async () => {
   $("nImei").value = "";
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
   pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = ""; $("nMayorSi").checked = false; verMayorista();
-  $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
+  marcarSucio(); $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
 // mini video: cómo publicar
 const PASOS = [
   ["📣","Tocá «Publicar mi equipo»","Está en la sección Market Place.","➕ Publicar mi equipo"],
   ["📱","Contá qué vendés","Elegí celular, PC, notebook, MacBook, consola o tablet.","Equipo: iPhone 13\nMemoria: 128 GB - RAM: 4 GB\nEstado: Usado, muy bueno\nDescripción: Sin detalles, con caja.\nLocalidad: Venado Tuerto"],
   ["💵","Poné el precio","En pesos o en dólares, y la batería.","Precio: 440\nMoneda: Dólares\nBatería: 88 %"],
-  ["🔢","Cargá el IMEI","Solo celulares y tablets: marcá *#06#. No se publica.","IMEI: 15 números (solo lo ve Pedlar Cell)"],
+  ["🔢","IMEI y captura de ENACOM","En celulares (y tablets con IMEI): marcá *#06#, tocá «Copiar IMEI y abrir ENACOM» y adjuntá la captura que diga «Habilitado». No se publica.","IMEI: 15 números\n📎 Captura de ENACOM: Habilitado\n(solo los ve Pedlar Cell)"],
   ["💳","Elegí cómo cobrás","Una opción, varias o «Todos».","☑ Efectivo\n☑ Transferencia\n☐ USDT"],
   ["👤","Tus datos y la foto","Nombre, WhatsApp y hasta 4 fotos del equipo.","Nombre: Juan Ejemplo\nWhatsApp: tu número\n📷 Hasta 4 fotos"],
   ["✅","Enviá para revisión","Aprobamos dentro de las 24 horas. Se publica por 10 días.","✅ Tu producto ya fue cargado. Pendiente de aprobación."],
@@ -708,7 +708,7 @@ function leido(codigo){
     $("hallado").onclick = e => {
       if (!e.target.dataset.s) return;
       t.stock = Math.max(0, Number(t.stock || 0) + Number(e.target.dataset.s));
-      pintar(); panel(); catalogo(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
+      pintar(); panel(); catalogo(); marcarSucio();
     };
     pintar(); $("marcador").value = clave; $("buscar").value = t.modelo; $("porMarca").value = ""; panel(); return;
   }
@@ -751,10 +751,22 @@ $("deshacer").onclick = () => {
   Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; Object.assign(D.ed, ed);
   textos.forEach((el,i) => { el.innerText = base[i].x; }); logo.src = original[0]; muneco.src = original[1];
   carrito.clear(); verCarrito(); aplicar(); ultimo = foto_(); catalogo(); panel(); editor(); opciones();
-  botonDeshacer(); $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
+  botonDeshacer(); marcarSucio(); $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
 };
+// cambios del catálogo o la página que todavía no se guardaron
+let sucio = false;
+function marcarSucio(){
+  if (!clave) return;
+  sucio = true; $("barraGuardar").hidden = false;
+  $("aviso").textContent = "⚠️ Tenés cambios sin guardar. Tocá Guardar cambios.";
+}
+for (const c of [$("fichas"), document.querySelector('#dentro [data-pane="config"]')]) c.addEventListener("change", () => setTimeout(marcarSucio));
+$("fichas").addEventListener("click", e => { if (e.target.matches("[data-quitar], [data-borrar]")) marcarSucio(); }, true);
+addEventListener("beforeunload", e => { if (sucio && clave) { e.preventDefault(); e.returnValue = ""; } });
 // asistente
 const RESPUESTAS = [
+  ["Publicar mi equipo", /public|vender mi|vendo mi|imei|enacom/, "En el Market Place tocá «Publicar mi equipo». Cargá los datos y las fotos. Si es celular, escribí el IMEI, consultalo en ENACOM con el botón del formulario y adjuntá la captura que diga «Habilitado». Lo revisamos antes de publicarlo y dura 10 días."],
+  ["Por mayor", /mayorista|por mayor|al mayor|por cantidad/, "Algunos productos tienen precio mayorista desde 10 unidades del mismo producto; lo ves debajo del precio. Si no aparece, consultanos."],
   ["Horarios", /horario|hora|abren|abierto/, "Lunes a sábado de 8:30 a 13:00 y de 16:30 a 21:00."],
   ["Ubicación", /donde|dónde|direc|ubica|local/, "Estamos en Rivadavia y Edison, Venado Tuerto."],
   ["Medios de pago", /pago|tarjeta|usdt|transfer|efectivo|cuota|qr/, "Efectivo, transferencia, dólares, USDT, débito, crédito y QR."],
@@ -825,7 +837,7 @@ function abrirSesion(s){
     } catch (e) { cerrarSesion("La sesión venció. Volvé a ingresar."); }
   }, Math.max(60, (s.expires_in || 3600) - 120) * 1000);
 }
-function cerrarSesion(mensaje = ""){ clave = ""; clearTimeout(renovar_); $("msg").textContent = mensaje; pantalla(); }
+function cerrarSesion(mensaje = ""){ if (!mensaje && sucio && !confirm("Tenés cambios sin guardar. ¿Salir igual?")) return; clave = ""; clearTimeout(renovar_); $("msg").textContent = mensaje; pantalla(); }
 $("salir").onclick = () => cerrarSesion();
 async function cargar(){
   try {
@@ -875,7 +887,7 @@ $("publicar").onclick = async () => {
     const filas = await r.json();
     if (!filas.length) return aviso("❌ No se guardó: hay una versión más nueva o tu sesión no tiene permiso. Recargá e ingresá de nuevo.");
     marca_ = filas[0].actualizado;
-    await guardarCostos();
+    await guardarCostos(); sucio = false;
     originales = new WeakMap(); panel(); aviso("✅ Cambios guardados a las " + new Date().toLocaleTimeString("es-AR") + ". Se ven al recargar la página.");
   } catch (e) {
     aviso("❌ No se guardaron los cambios (error " + e.message + "). Si pasó más de una hora, salí y volvé a ingresar.");
@@ -1382,7 +1394,7 @@ function avisoVendedor(x){
 function pestana(t){
   for (const d of document.querySelectorAll("#dentro [data-pane]")) d.hidden = d.dataset.pane != t;
   for (const b of $("tabs").children) b.classList.toggle("activa", b.dataset.tab == t);
-  $("barraGuardar").hidden = !["productos","config"].includes(t);
+  $("barraGuardar").hidden = !sucio && !["productos","config"].includes(t);
   $("cajaMarket").open = true; $("iMsg").textContent = "";
   if (t == "resumen" && clave) resumen();
 }
