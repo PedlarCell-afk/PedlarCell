@@ -247,7 +247,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
 </section>
 
-<section id="repuestos" data-fijo>
+<section id="repuestos" data-fijo hidden>
   <h2>Repuestos para técnicos</h2>
   <p><button class="btn" type="button" id="abrirRepuesto">➕ Publicar un repuesto</button></p>
   <p><small>Antes de comprar, confirmá la compatibilidad con el modelo. No se aceptan repuestos de origen dudoso.</small></p>
@@ -1123,7 +1123,8 @@ if (!desde) marcarVisto();
 function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => t.disponible && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
-  const market = vigentes().filter(x => new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
+  let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarTecnico"); } catch {}
+  const market = vigentes().filter(x => (x.tipo != "Repuesto" || tecnico) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
 }
 function contar(){
@@ -1204,7 +1205,23 @@ $("marketLista").onclick = async e => {
 };
 $("verCont").addEventListener("click", $("marketLista").onclick);
 $("repList").onclick = $("marketLista").onclick;
-$("abrirRepuesto").onclick = () => { $("abrirPublicar").onclick(); $("pTipo").value = "Repuesto"; ajustarTipo(); };
+// Repuestos: espacio aparte para técnicos
+const opRep = [...$("pTipo").options].find(o => o.text == "Repuesto");
+function modoPublicar(rep){
+  opRep.remove(); if (rep) $("pTipo").add(opRep);
+  $("pTipo").value = rep ? "Repuesto" : "Celular"; $("pTipo").closest("label").hidden = rep; ajustarTipo();
+}
+const abrirEquipo = $("abrirPublicar").onclick;
+$("abrirPublicar").onclick = () => { if ($("pTipo").value == "Repuesto") modoPublicar(false); abrirEquipo(); };
+$("abrirRepuesto").onclick = () => { abrirEquipo(); modoPublicar(true); };
+modoPublicar(false);
+function verRepuestos(){
+  if (location.hash == "#market") $("repuestos").hidden = true;
+  if (location.hash != "#repuestos") return;
+  $("repuestos").hidden = false; $("repuestos").scrollIntoView();
+  try { localStorage.setItem("pedlarTecnico", "1"); } catch {}
+}
+addEventListener("hashchange", verRepuestos); verRepuestos();
 $("itemForm").onsubmit = async e => {
   e.preventDefault();
   $("iGuardar").disabled = true; $("iMsg").textContent = "Publicando…";
@@ -1261,7 +1278,7 @@ $("pubForm").onsubmit = async e => {
     const directo = $("pDirecto").checked, preg = $("pPreg").checked, chat = conGoogle && $("pChat").checked, ofer = conGoogle && $("pOfertas").checked, secreto = preg || chat || ofer ? crypto.randomUUID().replace(/-/g,"") : "";
     const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({chat, ofertas:ofer, oferta_minima:ofer ? Number($("pMinima").value) || Number($("pPrecio").value) || 1 : null, suba_minima:ofer ? Number($("pSuba").value) || 1 : null, ofertas_dias:ofer ? Math.min(10, Math.max(1, Math.round(Number($("pDias").value) || 3))) : null, contacto_directo:directo, preguntas:preg, clave_vendedor:secreto, tipo:$("pTipo").value, ram:$("pRam").value || null, memoria:$("pMemoria").value || null, color:$("pColor").value.trim() || null, procesador:$("pProc").value.trim() || null, pantalla:$("pPantalla").value.trim() || null, incluye:$("pIncluye").value.trim() || null, garantia:$("pGarantia").value.trim() || null, permuta:$("pPermuta").value, localidad:$("pLocalidad").value.trim(), titulo:$("pTitulo").value.trim(), descripcion:$("pDesc").value.trim(), estado:$("pEstado").value, precio:Number($("pPrecio").value), contacto:$("pContacto").value.trim(), foto, extras, moneda:$("pMoneda").value, bateria:$("pBat").value ? $("pBat").value + "%" : null, imei:$("pImei").value || null, medios:medios.join(", "), vendedor:$("pVendedor").value.trim(), email:$("pEmail").value.trim()})}, true);
     if (error) throw new Error(error);
-    e.target.reset(); ajustarTipo(); pFotos = []; pPrevias(); $("pMsg").className = "ok"; $("pMsg").textContent = "✅ Tu producto ya fue cargado. Está pendiente de aprobación dentro de las 24 horas.";
+    const eraRep = $("pTipo").value == "Repuesto"; e.target.reset(); modoPublicar(eraRep); pFotos = []; pPrevias(); $("pMsg").className = "ok"; $("pMsg").textContent = "✅ Tu producto ya fue cargado. Está pendiente de aprobación dentro de las 24 horas.";
     if (chat || ofer) $("pMsg").insertAdjacentHTML("beforeend", `<br><br><button type="button" class="btn" data-activar="${secreto}">Entrar con Google para activar ${chat ? "el chat" : "las ofertas"}</button>`);
     if (secreto) { recordarClave(secreto); const enlace = SITIO + "#mis-preguntas-" + secreto; $("pMsg").insertAdjacentHTML("beforeend", `<br><br><strong>Guardá este enlace para administrar tu publicación. Es solo tuyo, no lo compartas:</strong><br><a href="${enlace}" style="overflow-wrap:anywhere">${enlace}</a><br><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Enlace privado de mi publicación: " + enlace)}">Guardarlo en mi WhatsApp</a>`); }
     $("pMsg").scrollIntoView({block:"nearest"});
