@@ -177,7 +177,7 @@ body.logueado #salirAdmin{display:none}
 <form id="tecForm" class="alta"><label>Nombre<input id="tNombre" minlength="2" maxlength="40" autocomplete="given-name" required></label><label>Apellido<input id="tApellido" minlength="2" maxlength="40" autocomplete="family-name" required></label><label>Celular (con característica)<input id="tCel" type="tel" maxlength="30" placeholder="Ej.: 3462 575559" autocomplete="tel" required></label>
 <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="tSoy" required style="width:20px;height:20px;flex:none"> Declaro que soy técnico</label>
 <small>Pedlar Cell guarda estos datos para saber quién accede y poder contactarte. <a href="privacidad.html">Política de privacidad</a>.</small>
-<button class="btn" type="submit">Entrar</button><p id="tMsg" role="status"></p></form></dialog>
+<button class="btn" type="submit">Entrar</button><button class="btn linea" type="button" id="tNo">No soy técnico, volver atrás</button><p id="tMsg" role="status"></p></form></dialog>
 <dialog id="reportar" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Reportar un problema</h3><p>Contanos qué pasó y lo revisamos.</p>
 <form id="repForm" class="alta"><label>¿Qué querés reportar?<select id="rTipo"><option value="error">Algo no funciona o da error</option><option value="queja">Una queja</option><option value="sugerencia">Una sugerencia</option></select></label><label>Contanos qué pasó<textarea id="rTexto" rows="4" minlength="5" maxlength="1000" required placeholder="Ej.: toqué «Enviar para revisión» y no pasó nada"></textarea></label><label>Tu nombre (opcional)<input id="rNombre" maxlength="80"></label><label>WhatsApp, si querés que te respondamos (opcional)<input id="rTel" type="tel" maxlength="30"></label><p><small>No escribas claves ni datos de tarjetas. Ver <a href="privacidad.html" target="_blank">Política de privacidad</a>.</small></p><button class="btn" id="rEnviar">Enviar reporte</button><p id="rMsg" role="status"></p></form></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
@@ -1674,6 +1674,7 @@ $("tecForm").onsubmit = async e => {
   tecnicoOk = true; try { localStorage.setItem("pedlarAccesoTec", "1"); } catch {}
   $("tMsg").textContent = ""; $("accesoTec").close(); verRepuestos();
 };
+$("tNo").onclick = () => { $("accesoTec").close(); scrollTo(0, 0); };
 document.querySelector("#accesoTec [data-x]").onclick = () => $("accesoTec").close();
 // si cierra sin completar, el botón tiene que volver a funcionar
 $("accesoTec").addEventListener("close", () => { if (!esTecnico() && location.hash == "#repuestos") history.replaceState(null, "", "#bienvenida"); });
