@@ -686,7 +686,15 @@ $("tuto").onclick = e => {
   else if (e.target.dataset.ir) { andar(false); paso(n + Number(e.target.dataset.ir)); }
 };
 // escáner de códigos de barras
-let lector = null;
+let lector = null, audioPitido = null;
+// pitido al leer un código; el audio se habilita con el toque en "Escanear"
+function pitido(){
+  try { navigator.vibrate?.(120); } catch {}
+  if (!audioPitido) return;
+  const o = audioPitido.createOscillator(), g = audioPitido.createGain(), t = audioPitido.currentTime;
+  o.type = "square"; o.frequency.value = 1800; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .18);
+  o.connect(g).connect(audioPitido.destination); o.start(t); o.stop(t + .18);
+}
 async function cerrarCamara(){
   const l = lector; lector = null;
   if (l) { try { await l.stop(); l.clear(); } catch {} }
@@ -709,13 +717,14 @@ function leido(codigo){
 }
 $("escanear").onclick = async () => {
   if (lector) return cerrarCamara();
+  try { audioPitido ||= new (window.AudioContext || window.webkitAudioContext)(); audioPitido.resume(); } catch {}
   try {
     if (!window.Html5Qrcode) await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; s.onload = ok; s.onerror = mal; document.body.append(s); });
     lector = new Html5Qrcode("lector");
     $("escanear").textContent = "✕ Cerrar cámara"; $("hallado").textContent = "Apuntá al código de barras.";
     await lector.start({facingMode:"environment"}, {fps:10, qrbox:{width:260, height:140}}, async codigo => {
       if (!lector) return;
-      await cerrarCamara(); leido(codigo);
+      pitido(); await cerrarCamara(); leido(codigo);
     }, () => {});
   } catch { await cerrarCamara(); $("hallado").textContent = "No se pudo abrir la cámara. Permití el acceso o escribí el código a mano."; }
 };
