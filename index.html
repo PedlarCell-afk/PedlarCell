@@ -243,7 +243,7 @@ body.logueado #salirAdmin{display:none}
     <label>🔒 Precio de costo en dólares<input id="nCostoUsd" type="number" min="0"></label>
     <label>Precio minorista en pesos<input id="nPrecio" type="number"></label>
     <label>Precio minorista en dólares<input id="nUsd" type="number"></label>
-    <label><input type="checkbox" id="nMayorSi"> Disponible para venta mayorista</label>
+    <label><input type="checkbox" id="nMayorSi" autocomplete="off"> Disponible para venta mayorista</label>
     <label class="nMay" hidden>Precio mayorista en $ (10 o más, c/u)<input id="nMayor" type="number" min="0"></label>
     <label class="nMay" hidden>Precio mayorista en dólares<input id="nMayorUsd" type="number" min="0"></label>
     <label>📸 Sacar foto con la cámara<input id="nCam" type="file" accept="image/*" capture="environment"></label>
@@ -608,7 +608,7 @@ const opciones = () => { $("nMarcaCaja").hidden = $("nCat").value != "telefonos"
 $("nCat").onchange = opciones; opciones();
 $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
-  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nMayor").value = t.precioMayor || ""; $("nMayorUsd").value = t.precioMayorUsd || ""; $("nMayorSi").checked = !!t.mayorista; verMayorista(); $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
+  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nMayor").value = t.precioMayor || ""; $("nMayorUsd").value = t.precioMayorUsd || ""; $("nMayorSi").checked = false; verMayorista(); $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
 };
 let pend = [];
 const previas = () => { $("nPrevias").innerHTML = pend.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-n="${n}">Quitar</button></span>`).join(""); };
