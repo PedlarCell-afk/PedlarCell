@@ -402,6 +402,8 @@ const dibujo = t => {
   return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" fill="#fff"/><rect x="55" y="15" width="90" height="190" rx="18" fill="${c}" stroke="#555" stroke-width="3"/><rect x="66" y="27" width="32" height="36" rx="9" fill="#444"/><circle cx="76" cy="37" r="6"/><circle cx="88" cy="53" r="6"/><text x="100" y="232" font-family="Arial" font-size="15" text-anchor="middle">${esc(t.modelo)}</text><text x="100" y="250" font-family="Arial" font-size="11" fill="#777" text-anchor="middle">Imagen ilustrativa</text></svg>`);
 };
 const llaveDe = t => [t.modelo, t.memoria, t.color, t.bateria].join("|");
+// los ejemplos se ven solo en el Market, nunca en el catálogo
+const enCatalogo = t => t.disponible && !t.ejemplo;
 const hayStock = t => t.stock === undefined || t.stock === "" || t.stock > 0;
 const tope = t => t.stock === undefined || t.stock === "" ? 99 : t.stock;
 function ficha(t, clave, i, campos){
@@ -444,7 +446,7 @@ function catalogo(){
   $("cotiz").textContent = D.dolar ? `Dólar blue venta${D.fuenteDolar ? "" : " en " + (D.lugarDolar || "Venado Tuerto")}: ${pesos(D.dolar)} (${D.fecha})` : "";
   let menu = "";
   $("catalogo").innerHTML = listas.map(({clave, titulo, campos}) => {
-    const items = D[clave].map((t,i) => [t,i]).filter(([t]) => t.disponible);
+    const items = D[clave].map((t,i) => [t,i]).filter(([t]) => enCatalogo(t));
     const grilla = l => `<div class="grilla">${l.map(([t,i]) => ficha(t, clave, i, campos)).join("")}</div>`;
     menu += `<a href="#cat-${clave}">${titulo}</a>`;
     let cuerpo = items.length ? grilla(items) : "<p>Consultanos por disponibilidad.</p>";
@@ -456,14 +458,14 @@ function catalogo(){
     return `<section id="cat-${clave}" hidden><h2>${titulo}</h2>${items.length ? cuerpo : `<p>Todavía no cargamos estos productos.</p><a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, quiero consultar por " + titulo)}">Consultar por WhatsApp</a>`}</section>`;
   }).join("");
   const iconos = ["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"], cuantos = l => `<small>${l.length}</small>`;
-  const hay = clave => D[clave].filter(t => t.disponible);
+  const hay = clave => D[clave].filter(enCatalogo);
   $("marcas").innerHTML = '<h3>Productos</h3>' + listas.map(({clave, titulo}, n) => clave == "telefonos"
     ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
     + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Market Place</span></a><a href="#repuestos"><span>🔩 Repuestos</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
   const destacados = (titulo, campo, id) => {
-    const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => t.disponible && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
+    const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
     return l ? `<div id="${id}"><h3>${titulo}</h3><div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
@@ -481,7 +483,7 @@ function vista(){
 }
 addEventListener("hashchange", vista);
 function filtrar(){
-  const todos = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => ({t, clave, i, campos}))).filter(x => x.t.disponible);
+  const todos = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => ({t, clave, i, campos}))).filter(x => enCatalogo(x.t));
   const llenar = (id, valores, titulo) => { const v = $(id).value; $(id).innerHTML = `<option value="">${titulo}</option>` + valores.map(x => `<option>${esc(x)}</option>`).join(""); $(id).value = valores.includes(v) ? v : ""; };
   llenar("fMarca", MARCAS.filter(m => todos.some(x => x.clave == "telefonos" && marcaDe(x.t) == m)), "Marca");
   llenar("fMemoria", [...new Set(todos.map(x => x.t.memoria).filter(Boolean))].sort((a,b) => parseFloat(a) * (/TB/i.test(a) ? 1024 : 1) - parseFloat(b) * (/TB/i.test(b) ? 1024 : 1)), "Memoria");
@@ -583,7 +585,7 @@ function panel(){
   $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))} <button type="button" class="undoArt" data-undo="${i}" title="Deshacer los cambios de este artículo" ${(originales.has(t) || originales.set(t, JSON.stringify(t)), cambiado(t)) ? "" : "hidden"}>↩ Deshacer</button></summary><fieldset data-i="${i}">
-    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"],["ejemplo","Es un ejemplo (se muestra sin precio y no se vende)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
+    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"],["ejemplo","Es un ejemplo (solo se ve en el Market, sin precio)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
     ${camposCosto(t)}
@@ -1497,7 +1499,7 @@ const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedl
 if (!desde) marcarVisto();
 function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
-  const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => t.disponible && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
+  const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarTecnico"); } catch {}
   const market = vigentes().filter(x => (x.tipo != "Repuesto" || tecnico) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
@@ -1760,7 +1762,7 @@ $("adminItems").onclick = async e => {
 };
 // Compartir un producto y abrir el enlace compartido
 const SITIO = "https://pedlarcell-afk.github.io/PedlarCell/";
-const productos = () => listas.flatMap(({clave:c, campos}) => D[c].map((t,i) => ({t, c, i, campos}))).filter(x => x.t.disponible);
+const productos = () => listas.flatMap(({clave:c, campos}) => D[c].map((t,i) => ({t, c, i, campos}))).filter(x => enCatalogo(x.t));
 function buscarRef(ref){
   const tipo = ref.slice(0, 2), id = ref.slice(2);
   if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item prod ficha">${cuerpo(x)}${ofertasDe(x)}${contactoDe(x)}${qaDe(x)}<button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`}; }
