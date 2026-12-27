@@ -97,6 +97,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #cajaMarket>summary{display:none}
 body.modo-admin main>:not(#admin),body.modo-admin>footer,body.modo-admin>#barraInf,body.modo-admin:not(.logueado) header>#abrir,body.modo-admin header>.acciones{display:none!important}
 body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guardar{bottom:0}body.modo-admin>header{position:static}
+.nMay[hidden]{display:none!important}
 .item small.etq{display:block;margin-bottom:-6px;opacity:.75}.mayor{border:1px dashed #facc15;border-radius:8px;padding:6px 8px;font-size:.8rem;color:#facc15}.mayor b{display:block;font-size:1.05rem}
 #propiosCaja[hidden]{display:none}
 #pEnacom{border:1px solid #facc15;border-radius:10px;padding:10px;grid-column:1/-1}#pEnacom[hidden]{display:none}#pEnacom p{margin:6px 0}.imei .captura{display:block;width:120px;border-radius:8px;cursor:zoom-in;margin:6px 0}.imei .captura.grande{width:100%;cursor:zoom-out}.imei strong{display:block;color:#facc15;margin:6px 0}
@@ -237,10 +238,11 @@ body.logueado #salirAdmin{display:none}
     <label>Copiar datos de uno ya cargado (opcional)<select id="nBase"></select></label>
     <label>Cantidad en stock<input id="nStock" type="number" min="0"></label>
     <label>Código de barras<input id="nCodigo" inputmode="numeric"></label>
-    <label>Precio en pesos<input id="nPrecio" type="number"></label>
-    <label>Precio en dólares<input id="nUsd" type="number"></label>
-    <label>Precio mayorista en $ (10 o más, c/u)<input id="nMayor" type="number" min="0"></label>
-    <label>Precio mayorista en dólares<input id="nMayorUsd" type="number" min="0"></label>
+    <label>Precio minorista en pesos<input id="nPrecio" type="number"></label>
+    <label>Precio minorista en dólares<input id="nUsd" type="number"></label>
+    <label><input type="checkbox" id="nMayorSi"> Disponible para venta mayorista</label>
+    <label class="nMay" hidden>Precio mayorista en $ (10 o más, c/u)<input id="nMayor" type="number" min="0"></label>
+    <label class="nMay" hidden>Precio mayorista en dólares<input id="nMayorUsd" type="number" min="0"></label>
     <label>📸 Sacar foto con la cámara<input id="nCam" type="file" accept="image/*" capture="environment"></label>
     <label>🖼️ Elegir de la galería (podés marcar varias)<input id="nFotos" type="file" accept="image/*" multiple></label>
     <div id="nPrevias" class="previas"></div>
@@ -348,12 +350,12 @@ document.getElementById("cinta").textContent = "Celulares ◆ Reparaciones ◆ P
 const D = JSON.parse(document.getElementById("datos").textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const campos = {modelo:"Modelo",color:"Color",camara:"Cámara",precio:"Precio efectivo ($)",ram:"RAM",memoria:"Memoria",estado:"Estado",bateria:"Condición de batería"};
-const base_ = {modelo:"Nombre", descripcion:"Descripción", precio:"Precio efectivo ($)"};
-const camposPc = {modelo:"Modelo",descripcion:"Descripción",tipo:"Tipo",procesador:"Procesador",ram:"RAM",memoria:"Almacenamiento",pantalla:"Pantalla",precio:"Precio efectivo ($)",estado:"Estado",bateria:"Condición de batería"};
+const campos = {modelo:"Modelo",color:"Color",camara:"Cámara",precio:"Precio minorista en efectivo ($)",ram:"RAM",memoria:"Memoria",estado:"Estado",bateria:"Condición de batería"};
+const base_ = {modelo:"Nombre", descripcion:"Descripción", precio:"Precio minorista en efectivo ($)"};
+const camposPc = {modelo:"Modelo",descripcion:"Descripción",tipo:"Tipo",procesador:"Procesador",ram:"RAM",memoria:"Almacenamiento",pantalla:"Pantalla",precio:"Precio minorista en efectivo ($)",estado:"Estado",bateria:"Condición de batería"};
 const MARCAS = ["iPhone","Samsung","Motorola","Xiaomi","Poco","Otras marcas"];
 const listas = [
-  {clave:"telefonos", titulo:"Celulares y equipos", campos:{marca:"Marca (iPhone, Samsung, Motorola, Xiaomi, Poco)", descripcion:"Descripción", ...campos, precioUsd:"Precio en dólares (si lo completás, los pesos se calculan solos)"}},
+  {clave:"telefonos", titulo:"Celulares y equipos", campos:{marca:"Marca (iPhone, Samsung, Motorola, Xiaomi, Poco)", descripcion:"Descripción", ...campos, precioUsd:"Precio minorista en dólares (si lo completás, los pesos se calculan solos)"}},
   {clave:"computadoras", titulo:"PC y notebooks", campos:camposPc},
   {clave:"cargadores", titulo:"Cargadores y adaptadores", campos:base_},
   {clave:"cables", titulo:"Cables USB y Tipo C", campos:base_},
@@ -374,9 +376,9 @@ const carrito = new Map();
 const verTodo = {};
 const pesos = n => "$ " + Number(n).toLocaleString("es-AR");
 const ars = t => t.precioUsd ? Math.round(t.precioUsd * D.dolar) : t.precio;
-// venta mayorista: desde 10 unidades del mismo producto, si tiene precio cargado
+// el precio cargado es el minorista; mayorista solo si se habilita en el producto (10 o más del mismo)
 const MIN_MAYOR = 10;
-const arsMayor = t => (t.precioMayorUsd ? Math.round(t.precioMayorUsd * D.dolar) : Number(t.precioMayor)) || 0;
+const arsMayor = t => !t.mayorista ? 0 : (t.precioMayorUsd ? Math.round(t.precioMayorUsd * D.dolar) : Number(t.precioMayor)) || 0;
 const unitario = (t, c) => c >= MIN_MAYOR && arsMayor(t) ? arsMayor(t) : ars(t);
 const enUsd = t => t.precioUsd ? "US$ " + t.precioUsd.toLocaleString("es-AR") : usd(t.precio);
 const detalle = t => [t.memoria, t.color, t.bateria && "batería " + t.bateria].filter(Boolean).join(", ");
@@ -520,10 +522,10 @@ function panel(){
   $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))} <button type="button" class="undoArt" data-undo="${i}" title="Deshacer los cambios de este artículo" ${(originales.has(t) || originales.set(t, JSON.stringify(t)), cambiado(t)) ? "" : "hidden"}>↩ Deshacer</button></summary><fieldset data-i="${i}">
-    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
+    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
-    ${Object.entries(campos).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
+    ${Object.entries(campos).filter(([k]) => t.mayorista || !k.startsWith("precioMayor")).map(([k,n]) => `<label>${n}<input data-k="${k}" value="${esc(t[k])}" ${k.startsWith("precio")?'type="number"':""}></label>`).join("")}
     <div style="grid-column:1/-1"><p>Fotos (${t.fotos.length} de 4). La primera es la portada.</p>
       <div class="previas">${t.fotos.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-quitar="${n}">Quitar</button></span>`).join("")}</div>
       ${t.fotos.length < 4 ? `<label>📸 Sacar foto<input type="file" accept="image/*" capture="environment" data-fotos></label><label>🖼️ Elegir de la galería<input type="file" accept="image/*" multiple data-fotos></label>` : ""}</div>
@@ -544,6 +546,7 @@ $("fichas").onchange = async e => {
     for (const f of [...e.target.files].slice(0, 4 - t.fotos.length)) t.fotos.push(await achicar(f));
     panel(); $("aviso").textContent = "⚠️ Tenés cambios sin guardar.";
   }
+  if (k == "mayorista") panel();
   const u = $("fichas").querySelector(`[data-undo="${D[actual().clave].indexOf(t)}"]`); if (u) u.hidden = !cambiado(t);
   catalogo();
 };
@@ -567,7 +570,7 @@ const opciones = () => { $("nMarcaCaja").hidden = $("nCat").value != "telefonos"
 $("nCat").onchange = opciones; opciones();
 $("nBase").onchange = () => {
   const t = D[$("nCat").value][$("nBase").value] || {};
-  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nMayor").value = t.precioMayor || ""; $("nMayorUsd").value = t.precioMayorUsd || ""; $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
+  $("nNombre").value = t.modelo || ""; $("nPrecio").value = t.precio || ""; $("nUsd").value = t.precioUsd || ""; $("nMayor").value = t.precioMayor || ""; $("nMayorUsd").value = t.precioMayorUsd || ""; $("nMayorSi").checked = !!t.mayorista; verMayorista(); $("nDesc").value = t.descripcion || ""; $("nStock").value = t.stock ?? ""; $("nCodigo").value = t.codigo || "";
 };
 let pend = [];
 const previas = () => { $("nPrevias").innerHTML = pend.map((f,n) => `<span><img src="${f}" alt="Foto ${n+1}"><button type="button" data-n="${n}">Quitar</button></span>`).join(""); };
@@ -580,15 +583,18 @@ $("nCam").onchange = $("nFotos").onchange = e => {
     previas(); $("nMsg").textContent = `${pend.length} de 4 fotos listas.`;
   });
 };
+const verMayorista = () => { for (const l of document.querySelectorAll(".nMay")) l.hidden = !$("nMayorSi").checked; };
+$("nMayorSi").onchange = verMayorista;
 $("nuevo").onclick = async () => {
   const clave = $("nCat").value, modelo = $("nNombre").value.trim();
   if (!modelo) return $("nMsg").textContent = "Escribí el nombre del producto.";
+  if ($("nMayorSi").checked && !Number($("nMayor").value) && !Number($("nMayorUsd").value)) return $("nMsg").textContent = "Cargá el precio mayorista o desmarcá la opción.";
   const t = D[clave][$("nBase").value];
   await cola;
   const nuevas = [...pend];
-  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), precioMayor:Number($("nMayor").value), precioMayorUsd:Number($("nMayorUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
+  D[clave].unshift({...(t ? {...t, fotos:[...t.fotos]} : {estado:clave == "telefonos" ? "Usado" : "", fotos:[]}), modelo, alta:Date.now(), ...($("nCat").value == "telefonos" ? {marca:$("nMarca").value} : {}), stock:$("nStock").value === "" ? "" : Number($("nStock").value), codigo:$("nCodigo").value.trim(), ...(nuevas.length ? {fotos:nuevas} : {}), precio:Number($("nPrecio").value), precioUsd:Number($("nUsd").value), mayorista:$("nMayorSi").checked, precioMayor:Number($("nMayor").value), precioMayorUsd:Number($("nMayorUsd").value), descripcion:$("nDesc").value, disponible:$("nDisp").checked, retiro:$("nRetiro").checked, oferta:$("nOferta").checked, ...($("nCat").value == "telefonos" ? {enMarket:$("nMarket").checked} : {})});
   $("marcador").value = clave; $("buscar").value = ""; $("porMarca").value = ""; panel(); catalogo(); opciones();
-  pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = "";
+  pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = ""; $("nMayorSi").checked = false; verMayorista();
   $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
 // mini video: cómo publicar
