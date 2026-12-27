@@ -94,7 +94,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 .btn.ancho{width:100%}#inicio .grilla .item h3{font-size:.95rem;margin:0}#resultados[hidden]{display:none}
 @media(max-width:700px){section{padding-left:12px;padding-right:12px}
 .grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grilla .item{padding:10px;gap:6px;overflow-wrap:anywhere;font-size:.82rem}
-.visor{position:relative;touch-action:pan-y}.visor .foto{display:block}.visor .flecha{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#1565c0;box-shadow:0 1px 6px rgba(0,0,0,.35);font:700 22px/1 sans-serif;cursor:pointer;padding:0 0 3px}.visor .flecha.ant{left:4px}.visor .flecha.sig{right:4px}.visor .cuenta{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:2px 8px;font-size:.72rem}.item span.cerca{display:inline-block;align-self:flex-start;line-height:1.4;margin-right:40px;background:#00a650;color:#fff;border-radius:4px;padding:2px 8px;font-size:.75rem;font-weight:700}#zona{margin:10px 0}#zona input{max-width:260px;margin-left:6px}.grilla .foto{height:140px}.grilla .item h3{font-size:.95rem;line-height:1.25}.grilla .precio{font-size:1.05rem}.grilla .usd{font-size:.9rem}.grilla .item .btn{padding:8px 4px;font-size:.78rem}.grilla .minis img{width:28px;height:28px}
+.visor{position:relative;touch-action:pan-y}.visor .foto{display:block}.visor .flecha{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#1565c0;box-shadow:0 1px 6px rgba(0,0,0,.35);font:700 22px/1 sans-serif;cursor:pointer;padding:0 0 3px}.visor .flecha.ant{left:4px}.visor .flecha.sig{right:4px}.visor .cuenta{position:absolute;bottom:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:2px 8px;font-size:.72rem}.qa{text-align:left}.qa summary{cursor:pointer;font-weight:700}.qa .preg{margin:8px 0;font-size:.85rem;overflow-wrap:anywhere}.item .qa .resp{display:block;font-size:.85rem;line-height:1.35;margin:3px 0 0 10px;opacity:.8}.qa input,#misLista input{width:100%;box-sizing:border-box;margin:4px 0}.item[data-abrir]{cursor:pointer}.item[data-abrir] h3 button{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.item.ficha{text-align:left}#marketLista .minis{display:none}.item span.cerca{display:inline-block;align-self:flex-start;line-height:1.4;margin-right:40px;background:#00a650;color:#fff;border-radius:4px;padding:2px 8px;font-size:.75rem;font-weight:700}#zona{margin:10px 0}#zona input{max-width:260px;margin-left:6px}.grilla .foto{height:140px}.grilla .item h3{font-size:.95rem;line-height:1.25}.grilla .precio{font-size:1.05rem}.grilla .usd{font-size:.9rem}.grilla .item .btn{padding:8px 4px;font-size:.78rem}.grilla .minis img{width:28px;height:28px}
 #rubros{display:flex;overflow-x:auto}#rubros .item{flex:0 0 104px;text-align:center;align-items:center}#rubros span{font-size:1.6rem}#rubros h3{font-size:.75rem;overflow-wrap:normal}#rubros strong{display:none}}
 #menu{padding:0;animation:lateral .25s}@keyframes lateral{from{transform:translateX(-100%)}}
 #menu .cabeza{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--rojo);color:#fff;position:sticky;top:0;z-index:1}#menu .cabeza button{margin:0;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
@@ -139,7 +139,8 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 <dialog id="cotizar"><button type="button" data-x>✕ Cerrar</button><h3>Cotizar mi equipo</h3>
 <form id="cotForm" class="alta"><label>Marca y modelo<input id="cModelo" required></label><label>Estado<select id="cEstado"><option>Muy bueno</option><option>Bueno</option><option>Con detalles</option><option>No enciende</option></select></label><label>Batería (si la sabés)<input id="cBat"></label><label>Detalles<textarea id="cDet" rows="3"></textarea></label><button class="btn wsp">Enviar por WhatsApp</button></form></dialog>
 <dialog id="publicarEq"><button type="button" data-x>✕ Cerrar</button><h3>Publicar mi equipo</h3><p>Lo revisamos antes de mostrarlo en la página.</p>
-<form id="pubForm" class="alta"><label>¿Qué querés publicar?<select id="pTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label><span id="pTituloTxt">Equipo (marca y modelo)</span><input id="pTitulo" maxlength="100" required></label><label>Estado<select id="pEstado"><option>Usado, muy bueno</option><option>Usado, bueno</option><option>Usado, con detalles</option><option>Nuevo</option></select></label><label>Memoria / almacenamiento<select id="pMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM (en iPhone, buscá la de tu modelo)<select id="pRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Color<input id="pColor" maxlength="40"></label><label>Procesador<input id="pProc" maxlength="80" placeholder="Ej.: Intel i5, Ryzen 5, Apple M2"></label><label>Tamaño de pantalla<input id="pPantalla" maxlength="40" placeholder="Ej.: 14 pulgadas"></label><label>¿Qué incluye?<input id="pIncluye" maxlength="150" placeholder="Caja, cargador, funda, joysticks…"></label><label>Garantía<input id="pGarantia" maxlength="60" placeholder="Ej.: sin garantía, 3 meses"></label><label>Localidad donde está el equipo<input id="pLocalidad" list="pueblos" maxlength="60" required placeholder="Ej.: Venado Tuerto"><datalist id="pueblos"><option value="Venado Tuerto"><option value="Carmen"><option value="Chovet"><option value="Christophersen"><option value="Diego de Alvear"><option value="Elortondo"><option value="Firmat"><option value="Hughes"><option value="La Chispa"><option value="Lazzarino"><option value="Maggiolo"><option value="María Teresa"><option value="Melincué"><option value="Murphy"><option value="Rufino"><option value="San Eduardo"><option value="San Francisco de Santa Fe"><option value="San Gregorio"><option value="Sancti Spíritu"><option value="Santa Isabel"><option value="Teodelina"><option value="Villa Cañás"><option value="Wheelwright"></datalist></label><label>¿Aceptás permuta?<select id="pPermuta"><option>No</option><option>Sí</option></select></label><label>Precio<input id="pPrecio" type="number" min="0" required></label><label>Moneda<select id="pMoneda"><option value="ARS">Pesos (efectivo)</option><option value="USD">Dólares</option></select></label><label>Condición de batería (%)<input id="pBat" type="number" min="1" max="100" required></label><label>IMEI, 15 números (no se publica; marcá *#06#)<input id="pImei" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" required></label><fieldset id="pMedios"><legend>Medios de pago que aceptás</legend><label><input type="checkbox" id="pTodos"> Todos</label><label><input type="checkbox" value="Efectivo"> Efectivo</label><label><input type="checkbox" value="Transferencia"> Transferencia</label><label><input type="checkbox" value="Dólares"> Dólares</label><label><input type="checkbox" value="USDT"> USDT</label><label><input type="checkbox" value="Débito"> Débito</label><label><input type="checkbox" value="Crédito"> Crédito</label><label><input type="checkbox" value="QR"> QR</label></fieldset><label>Nombre y apellido, en ese orden (se publica solo tu primer nombre)<input id="pVendedor" maxlength="80" required></label><label>Email (opcional)<input id="pEmail" type="email" maxlength="120"></label><label>Descripción<textarea id="pDesc" rows="3" maxlength="1000" required></textarea></label><label>Teléfono / WhatsApp (solo lo ve Pedlar Cell)<input id="pContacto" type="tel" maxlength="30" required></label><label>📸 Sacar foto<input id="pCam" type="file" accept="image/*" capture="environment"></label><label>🖼️ Elegir de la galería (hasta 4 a la vez)<input id="pFoto" type="file" accept="image/*" multiple></label><div id="pPrevias" class="previas"></div><button class="btn" id="pEnviar">Enviar para revisión</button><p id="pMsg" role="status"></p></form></dialog>
+<form id="pubForm" class="alta"><label>¿Qué querés publicar?<select id="pTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label><span id="pTituloTxt">Equipo (marca y modelo)</span><input id="pTitulo" maxlength="100" required></label><label>Estado<select id="pEstado"><option>Usado, muy bueno</option><option>Usado, bueno</option><option>Usado, con detalles</option><option>Nuevo</option></select></label><label>Memoria / almacenamiento<select id="pMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM (en iPhone, buscá la de tu modelo)<select id="pRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Color<input id="pColor" maxlength="40"></label><label>Procesador<input id="pProc" maxlength="80" placeholder="Ej.: Intel i5, Ryzen 5, Apple M2"></label><label>Tamaño de pantalla<input id="pPantalla" maxlength="40" placeholder="Ej.: 14 pulgadas"></label><label>¿Qué incluye?<input id="pIncluye" maxlength="150" placeholder="Caja, cargador, funda, joysticks…"></label><label>Garantía<input id="pGarantia" maxlength="60" placeholder="Ej.: sin garantía, 3 meses"></label><label>Localidad donde está el equipo<input id="pLocalidad" list="pueblos" maxlength="60" required placeholder="Ej.: Venado Tuerto"><datalist id="pueblos"><option value="Venado Tuerto"><option value="Carmen"><option value="Chovet"><option value="Christophersen"><option value="Diego de Alvear"><option value="Elortondo"><option value="Firmat"><option value="Hughes"><option value="La Chispa"><option value="Lazzarino"><option value="Maggiolo"><option value="María Teresa"><option value="Melincué"><option value="Murphy"><option value="Rufino"><option value="San Eduardo"><option value="San Francisco de Santa Fe"><option value="San Gregorio"><option value="Sancti Spíritu"><option value="Santa Isabel"><option value="Teodelina"><option value="Villa Cañás"><option value="Wheelwright"></datalist></label><label>¿Aceptás permuta?<select id="pPermuta"><option>No</option><option>Sí</option></select></label><label>Precio<input id="pPrecio" type="number" min="0" required></label><label>Moneda<select id="pMoneda"><option value="ARS">Pesos (efectivo)</option><option value="USD">Dólares</option></select></label><label>Condición de batería (%)<input id="pBat" type="number" min="1" max="100" required></label><label>IMEI, 15 números (no se publica; marcá *#06#)<input id="pImei" inputmode="numeric" pattern="[0-9]{15}" maxlength="15" required></label><fieldset id="pMedios"><legend>Medios de pago que aceptás</legend><label><input type="checkbox" id="pTodos"> Todos</label><label><input type="checkbox" value="Efectivo"> Efectivo</label><label><input type="checkbox" value="Transferencia"> Transferencia</label><label><input type="checkbox" value="Dólares"> Dólares</label><label><input type="checkbox" value="USDT"> USDT</label><label><input type="checkbox" value="Débito"> Débito</label><label><input type="checkbox" value="Crédito"> Crédito</label><label><input type="checkbox" value="QR"> QR</label></fieldset><label>Nombre y apellido, en ese orden (se publica solo tu primer nombre)<input id="pVendedor" maxlength="80" required></label><label>Email (opcional)<input id="pEmail" type="email" maxlength="120"></label><label>Descripción<textarea id="pDesc" rows="3" maxlength="1000" required></textarea></label><label>Teléfono / WhatsApp (con característica)<input id="pContacto" type="tel" maxlength="30" placeholder="Ej.: 3462 575559" required></label><fieldset data-fijo><legend>¿Cómo querés que te contacten? (podés marcar las dos)</legend><label><input type="checkbox" id="pDirecto"> Que me escriban directo a mi WhatsApp (los interesados van a ver mi número)</label><label><input type="checkbox" id="pPreg"> Recibir preguntas en la publicación</label><small>Si no marcás WhatsApp directo, tu número solo lo ve Pedlar Cell y los interesados nos escriben a nosotros.</small></fieldset><label>📸 Sacar foto<input id="pCam" type="file" accept="image/*" capture="environment"></label><label>🖼️ Elegir de la galería (hasta 4 a la vez)<input id="pFoto" type="file" accept="image/*" multiple></label><div id="pPrevias" class="previas"></div><button class="btn" id="pEnviar">Enviar para revisión</button><p id="pMsg" role="status"></p></form></dialog>
+<dialog id="misPreg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Preguntas sobre mi publicación</h3><div id="misLista"></div></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
 <dialog id="avisos"><button type="button" data-x>✕ Cerrar</button><h3>Notificaciones</h3><div id="listaAvisos"></div></dialog>
 <dialog id="tuto" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Cómo publicar tu celular</h3><div id="barra"><i></i></div><div id="paso" aria-live="polite"></div>
@@ -799,7 +800,7 @@ const DIAS = 10;
 const quedan = x => Math.ceil((new Date(x.publicado_at).getTime() + DIAS * 864e5 - Date.now()) / 864e5);
 const fotosDe = x => [x.foto, ...(x.extras || [])].filter(f => /^data:image\/(jpeg|svg\+xml)[;,]/.test(f || "")).slice(0, 4);
 const fotoDe = x => { const l = fotosDe(x); return l.length ? visor(`<img class="foto" src="${esc(l[0])}" alt="${esc(x.titulo)}">`, l.length) + (l.length > 1 ? `<div class="minis">${l.map((f,n) => `<img src="${esc(f)}" alt="Foto ${n+1}">`).join("")}</div>` : "") : ""; };
-document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #adminItems .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
+document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #verCont .minis img, #adminItems .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
 // Flechas para pasar las fotos (clic o deslizando el dedo)
 function pasarFoto(v, paso){
   const todas = [...v.closest(".item").querySelectorAll(".minis img")], img = v.querySelector(".foto");
@@ -824,6 +825,99 @@ document.addEventListener("touchend", e => {
 const precioDe = x => x.precio ? `<div class="precio">${x.moneda == "USD" ? "US$ " + Number(x.precio).toLocaleString("es-AR") : pesos(x.precio)}</div>` : "";
 const datosDe = x => [x.memoria && "Memoria: " + x.memoria, x.ram && "RAM: " + x.ram, x.procesador && "Procesador: " + x.procesador, x.pantalla && "Pantalla: " + x.pantalla, x.color && "Color: " + x.color, x.incluye && "Incluye: " + x.incluye, x.garantia && "Garantía: " + x.garantia, x.permuta == "Sí" && "Acepta permuta", x.estado && "Estado: " + x.estado, x.bateria && "Batería: " + x.bateria, x.medios && "Acepta: " + x.medios].filter(Boolean).map(esc).join("<br>");
 const cuerpo = x => `${fotoDe(x)}${x.revisado ? `<span class="revisado">✔ Revisado por Pedlar Cell</span>` : ""}${x.tipo ? `<small>${esc(x.tipo)}</small>` : ""}<h3>${esc(x.titulo)}${x.nombre_publico ? ` <small>· ${esc(x.nombre_publico)}</small>` : ""}</h3>${precioDe(x)}${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}<p>${esc(x.descripcion)}</p><p>${datosDe(x)}</p>`;
+// Contacto directo y preguntas (Market Place)
+let preguntas = [];
+async function api(ruta, opciones = {}){
+  try {
+    const r = await fetch(SB + "/rest/v1/" + ruta, {cache:"no-store", ...opciones, headers:cab({"Content-Type":"application/json", Prefer:"return=minimal"})});
+    const t = await r.text(); return r.ok ? {data:t ? JSON.parse(t) : null} : {error:r.status + " " + t};
+  } catch (e) { return {error:e.message}; }
+}
+const rpc = (nombre, datos) => api("rpc/" + nombre, {method:"POST", body:JSON.stringify(datos)});
+async function cargarPreguntas(){ const r = await api("preguntas?select=id,item_id,pregunta,respuesta&order=id.asc"); if (!r.error) preguntas = r.data || []; }
+const listaPreg = id => preguntas.filter(q => q.item_id == id).map(q => `<div class="preg">❓ ${esc(q.pregunta)}<span class="resp">${q.respuesta ? "↳ " + esc(q.respuesta) : "Sin responder todavía"}</span></div>`).join("") || `<div class="preg">Todavía no hay preguntas.</div>`;
+const refrescarQa = d => { d.querySelector(".lista").innerHTML = listaPreg(d.dataset.qa); d.querySelector("summary").textContent = `💬 Preguntas (${preguntas.filter(q => q.item_id == d.dataset.qa).length})`; };
+const contactoDe = x => (x.contacto_directo
+  ? `<button type="button" class="btn wsp" data-wsp="${x.id}">Escribir al vendedor</button>`
+  : `<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a>`)
+  + `<a class="btn linea" target="_blank" rel="noopener" href="${wa("Hola, quiero revisar en Pedlar Cell antes de comprar: " + x.titulo)}">🔧 Revisalo en Pedlar Cell antes de comprar</a>`;
+const qaDe = x => x.preguntas ? `<details class="qa" data-qa="${x.id}"><summary>💬 Preguntas (${preguntas.filter(q => q.item_id == x.id).length})</summary><div class="lista">${listaPreg(x.id)}</div><form data-preg="${x.id}"><input minlength="3" maxlength="300" required placeholder="Escribí tu pregunta" aria-label="Tu pregunta"><small>La ve todo el mundo: no pongas teléfonos ni datos personales.</small><button class="btn">Preguntar</button><p role="status"></p></form></details>` : "";
+const numeroWsp = tel => {
+  let d = String(tel || "").replace(/\D/g,"");
+  if (d.startsWith("54")) return d.startsWith("549") ? d : "549" + d.slice(2);
+  d = d.replace(/^0/,""); if (d.length == 12) d = d.replace(/^(\d{2,4}?)15/, "$1");
+  return "549" + d;
+};
+document.addEventListener("toggle", async e => {
+  const d = e.target; if (!d.matches?.(".qa") || !d.open) return;
+  await cargarPreguntas(); refrescarQa(d);
+}, true);
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("form[data-preg]"); if (!f) return;
+  e.preventDefault();
+  const boton = f.querySelector("button"), msg = f.querySelector("p"), texto = f.querySelector("input").value.trim();
+  if (texto.length < 3) return;
+  boton.disabled = true;
+  const {error} = await api("preguntas", {method:"POST", body:JSON.stringify({item_id:Number(f.dataset.preg), pregunta:texto})});
+  boton.disabled = false;
+  if (error) { console.error("Supabase pregunta:", error); return msg.textContent = "❌ No se pudo enviar. Probá más tarde."; }
+  f.reset(); msg.textContent = "✅ Enviada. Volvé más tarde para ver la respuesta.";
+  await cargarPreguntas(); refrescarQa(f.closest(".qa"));
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-wsp]"); if (!b) return;
+  const x = items.find(x => x.id == b.dataset.wsp), ventana = window.open("", "_blank");
+  const {data} = await rpc("whatsapp_vendedor", {p_id:Number(b.dataset.wsp)});
+  if (!data) { ventana?.close(); return alert("No se pudo abrir el WhatsApp del vendedor. Probá de nuevo."); }
+  const url = "https://wa.me/" + numeroWsp(data) + "?text=" + encodeURIComponent("Hola, vi tu publicación en el Market Place de Pedlar Cell: " + (x?.titulo || ""));
+  if (ventana) { ventana.opener = null; ventana.location = url; } else location.href = url;
+});
+// Tocar una publicación abre su ficha
+$("marketLista").addEventListener("click", e => {
+  const a = e.target.closest("[data-abrir]");
+  if (!a || e.target.closest(".flecha, .compartir, .minis")) return;
+  const r = buscarRef("m-" + a.dataset.abrir);
+  if (!r) return;
+  $("verCont").innerHTML = r.html; $("compartido").showModal(); $("compartido").scrollTop = 0;
+});
+// Página privada del vendedor para responder
+let secretoVendedor = "", misPend = [];
+// Este celular recuerda las publicaciones propias para avisar en la campanita
+const misClaves = () => { try { const l = JSON.parse(localStorage.getItem("pedlarMias")); return Array.isArray(l) ? l : []; } catch { return []; } };
+const recordarClave = c => { try { localStorage.setItem("pedlarMias", JSON.stringify([c, ...misClaves().filter(x => x != c)].slice(0, 10))); } catch {} };
+async function cargarMias(){
+  const lista = await Promise.all(misClaves().map(async c => {
+    const {data, error} = await rpc("mis_preguntas", {p_clave:c});
+    if (error) return misPend.filter(x => x.clave == c);
+    return (data?.preguntas || []).filter(q => !q.respuesta).map(q => ({clave:c, k:"q" + q.id, t:`❓ Te preguntan por ${data.titulo}: ${q.pregunta}`, href:"#mis-preguntas-" + c}));
+  }));
+  misPend = lista.flat(); contar();
+}
+async function pintarMias(){
+  const {data, error} = await rpc("mis_preguntas", {p_clave:secretoVendedor});
+  if (data) { recordarClave(secretoVendedor); cargarMias(); }
+  $("misLista").innerHTML = error ? "<p>No se pudieron cargar. Probá de nuevo.</p>" : !data ? "<p>El enlace no es válido o la publicación ya no existe.</p>"
+    : `<p><strong>${esc(data.titulo)}</strong>${data.aprobado ? "" : "<br>Todavía está pendiente de aprobación."}</p>` + (data.preguntas.map(q => `<form data-resp="${q.id}"><p>❓ ${esc(q.pregunta)}</p><input maxlength="300" required value="${esc(q.respuesta || "")}" placeholder="Tu respuesta" aria-label="Tu respuesta"><button class="btn">${q.respuesta ? "Cambiar respuesta" : "Responder"}</button></form>`).join("") || "<p>Todavía no hay preguntas. Volvé más tarde con este mismo enlace.</p>");
+}
+function verMias(c){
+  secretoVendedor = c;
+  $("misLista").innerHTML = "<p>Cargando…</p>"; if (!$("misPreg").open) $("misPreg").showModal(); pintarMias();
+}
+function abrirMias(){
+  if (!location.hash.startsWith("#mis-preguntas-")) return;
+  const c = location.hash.slice(15);
+  history.replaceState(history.state, "", location.pathname + location.search);
+  verMias(c);
+}
+addEventListener("hashchange", abrirMias); setTimeout(() => { abrirMias(); cargarMias(); });
+document.querySelector("#misPreg [data-x]").onclick = () => $("misPreg").close();
+$("misLista").addEventListener("submit", async e => {
+  const f = e.target.closest("form[data-resp]"); if (!f) return;
+  e.preventDefault();
+  const {data, error} = await rpc("responder", {p_clave:secretoVendedor, p_pregunta:Number(f.dataset.resp), p_texto:f.querySelector("input").value});
+  if (error || !data) return alert("No se pudo guardar la respuesta.");
+  await pintarMias();
+});
 const vigentes = () => items.filter(x => x.aprobado && quedan(x) > 0);
 const sinTildes = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 try { $("miLocalidad").value = localStorage.getItem("pedlarLocalidad") || ""; } catch {}
@@ -833,16 +927,17 @@ function pintarItems(){
   lista.sort((a,b) => esMia(b) - esMia(a));
   const hay = lista.filter(esMia).length;
   $("zonaMsg").textContent = !mia ? "Te mostramos primero los equipos de tu localidad." : hay ? `${hay} publicación(es) de tu localidad, primero en la lista.` : "Todavía no hay publicaciones de esa localidad. Te mostramos todas.";
-  $("marketLista").innerHTML = lista.map(x => `<article class="item prod">${esMia(x) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${cuerpo(x).replace("<p>", "<details><summary>Ver más</summary><p>")}</details><a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a><button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`).join("") || "<p>Todavía no hay publicaciones.</p>";
+  $("marketLista").innerHTML = lista.map(x => `<article class="item prod" data-abrir="${x.id}">${esMia(x) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fotoDe(x)}${x.revisado ? `<span class="revisado">✔ Revisado por Pedlar Cell</span>` : ""}<h3><button type="button">${esc(x.titulo)}</button></h3>${precioDe(x)}${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}<button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`).join("") || "<p>Todavía no hay publicaciones.</p>";
   contar();
   if (!clave) return $("adminItems").innerHTML = "";
   const vendedor = x => `<p>${esc(x.vendedor)}<br>${esc(x.email)}<br>IMEI: ${esc(x.imei || "-")}</p><a target="_blank" rel="noopener" href="https://wa.me/${String(x.contacto || "").replace(/\D/g,"")}">WhatsApp: ${esc(x.contacto || "-")}</a>`;
   const sello = x => `<button class="btn linea" type="button" data-revisar="${x.id}" data-valor="${x.revisado ? "" : "1"}">${x.revisado ? "Quitar sello Revisado" : "✔ Marcar como revisado"}</button>`;
   const borrar = x => `<button class="btn linea" type="button" data-id="${x.id}">Eliminar</button>`;
+  const moderar = x => !x.preguntas ? "" : `<a class="btn linea" target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent("Hola, con este enlace respondés las preguntas de tu publicación (no lo compartas): " + SITIO + "#mis-preguntas-" + x.clave_vendedor)}">Enviar enlace de respuestas al vendedor</a>` + preguntas.filter(q => q.item_id == x.id).map(q => `<p>❓ ${esc(q.pregunta)}${q.respuesta ? "<br>↳ " + esc(q.respuesta) : ""}<br><button class="btn linea" type="button" data-borrarpreg="${q.id}">Borrar pregunta</button></p>`).join("");
   const pend = items.filter(x => !x.aprobado);
   $("cajaMarket").querySelector("summary").textContent = `🛒 Market Place: ${pend.length} pendiente(s) de revisar`;
   $("adminItems").innerHTML = `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${sello(x)}${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
-    + "<h3>Publicadas y vencidas</h3>" + items.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join("");
+    + "<h3>Publicadas y vencidas</h3>" + items.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${moderar(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join("");
 }
 // Notificaciones: productos nuevos del local y del Market Place
 let desde = 0;
@@ -853,7 +948,7 @@ function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => t.disponible && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   const market = vigentes().filter(x => new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:"🤝 Nuevo en Market Place: " + x.titulo, href:"#market"}));
-  return [...local_, ...market];
+  return [...misPend, ...local_, ...market];
 }
 function contar(){
   const n = novedades().length;
@@ -866,11 +961,11 @@ function avisoEmergente(lista){
   try { navigator.vibrate?.(200); } catch {}
 }
 async function cargarItems(){
-  const columnas = clave ? "*" : "id,nombre_publico,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,revisado,localidad,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
+  const columnas = clave ? "*" : "id,nombre_publico,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,revisado,localidad,contacto_directo,preguntas,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
-  items = data; pintarItems();
+  items = data; await cargarPreguntas(); pintarItems();
 }
 const firma = l => JSON.stringify(l.map(x => [x.id, x.publicado_at, x.aprobado, x.aviso_vendido, x.revisado]));
 let revisando = false;
@@ -882,7 +977,7 @@ async function revisar(){
     const col = "id,publicado_at,aprobado,revisado" + (clave ? ",aviso_vendido" : "");
     const {data} = await pedirItems("?select=" + col + "&order=created_at.desc");
     if (data && firma(data) != firma(items.map(x => clave ? x : {...x, aviso_vendido:undefined}))) await cargarItems();
-    if (!clave) await revisarTienda();
+    if (!clave) { await revisarTienda(); await cargarMias(); }
     contar();
     const nuevos = novedades().filter(x => !antes.has(x.k));
     if (nuevos.length) avisoEmergente(nuevos);
@@ -915,6 +1010,8 @@ $("avisos").addEventListener("click", e => {
   const a = e.target.closest("a");
   if (!e.target.closest("[data-x]") && !a) return;
   $("avisos").close();
+  const mia = a?.getAttribute("href").startsWith("#mis-preguntas-");
+  if (mia) { e.preventDefault(); verMias(a.getAttribute("href").slice(15)); }
   if (clave && a) { $("cajaMarket").open = true; setTimeout(() => $("cajaMarket").scrollIntoView(), 150); }
 });
 $("marketLista").onclick = async e => {
@@ -928,6 +1025,7 @@ $("marketLista").onclick = async e => {
     alert(await r.json() ? "¡Gracias! Avisamos a Pedlar Cell para dar de baja la publicación." : "El teléfono no coincide con el de la publicación.");
   } catch (err) { console.error("Supabase rpc avisar_vendido:", err); alert("No se pudo enviar el aviso."); }
 };
+$("verCont").addEventListener("click", $("marketLista").onclick);
 $("itemForm").onsubmit = async e => {
   e.preventDefault();
   $("iGuardar").disabled = true; $("iMsg").textContent = "Publicando…";
@@ -973,20 +1071,31 @@ $("pubForm").onsubmit = async e => {
   const medios = [...$("pMedios").querySelectorAll("input[value]:checked")].map(c => c.value);
   $("pMsg").className = "";
   if (!medios.length) return $("pMsg").textContent = "Elegí al menos un medio de pago.";
+  if ($("pDirecto").checked && $("pContacto").value.replace(/\D/g,"").length < 8) return $("pMsg").textContent = "Escribí tu WhatsApp con característica.";
   await pCola;
   if (!pFotos.length) return $("pMsg").textContent = "Agregá al menos una foto.";
   $("pEnviar").disabled = true; $("pMsg").textContent = "Enviando…";
   try {
     const [foto, ...extras] = pFotos;
-    const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({tipo:$("pTipo").value, ram:$("pRam").value || null, memoria:$("pMemoria").value || null, color:$("pColor").value.trim() || null, procesador:$("pProc").value.trim() || null, pantalla:$("pPantalla").value.trim() || null, incluye:$("pIncluye").value.trim() || null, garantia:$("pGarantia").value.trim() || null, permuta:$("pPermuta").value, localidad:$("pLocalidad").value.trim(), titulo:$("pTitulo").value.trim(), descripcion:$("pDesc").value.trim(), estado:$("pEstado").value, precio:Number($("pPrecio").value), contacto:$("pContacto").value.trim(), foto, extras, moneda:$("pMoneda").value, bateria:$("pBat").value ? $("pBat").value + "%" : null, imei:$("pImei").value || null, medios:medios.join(", "), vendedor:$("pVendedor").value.trim(), email:$("pEmail").value.trim()})}, true);
+    const directo = $("pDirecto").checked, preg = $("pPreg").checked, secreto = preg ? crypto.randomUUID().replace(/-/g,"") : "";
+    const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({contacto_directo:directo, preguntas:preg, clave_vendedor:secreto, tipo:$("pTipo").value, ram:$("pRam").value || null, memoria:$("pMemoria").value || null, color:$("pColor").value.trim() || null, procesador:$("pProc").value.trim() || null, pantalla:$("pPantalla").value.trim() || null, incluye:$("pIncluye").value.trim() || null, garantia:$("pGarantia").value.trim() || null, permuta:$("pPermuta").value, localidad:$("pLocalidad").value.trim(), titulo:$("pTitulo").value.trim(), descripcion:$("pDesc").value.trim(), estado:$("pEstado").value, precio:Number($("pPrecio").value), contacto:$("pContacto").value.trim(), foto, extras, moneda:$("pMoneda").value, bateria:$("pBat").value ? $("pBat").value + "%" : null, imei:$("pImei").value || null, medios:medios.join(", "), vendedor:$("pVendedor").value.trim(), email:$("pEmail").value.trim()})}, true);
     if (error) throw new Error(error);
-    e.target.reset(); ajustarTipo(); pFotos = []; pPrevias(); $("pMsg").className = "ok"; $("pMsg").textContent = "✅ Tu producto ya fue cargado. Está pendiente de aprobación dentro de las 24 horas."; $("pMsg").scrollIntoView({block:"nearest"});
+    e.target.reset(); ajustarTipo(); pFotos = []; pPrevias(); $("pMsg").className = "ok"; $("pMsg").textContent = "✅ Tu producto ya fue cargado. Está pendiente de aprobación dentro de las 24 horas.";
+    if (preg) { recordarClave(secreto); const enlace = SITIO + "#mis-preguntas-" + secreto; $("pMsg").insertAdjacentHTML("beforeend", `<br><br><strong>Guardá este enlace para responder las preguntas. Es solo tuyo, no lo compartas:</strong><br><a href="${enlace}" style="overflow-wrap:anywhere">${enlace}</a><br><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Para responder las preguntas de mi publicación: " + enlace)}">Guardarlo en mi WhatsApp</a>`); }
+    $("pMsg").scrollIntoView({block:"nearest"});
   } catch (err) { console.error("Supabase insert items:", err); $("pMsg").textContent = "❌ No se pudo enviar. Probá con otra foto o escribinos por WhatsApp."; }
   $("pEnviar").disabled = false;
 };
 $("login").addEventListener("pedlar-ingreso", cargarItems);
 $("salir").addEventListener("click", cargarItems);
 $("adminItems").onclick = async e => {
+  const bp = e.target.dataset.borrarpreg;
+  if (bp) {
+    if (!confirm("¿Borrar esta pregunta?")) return;
+    const {error} = await api("preguntas?id=eq." + Number(bp), {method:"DELETE"});
+    if (error) return $("iMsg").textContent = "❌ No se borró. Salí y volvé a ingresar.";
+    return cargarItems();
+  }
   const ok = e.target.dataset.ok;
   if (ok) {
     const {data, error} = await pedirItems("?id=eq." + encodeURIComponent(ok), {method:"PATCH", body:JSON.stringify({aprobado:true})});
@@ -1017,7 +1126,7 @@ const SITIO = "https://pedlarcell-afk.github.io/PedlarCell/";
 const productos = () => listas.flatMap(({clave:c, campos}) => D[c].map((t,i) => ({t, c, i, campos}))).filter(x => x.t.disponible);
 function buscarRef(ref){
   const tipo = ref.slice(0, 2), id = ref.slice(2);
-  if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item">${cuerpo(x)}<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a></article>`}; }
+  if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item prod ficha">${cuerpo(x)}${contactoDe(x)}${qaDe(x)}<button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`}; }
   let llave = ""; try { llave = decodeURIComponent(id); } catch {}
   const p = productos().find(x => llaveDe(x.t) == llave);
   return p && {nombre:p.t.modelo + (ars(p.t) ? " - " + pesos(ars(p.t)) : ""), html:ficha(p.t, p.c, p.i, p.campos)};
