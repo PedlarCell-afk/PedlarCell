@@ -10,7 +10,7 @@
 <style>
 :root{--fondo:#09090b;--panel:#17171b;--texto:#f5f5f4;--gris:#a5a5ad;--rojo:#e3202b}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{scroll-behavior:smooth;scroll-padding-top:140px}
 body{background:var(--fondo);color:var(--texto);font:400 1rem/1.6 Archivo,Arial,sans-serif}
 a{color:inherit}
 header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 5%;background:var(--fondo);border-bottom:1px solid #27272c}
@@ -69,12 +69,12 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 .previas{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.previas span{display:grid;gap:4px}.previas img{width:80px;height:80px;object-fit:cover;border-radius:8px}
 .fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.fila .caja{flex:1;min-width:240px;margin:0}.fila>button{padding:15px 20px}#porMarca{padding:9px;font:inherit}[hidden]#porMarca,.alta label[hidden]{display:none}
 .marca span{white-space:nowrap}#cotizar{width:min(92vw,380px)}#cotizar .wsp{border:0}
-@media(max-width:420px){.marca span{font-size:.8rem}#abrir{margin-right:0}}
+@media(max-width:420px){#abrir{margin-right:0}}
 #publicarEq{width:min(92vw,400px);max-height:90vh;overflow:auto}#pubForm input,#pubForm select,#pubForm textarea{max-width:100%}
 .campana{position:relative;width:44px;height:44px;flex:none;border-radius:8px;border:1px solid #55555e;background:var(--panel);color:var(--texto);font-size:1.2rem;cursor:pointer}.campana b{position:absolute;top:-7px;right:-7px;background:var(--rojo);color:#fff;border-radius:20px;font-size:.75rem;padding:0 6px}
 #pMedios{display:flex;flex-wrap:wrap;gap:10px;border:1px solid #555;border-radius:8px;padding:10px}#pubForm input[type=checkbox]{width:auto}#pMsg.ok{background:#15803d;color:#fff;border-radius:8px;padding:14px;font-weight:700}
 #avisos{width:min(92vw,380px)}.alerta{border:2px solid #facc15}
-@media(max-width:520px){header .acciones{gap:6px}.marca span{display:none}}
+@media(max-width:520px){header{flex-wrap:wrap}header .acciones{gap:6px;width:100%;justify-content:flex-end;margin-top:8px}.marca span{display:inline;font-size:1.1rem}}
 #tuto{width:min(92vw,380px)}#barra{height:6px;background:#333;border-radius:4px;margin:10px 0}#barra i{display:block;height:100%;background:var(--rojo);border-radius:4px;transition:width .4s}
 #paso{min-height:250px;text-align:center;animation:entra .5s}#paso .icono{font-size:3.5rem}#paso .ej{background:#fff;color:#111;border-radius:8px;padding:10px;margin-top:12px;text-align:left;white-space:pre-line}
 @keyframes entra{from{opacity:0;transform:translateX(30px)}}.controles{display:flex;gap:10px;justify-content:center}.controles button{padding:9px 14px;cursor:pointer}
@@ -227,8 +227,6 @@ dibujar("servicios", servicios);
 document.getElementById("cinta").textContent = "Celulares ◆ Reparaciones ◆ PC y notebooks ◆ Accesorios ◆ ".repeat(8);
 </script>
 <script>
-const FUENTE = "<html lang=\"es-AR\">" + document.documentElement.innerHTML + "</body></html>";
-let ORIGINAL;
 const D = JSON.parse(document.getElementById("datos").textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -535,19 +533,18 @@ async function traerDolar(){
   } catch { $("estado").textContent = "No se pudo traer. Cargalo a mano."; }
 }
 $("auto").onclick = traerDolar;
-function generar(){
-  const doc = new DOMParser().parseFromString(ORIGINAL, "text/html");
-  ["servicios","inicio","marketLista","adminItems","paso","pPrevias","listaAvisos","rubros","rapidas","nCat","nBase","nMarca","porMarca","catalogo","fichas","editor","marcas","lineas"].forEach(i => doc.getElementById(i).innerHTML = "");
-  doc.getElementById("pedido").textContent = "🛒 Carrito (0)"; doc.querySelectorAll("dialog").forEach(d => d.removeAttribute("open"));
-  doc.getElementById("nMarca").innerHTML = '<option value="">Según el nombre</option>';
-  doc.querySelectorAll(".campana b").forEach(b => { b.textContent = ""; b.hidden = true; });
-  doc.getElementById("datos").textContent = JSON.stringify(D).replace(/</g,"\\u003c");
-  return "<!doctype html>\n" + doc.documentElement.outerHTML;
+async function generar(){
+  const r = await fetch(location.href.split("#")[0], {cache:"no-store"});
+  if (!r.ok) throw new Error(r.status);
+  const datos = JSON.stringify(D).replace(/</g,"\\u003c");
+  return (await r.text()).replace(/(<script id="datos" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + datos + b);
 }
-$("bajar").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([generar()], {type:"text/html"}));
-  a.download = "index.html"; a.click();
+$("bajar").onclick = async () => {
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([await generar()], {type:"text/html"}));
+    a.download = "index.html"; a.click();
+  } catch (e) { console.error("Copia de seguridad:", e); $("aviso").textContent = "❌ La copia solo se puede descargar desde la web publicada."; }
 };
 const API = "https://api.github.com/repos/pedlarcell-afk/PedlarCell/contents/index.html";
 const SB = "https://dnflxnpnjixjynlsinyj.supabase.co", KEY = "sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV";
@@ -560,10 +557,22 @@ $("login").onsubmit = async e => {
   try {
     const r = await fetch(SB + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({email:$("usuario").value.trim(), password:$("contra").value})});
     if (!r.ok) return $("msg").textContent = "Email o contraseña incorrectos.";
-    clave = (await r.json()).access_token; $("msg").textContent = ""; $("contra").value = ""; pantalla(); $("login").dispatchEvent(new Event("pedlar-ingreso"));
+    abrirSesion(await r.json()); $("msg").textContent = ""; $("contra").value = ""; pantalla(); $("login").dispatchEvent(new Event("pedlar-ingreso"));
   } catch { $("msg").textContent = "No se pudo conectar. Revisá tu internet."; }
 };
-$("salir").onclick = () => { clave = ""; pantalla(); };
+let renovar_ = null;
+function abrirSesion(s){
+  clave = s.access_token; clearTimeout(renovar_);
+  renovar_ = setTimeout(async () => {
+    try {
+      const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({refresh_token:s.refresh_token})});
+      if (!r.ok) throw new Error(r.status);
+      abrirSesion(await r.json());
+    } catch (e) { cerrarSesion("La sesión venció. Volvé a ingresar."); }
+  }, Math.max(60, (s.expires_in || 3600) - 120) * 1000);
+}
+function cerrarSesion(mensaje = ""){ clave = ""; clearTimeout(renovar_); $("msg").textContent = mensaje; pantalla(); }
+$("salir").onclick = () => cerrarSesion();
 async function cargar(){
   try {
     const r = await fetch(SB + "/rest/v1/tienda?id=eq.1&select=datos,actualizado", {headers:cab(), cache:"no-store"});
@@ -716,6 +725,7 @@ function contar(){
 async function cargarItems(){
   const columnas = clave ? "*" : "id,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
+  if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
   items = data; pintarItems();
 }

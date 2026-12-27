@@ -20,14 +20,14 @@ Página web de Pedlar Cell: venta y servicio técnico de celulares, PC y noteboo
 
 Toda la página está en `index.html`, incluidos el logo, el muñeco y las fotos.
 
-## Cómo actualizar los equipos
+## Cómo actualizar
 
-1. Abrir la página y entrar en **Panel del local** (al pie).
-2. Modificar precios, características, disponibilidad y fotos (hasta 4 por equipo).
-3. Tocar **Descargar index.html actualizado**.
-4. Reemplazar el `index.html` del repositorio o hosting por el descargado.
+1. Abrir la página y entrar en **Panel del local** (`#admin`).
+2. Ingresar con el email y la contraseña del usuario creado en Supabase.
+3. Editar productos y tocar **Guardar cambios**. Se ven al recargar.
+4. En **Market Place**, aprobar o rechazar las publicaciones de los clientes.
 
-Los cambios no se publican hasta completar el paso 4. Cualquier visitante puede abrir el panel, pero sus cambios no modifican la página publicada.
+Los productos, las publicaciones y las fotos se guardan en Supabase. No guardar contraseñas ni claves secretas en el repositorio.
 
 ## Cotización del dólar
 
