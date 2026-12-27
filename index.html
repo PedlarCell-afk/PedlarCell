@@ -1205,23 +1205,6 @@ $("marketLista").onclick = async e => {
 };
 $("verCont").addEventListener("click", $("marketLista").onclick);
 $("repList").onclick = $("marketLista").onclick;
-// Repuestos: espacio aparte para técnicos
-const opRep = [...$("pTipo").options].find(o => o.text == "Repuesto");
-function modoPublicar(rep){
-  opRep.remove(); if (rep) $("pTipo").add(opRep);
-  $("pTipo").value = rep ? "Repuesto" : "Celular"; $("pTipo").closest("label").hidden = rep; ajustarTipo();
-}
-const abrirEquipo = $("abrirPublicar").onclick;
-$("abrirPublicar").onclick = () => { if ($("pTipo").value == "Repuesto") modoPublicar(false); abrirEquipo(); };
-$("abrirRepuesto").onclick = () => { abrirEquipo(); modoPublicar(true); };
-modoPublicar(false);
-function verRepuestos(){
-  if (location.hash == "#market") $("repuestos").hidden = true;
-  if (location.hash != "#repuestos") return;
-  $("repuestos").hidden = false; $("repuestos").scrollIntoView();
-  try { localStorage.setItem("pedlarTecnico", "1"); } catch {}
-}
-addEventListener("hashchange", verRepuestos); verRepuestos();
 $("itemForm").onsubmit = async e => {
   e.preventDefault();
   $("iGuardar").disabled = true; $("iMsg").textContent = "Publicando…";
@@ -1262,6 +1245,23 @@ function ajustarTipo(){
   $("pDesc").placeholder = {Celular:"Memoria, detalles, accesorios incluidos", PC:"Procesador, RAM, disco, placa de video", Notebook:"Procesador, RAM, disco, pantalla", MacBook:"Año, chip, RAM, disco, ciclos de batería", Consola:"Modelo, almacenamiento, joysticks y juegos", Tablet:"Memoria, pantalla, accesorios incluidos", Repuesto:"Original o compatible, estado, cantidad disponible"}[t];
 }
 $("pTipo").onchange = ajustarTipo; ajustarTipo();
+// Repuestos: espacio aparte para técnicos
+const opRep = [...$("pTipo").options].find(o => o.text == "Repuesto");
+function modoPublicar(rep){
+  opRep.remove(); if (rep) $("pTipo").add(opRep);
+  $("pTipo").value = rep ? "Repuesto" : "Celular"; $("pTipo").closest("label").hidden = rep; ajustarTipo();
+}
+const abrirEquipo = $("abrirPublicar").onclick;
+$("abrirPublicar").onclick = () => { if ($("pTipo").value == "Repuesto") modoPublicar(false); abrirEquipo(); };
+$("abrirRepuesto").onclick = () => { abrirEquipo(); modoPublicar(true); };
+modoPublicar(false);
+function verRepuestos(){
+  if (location.hash == "#market") $("repuestos").hidden = true;
+  if (location.hash != "#repuestos") return;
+  $("repuestos").hidden = false; $("repuestos").scrollIntoView();
+  try { localStorage.setItem("pedlarTecnico", "1"); } catch {}
+}
+addEventListener("hashchange", verRepuestos); verRepuestos();
 const pedirRam = () => { $("iRam").required = $("iMemoria").required = $("iTipo").value == "Celular"; };
 $("iTipo").onchange = pedirRam; pedirRam();
 $("pubForm").onsubmit = async e => {
