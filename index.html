@@ -100,7 +100,7 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
 .reporte{background:var(--panel);border:1px solid #facc15;border-radius:10px;padding:10px;margin-top:8px;overflow-wrap:anywhere}.reporte.hecho{border-color:#444;opacity:.65}.reporte small{display:block}.reporte p{margin:8px 0;white-space:pre-wrap}.reporte .acc{display:flex;flex-wrap:wrap;gap:6px}.reporte .acc .btn{margin:0;padding:8px 12px;font-size:.8rem}#textoReportes{width:100%;margin-top:8px}
 .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cifras div{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px 4px;text-align:center}.cifras b{display:block;font-size:1.5rem}.cifras small{font-size:.72rem}.barras{display:flex;align-items:flex-end;gap:6px;background:var(--panel);border-radius:10px;padding:10px}.barras div{flex:1;text-align:center;font-size:.7rem}.barras i{display:block;min-height:2px;background:#facc15;border-radius:4px 4px 0 0;margin:2px 0}#estadisticas table{width:100%;border-collapse:collapse;font-size:.85rem}#estadisticas td,#estadisticas th{padding:6px 4px;border-bottom:1px solid #444;text-align:center}
 .undoArt{margin-left:8px;padding:2px 8px;font:inherit;font-size:.72rem;border-radius:6px;border:1px solid #facc15;background:none;color:#facc15;cursor:pointer}.undoArt[hidden]{display:none}
-#buscarContacto{padding:10px;border-radius:8px;margin-bottom:10px}.contacto{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}.contacto small{display:block}.contacto .pub{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.contacto .pub p{margin:0;font-size:.85rem}.contacto .btn{margin:0;padding:8px 12px;font-size:.8rem;flex:0 0 auto}
+#buscarContacto{padding:10px;border-radius:8px;margin-bottom:10px}.contacto{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}.contacto small{display:block}.contacto .pub{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.contacto .pub p{margin:0;font-size:.85rem}.contacto>.btn.linea{margin-top:10px}.contacto .pub .btn{margin:0;padding:8px 12px;font-size:.8rem;flex:0 0 auto}
 #herramientas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#herramientas .btn{margin:0;font-size:.85rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.logueado #salirAdmin{display:none}
 #volverPanel{position:fixed;left:12px;bottom:72px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.6);background:#facc15;border-color:#facc15;color:#000}#volverPanel[hidden]{display:none}
@@ -1182,12 +1182,22 @@ function pintarItems(){
 // quienes publicaron en el Market o en Técnicos
 const enlaceWsp = (x, texto) => `<a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent(`Hola${x.nombre_publico ? " " + x.nombre_publico : ""}, te escribo de Pedlar Cell por tu publicación "${x.titulo}".`)}">${texto}</a>`;
 const tieneTel = x => String(x.contacto || "").replace(/\D/g,"").length >= 8;
+// agenda permanente: se guarda aunque la publicación venza o se elimine
+let agenda = [];
+async function cargarAgenda(){
+  const r = await api("contactos?select=*&order=ultima.desc&limit=1000");
+  if (!r.error) agenda = (r.data || []).filter(c => !borrando.has("contactos" + c.id));
+}
+const estadoPub = id => { const x = items.find(x => x.id == id); return !x ? "ya no está publicado" : !x.aprobado ? "por aprobar" : quedan(x) > 0 ? "publicado" : "vencido"; };
 function contactos(){
   try { if (clave) localStorage.setItem("equipoAdmin", "1"); } catch {}
-  const q = sinTildes($("buscarContacto").value), personas = new Map();
-  for (const x of items.filter(tieneTel)) { const n = numeroWsp(x.contacto); personas.set(n, [...(personas.get(n) || []), x]); }
-  $("listaContactos").innerHTML = [...personas.values()].filter(l => sinTildes(l.map(x => [x.vendedor, x.nombre_publico, x.contacto, x.titulo].join(" ")).join(" ")).includes(q)).map(l => `<div class="contacto"><b>${esc(l[0].vendedor || l[0].nombre_publico || "Sin nombre")}</b><small>${esc(l[0].contacto)}</small>${l.map(x => `<div class="pub"><p>${x.tipo == "Repuesto" ? "🔩" : "🤝"} ${esc(x.titulo)}${x.aprobado ? "" : " (por aprobar)"}</p>${enlaceWsp(x, "WhatsApp")}</div>`).join("")}</div>`).join("") || "<p>Todavía no hay contactos para mostrar.</p>";
+  const q = sinTildes($("buscarContacto").value);
+  $("listaContactos").innerHTML = agenda.filter(c => sinTildes([c.nombre, c.telefono, c.email, ...c.publicaciones.map(p => p.titulo)].join(" ")).includes(q)).map(c => `<div class="contacto"><b>${esc(c.nombre || "Sin nombre")}</b><small>${esc([c.telefono, c.email].filter(Boolean).join(" · "))}</small>${[...c.publicaciones].reverse().map(p => `<div class="pub"><p>${p.tipo == "Repuesto" ? "🔩" : "🤝"} ${esc(p.titulo)} <small>${new Date(p.fecha).toLocaleDateString("es-AR")} · ${estadoPub(p.id)}</small></p>${enlaceWsp({contacto:c.telefono, titulo:p.titulo, nombre_publico:(c.nombre || "").split(" ")[0]}, "WhatsApp")}</div>`).join("")}<button type="button" class="btn linea" data-olvidar="${c.id}">Eliminar contacto</button></div>`).join("") || "<p>Todavía no hay contactos para mostrar.</p>";
 }
+$("listaContactos").onclick = e => {
+  const c = agenda.find(c => c.id == e.target.dataset.olvidar);
+  if (c && confirm("¿Eliminar este contacto de la agenda? Pasados 10 segundos no se puede recuperar.")) borrarConEspera("contactos", c.id, "contacto " + (c.nombre || c.telefono));
+};
 $("buscarContacto").oninput = contactos;
 // contadores por día (solo números, sin datos de las personas)
 const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});
@@ -1299,7 +1309,7 @@ function avisoEmergente(lista){
   try { navigator.vibrate?.(200); } catch {}
 }
 async function cargarItems(){
-  if (clave) await cargarReportes();
+  if (clave) await Promise.all([cargarReportes(), cargarAgenda()]);
   const columnas = clave ? "*" : "id,nombre_publico,tipo,ram,memoria,color,procesador,pantalla,incluye,garantia,permuta,revisado,localidad,contacto_directo,preguntas,chat,ofertas,titulo,descripcion,estado,precio,moneda,bateria,medios,foto,extras,aprobado,publicado_at,created_at";
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
@@ -1467,7 +1477,7 @@ async function volverA(id, datos){
 // la eliminación espera 10 segundos: hasta entonces se puede deshacer
 function borrarConEspera(tabla, id, texto){
   borrando.add(tabla + id);
-  if (tabla == "reportes") { reportes = reportes.filter(r => r.id != id); resumen(); } else if (tabla == "items") items = items.filter(x => x.id != id); else preguntas = preguntas.filter(q => q.id != id);
+  if (tabla == "contactos") { agenda = agenda.filter(c => c.id != id); contactos(); } else if (tabla == "reportes") { reportes = reportes.filter(r => r.id != id); resumen(); } else if (tabla == "items") items = items.filter(x => x.id != id); else preguntas = preguntas.filter(q => q.id != id);
   pintarItems();
   const barra = document.createElement("div"); barra.className = "esperaBorrar";
   barra.innerHTML = `<span></span><button type="button" class="btn">↩ Deshacer</button>`;
