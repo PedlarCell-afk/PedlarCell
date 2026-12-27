@@ -7,7 +7,7 @@ Página web de Pedlar Cell: venta y servicio técnico de celulares, PC y noteboo
 - **Dirección:** Rivadavia y Edison, Venado Tuerto
 - **WhatsApp:** [3462 575559](https://wa.me/5493462575559)
 - **Instagram:** [@pedlar_cell](https://instagram.com/pedlar_cell)
-- **Horarios:** lunes a sábado, de 9:00 a 13:00 y de 16:00 a 21:00
+- **Horarios:** lunes a sábado, de 8:30 a 13:00 y de 16:30 a 21:00
 
 ## Qué incluye
 
