@@ -2210,7 +2210,11 @@ $("inicio").addEventListener("pointerdown", e => tuPuntero = e.pointerType);
 $("inicio").addEventListener("click", e => { if (tuPuntero == "mouse" && e.target.closest(".franja summary")) e.preventDefault(); tuPuntero = ""; });
 function soloSeccion(){
   const h = location.hash.slice(1), solo = ["market", "servicio", "repuestos"].includes(h) && !apagado(h) ? h : "", antes = document.body.dataset.solo;
-  if (solo) { document.body.dataset.solo = solo; scrollTo({top:0, behavior:"instant"}); }
+  if (solo) {
+    document.body.dataset.solo = solo;
+    const arriba = () => scrollTo({top:0, behavior:"instant"});
+    arriba(); setTimeout(arriba, 60);   // otro código vuelve a bajar hasta la sección y tapaba «Volver»
+  }
   else { delete document.body.dataset.solo; if (antes) document.getElementById(h)?.scrollIntoView({behavior:"instant"}); }
 }
 addEventListener("hashchange", soloSeccion); soloSeccion();
