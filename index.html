@@ -223,6 +223,12 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 .hero .acciones [data-boton="market"]{width:141px;padding-left:4px;padding-right:4px}
 .hero .acciones [data-boton="repuestos"]{width:209px;padding-left:4px;padding-right:4px}
 .hero .acciones [data-boton] small{font-size:.66rem;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+#gremio{margin-top:34px}
+.titulo-gremio{box-sizing:border-box;width:100%;margin:0 0 14px;padding:13px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);text-align:center;font-size:1.25rem}
+#gremioList{margin-top:14px}#gremioList .item{align-self:stretch}
+#gTrabajos{border:1px solid #555;border-radius:10px;padding:8px 12px;display:grid;gap:8px}
+#gTrabajos label{display:flex;flex-direction:row;align-items:center;gap:10px}#gTrabajos input{width:20px;height:20px;flex:none;margin:0}
+.estrellas{color:#facc15;letter-spacing:1px}.resenas{margin-top:14px;display:grid;gap:8px}.nota{font-size:.85rem}
 .franja{margin:26px 0 16px!important;text-align:center}
 .franja summary{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);cursor:pointer;list-style:none}
 .franja summary::-webkit-details-marker{display:none}
@@ -260,6 +266,15 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 <small>Pedlar Cell guarda estos datos para saber quién accede y poder contactarte. <a href="privacidad.html">Política de privacidad</a>.</small>
 <button class="btn" type="submit">Entrar</button><button class="btn linea" type="button" id="tNo">No soy técnico, volver atrás</button><p id="tMsg" role="status"></p></form></dialog>
 <dialog id="cerrado" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>🛠️ En mantenimiento</h3><p>Estamos trabajando. Volvé pronto.</p></dialog>
+<dialog id="gremioDlg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Ofrecer mis trabajos al gremio</h3>
+<form id="gremioForm" class="alta"><label>Tu nombre o nombre del taller<input id="gNombre" minlength="2" maxlength="60" required></label>
+<fieldset id="gTrabajos"><legend>¿Qué trabajos hacés?</legend><label><input type="checkbox" value="Placa"> Reparación de placa</label><label><input type="checkbox" value="Soldadura"> Soldadura / microsoldadura</label><label><input type="checkbox" value="Imagen"> Problemas de imagen</label><label><input type="checkbox" value="Módulo"> Cambio de módulo</label><label><input type="checkbox" value="Pin de carga"> Cambio de pin de carga</label><label><input type="checkbox" value="Otros"> Otros trabajos</label></fieldset>
+<label>Detalle de tus reparaciones<textarea id="gDetalle" rows="4" minlength="10" maxlength="1000" required placeholder="Ej.: modelos con los que trabajás, demora, garantía, si recibís equipos por encomienda"></textarea></label>
+<label>Localidad<input id="gLocalidad" list="pueblos" maxlength="60" required placeholder="Ej.: Venado Tuerto"></label>
+<label>Tu WhatsApp (con característica)<input id="gContacto" type="tel" maxlength="30" required placeholder="Ej.: 3462 575559"></label>
+<label>Foto de tu trabajo o taller (opcional)<input id="gFoto" type="file" accept="image/*"></label>
+<small>Se publica tu nombre, trabajos, detalle, localidad y foto. Tu WhatsApp se abre cuando otro técnico toca «Escribir al técnico». <a href="privacidad.html">Política de privacidad</a>.</small>
+<button class="btn" type="submit" id="gEnviar">Enviar para revisión</button><p id="gMsg" role="status"></p></form></dialog>
 <dialog id="reportar" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Reportar un problema</h3><p>Contanos qué pasó y lo revisamos.</p>
 <form id="repForm" class="alta"><label>¿Qué querés reportar?<select id="rTipo"><option value="error">Algo no funciona o da error</option><option value="queja">Una queja</option><option value="sugerencia">Una sugerencia</option></select></label><label>Contanos qué pasó<textarea id="rTexto" rows="4" minlength="5" maxlength="1000" required placeholder="Ej.: toqué «Enviar para revisión» y no pasó nada"></textarea></label><label>Tu nombre (opcional)<input id="rNombre" maxlength="80"></label><label>WhatsApp, si querés que te respondamos (opcional)<input id="rTel" type="tel" maxlength="30"></label><p><small>No escribas claves ni datos de tarjetas. Ver <a href="privacidad.html" target="_blank">Política de privacidad</a>.</small></p><button class="btn" id="rEnviar">Enviar reporte</button><p id="rMsg" role="status"></p></form></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
@@ -325,7 +340,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
   <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     </div></details></div>
-  <div data-pane="repuestos" hidden><div id="adminRep" class="alta"></div></div>
+  <div data-pane="repuestos" hidden><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
@@ -399,6 +414,10 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
   <p><input type="search" id="buscarRep" maxlength="60" placeholder="🔍 Buscar repuesto: módulo, batería..." aria-label="Buscar repuestos" style="width:100%;max-width:480px;padding:12px 14px;font-size:1rem;border-radius:10px;border:1px solid #555"></p>
   <p id="zonaRep"><label>📍 ¿De dónde sos? <input id="miLocalidadRep" list="pueblos" maxlength="60" value="Venado Tuerto" placeholder="Escribí tu localidad" autocomplete="off"></label><br><small id="zonaRepMsg">Te mostramos primero los repuestos de tu localidad.</small></p>
   <div class="grilla" id="repList"><p>Cargando...</p></div>
+  <div id="gremio"><h3 class="titulo-gremio">🛠️ Trabajos al gremio</h3>
+    <p>Técnicos que hacen trabajos para otros técnicos: placa, soldadura, imagen, módulos y pin de carga.</p>
+    <p><button class="btn" type="button" id="abrirGremio">➕ Ofrecer mis trabajos</button></p>
+    <div class="grilla" id="gremioList"></div></div>
 </section>
 
 <section id="servicio">
@@ -1180,9 +1199,33 @@ async function pedirItems(ruta, opciones = {}, publico = false){
     return r.ok ? {data} : {error:`${r.status} ${data.code || ""} ${data.message || ""}`};
   } catch (e) { return {error:e.message}; }
 }
-let items = [];
-const DIAS = 10;
-const quedan = x => Math.ceil((new Date(x.publicado_at).getTime() + DIAS * 864e5 - Date.now()) / 864e5);
+let items = [], resenas = [];
+// Reseñas entre técnicos: se ven recién cuando el dueño las aprueba
+const aprobadas = id => resenas.filter(r => r.item_id == id && r.aprobado);
+const estrellas = n => "★".repeat(n) + "☆".repeat(5 - n);
+const notaDe = id => { const l = aprobadas(id); return l.length ? `<div class="nota"><span class="estrellas">${estrellas(Math.round(l.reduce((s,r) => s + r.estrellas, 0) / l.length))}</span> ${(l.reduce((s,r) => s + r.estrellas, 0) / l.length).toFixed(1)} · ${l.length} reseña(s)</div>` : `<div class="nota"><small>Sin reseñas todavía</small></div>`; };
+const resenasDe = x => x.tipo != "Trabajo" ? "" : `<div class="resenas"><h3>Reseñas de técnicos</h3>${notaDe(x.id)}${aprobadas(x.id).map(r => `<div class="preg"><span class="estrellas">${estrellas(r.estrellas)}</span> <b>${esc(r.nombre)}</b><span class="resp">${esc(r.comentario)}</span></div>`).join("")}
+  <details><summary class="btn linea">✍️ Dejar una reseña o reclamo</summary><form class="alta" data-resena="${x.id}">
+  <label>Puntaje<select name="estrellas" required><option value="">Elegí…</option><option value="5">★★★★★ Excelente</option><option value="4">★★★★☆ Muy bueno</option><option value="3">★★★☆☆ Regular</option><option value="2">★★☆☆☆ Malo</option><option value="1">★☆☆☆☆ Muy malo</option></select></label>
+  <label>Contá tu experiencia<textarea name="comentario" rows="3" minlength="5" maxlength="600" required placeholder="Qué trabajo le enviaste y cómo resultó"></textarea></label>
+  <label>Tu nombre o taller<input name="nombre" minlength="2" maxlength="60" required></label>
+  <label>Tu celular (no se publica)<input name="telefono" type="tel" maxlength="30" required></label>
+  <small>Se revisa antes de publicarse. Contá hechos propios, sin insultos. Se ven tu nombre, el puntaje y el comentario.</small>
+  <button class="btn" type="submit">Enviar reseña</button><p role="status"></p></form></details></div>`;
+function pintarResenas(){
+  if (!clave) return $("adminResenas").innerHTML = "";
+  const titulo = r => esc(items.find(x => x.id == r.item_id)?.titulo || "Aviso borrado");
+  const fila = r => `<article class="item"><h3>${titulo(r)}</h3><p><span class="estrellas">${estrellas(r.estrellas)}</span> ${esc(r.nombre)} · ${esc(r.telefono)}<br>${esc(r.comentario)}</p>${r.aprobado ? "" : `<button class="btn" type="button" data-resena-ok="${r.id}">✅ Aprobar reseña</button>`}<button class="btn linea" type="button" data-resena-no="${r.id}">Eliminar</button></article>`;
+  const pend = resenas.filter(r => !r.aprobado), pub = resenas.filter(r => r.aprobado);
+  $("adminResenas").innerHTML = `<h3>⭐ Reseñas para aprobar (${pend.length})</h3>${pend.map(fila).join("") || "<p>No hay reseñas pendientes.</p>"}${pub.length ? `<details><summary>Reseñas publicadas (${pub.length})</summary>${pub.map(fila).join("")}</details>` : ""}`;
+}
+async function cargarResenas(){
+  const r = await api("resenas?select=" + (clave ? "*" : "id,item_id,nombre,estrellas,comentario,aprobado") + "&order=id.desc");
+  if (!r.error) resenas = r.data || [];
+}
+const DIAS = 10, DIAS_TRABAJO = 90;   // los avisos de técnicos duran más que los de venta
+const deTecnicos = x => x.tipo == "Repuesto" || x.tipo == "Trabajo";
+const quedan = x => Math.ceil((new Date(x.publicado_at).getTime() + (x.tipo == "Trabajo" ? DIAS_TRABAJO : DIAS) * 864e5 - Date.now()) / 864e5);
 const fotosDe = x => [x.foto, ...(x.extras || [])].filter(f => /^data:image\/(jpeg|svg\+xml)[;,]/.test(f || "")).slice(0, 4);
 const fotoDe = x => { const l = fotosDe(x); return l.length ? visor(`<img class="foto" src="${esc(l[0])}" alt="${esc(x.titulo)}">`, l.length) + (l.length > 1 ? `<div class="minis">${l.map((f,n) => `<img src="${esc(f)}" alt="Foto ${n+1}">`).join("")}</div>` : "") : ""; };
 document.addEventListener("click", e => { const m = e.target.closest("#marketLista .minis img, #marketPropios .minis img, #repList .minis img, #verCont .minis img, #adminItems .minis img, #adminRep .minis img, #paso .minis img"); if (m) m.closest(".item").querySelector(".foto").src = m.src; });
@@ -1208,7 +1251,7 @@ document.addEventListener("touchend", e => {
   toque = null;
 }, {passive:true});
 const precioDe = x => x.precio ? `<div class="precio">${x.moneda == "USD" ? "US$ " + Number(x.precio).toLocaleString("es-AR") : pesos(x.precio)}</div>` : "";
-const datosDe = x => [x.memoria && "Memoria: " + x.memoria, x.ram && "RAM: " + x.ram, x.procesador && "Procesador: " + x.procesador, x.pantalla && (x.tipo == "Repuesto" ? "Módulo / repuesto: " : "Pantalla: ") + x.pantalla, x.color && "Color: " + x.color, x.incluye && "Incluye: " + x.incluye, x.garantia && "Garantía: " + x.garantia, x.permuta == "Sí" && "Acepta permuta", x.estado && "Estado: " + x.estado, x.bateria && "Batería: " + x.bateria, x.medios && "Acepta: " + x.medios].filter(Boolean).map(esc).join("<br>");
+const datosDe = x => [x.memoria && "Memoria: " + x.memoria, x.ram && "RAM: " + x.ram, x.procesador && "Procesador: " + x.procesador, x.pantalla && (x.tipo == "Repuesto" ? "Módulo / repuesto: " : "Pantalla: ") + x.pantalla, x.color && "Color: " + x.color, x.incluye && (x.tipo == "Trabajo" ? "Trabajos: " : "Incluye: ") + x.incluye, x.garantia && "Garantía: " + x.garantia, x.permuta == "Sí" && "Acepta permuta", x.estado && "Estado: " + x.estado, x.bateria && "Batería: " + x.bateria, x.medios && "Acepta: " + x.medios].filter(Boolean).map(esc).join("<br>");
 const cuerpo = x => `${fotoDe(x)}${x.revisado ? `<span class="revisado">✔ Revisado por Pedlar Cell</span>` : ""}${x.tipo ? `<small>${esc(x.tipo)}</small>` : ""}<h3>${esc(x.titulo)}${x.nombre_publico ? ` <small>· ${esc(x.nombre_publico)}</small>` : ""}</h3>${precioDe(x)}${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}<p>${esc(x.descripcion)}</p><p>${datosDe(x)}</p>`;
 // Contacto directo y preguntas (Comunidad Market Place)
 let preguntas = [];
@@ -1225,10 +1268,10 @@ async function cargarPreguntas(){ const r = await api("preguntas?select=id,item_
 const listaPreg = id => preguntas.filter(q => q.item_id == id).map(q => `<div class="preg">❓ ${esc(q.pregunta)}<span class="resp">${q.respuesta ? "↳ " + esc(q.respuesta) : "Sin responder todavía"}</span></div>`).join("") || `<div class="preg">Todavía no hay preguntas.</div>`;
 const refrescarQa = d => { d.querySelector(".lista").innerHTML = listaPreg(d.dataset.qa); d.querySelector("summary").textContent = `💬 Preguntas (${preguntas.filter(q => q.item_id == d.dataset.qa).length})`; };
 const contactoDe = x => (x.contacto_directo
-  ? `<button type="button" class="btn wsp" data-wsp="${x.id}">Escribir al vendedor</button>`
+  ? `<button type="button" class="btn wsp" data-wsp="${x.id}">${x.tipo == "Trabajo" ? "Escribir al técnico" : "Escribir al vendedor"}</button>`
   : `<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa de la Comunidad Market Place: " + x.titulo)}">Consultar por WhatsApp</a>`)
   + (x.chat ? `<button type="button" class="btn" data-chat="${x.id}">💬 Chat privado con el vendedor</button>` : "")
-  + (x.tipo == "Repuesto" ? "" : `<a class="btn linea" target="_blank" rel="noopener" href="${wa("Hola, quiero revisar en Pedlar Cell antes de comprar: " + x.titulo)}">🔧 Revisalo en Pedlar Cell antes de comprar</a>`);
+  + (deTecnicos(x) ? "" : `<a class="btn linea" target="_blank" rel="noopener" href="${wa("Hola, quiero revisar en Pedlar Cell antes de comprar: " + x.titulo)}">🔧 Revisalo en Pedlar Cell antes de comprar</a>`);
 const qaDe = x => x.preguntas ? `<details class="qa" data-qa="${x.id}"><summary>💬 Preguntas (${preguntas.filter(q => q.item_id == x.id).length})</summary><div class="lista">${listaPreg(x.id)}</div><form data-preg="${x.id}"><input minlength="3" maxlength="300" required placeholder="Escribí tu pregunta" aria-label="Tu pregunta"><small>La ve todo el mundo: no pongas teléfonos ni datos personales.</small><button class="btn">Preguntar</button><p role="status"></p></form></details>` : "";
 const numeroWsp = tel => {
   let d = String(tel || "").replace(/\D/g,"");
@@ -1417,7 +1460,7 @@ $("pOfertas").onchange = () => $("pOfertaDatos").hidden = !$("pOfertas").checked
 $("pubForm").addEventListener("reset", () => $("pOfertaDatos").hidden = true);
 setTimeout(iniciarCuentas);
 // Tocar una publicación abre su ficha
-for (const id of ["marketLista","repList"]) $(id).addEventListener("click", e => {
+for (const id of ["marketLista","repList","gremioList"]) $(id).addEventListener("click", e => {
   const a = e.target.closest("[data-abrir]");
   if (!a || e.target.closest(".flecha, .compartir, .minis")) return;
   const r = buscarRef("m-" + a.dataset.abrir);
@@ -1514,8 +1557,14 @@ function pintarRepuestos(tarjetas, esMia, mia){
   $("zonaRepMsg").textContent = !mia ? "Te mostramos primero los repuestos de tu localidad." : hay ? `${hay} repuesto(s) de tu localidad, primero en la lista.` : todos.length ? "Todavía no hay repuestos de esa localidad. Te mostramos todos." : "Todavía no hay repuestos publicados.";
   $("repList").innerHTML = tarjetas(l) || (!todos.length && ejemplosRep(q)) || `<p class="vacio" style="grid-column:1/-1">No hay repuestos publicados para «${esc(q)}».</p>`;
 }
+function pintarGremio(esMia){
+  const todos = vigentes().filter(x => x.tipo == "Trabajo").sort((a,b) => esMia(b) - esMia(a)), q = $("buscarRep").value.trim();
+  const l = todos.filter(x => coincide(q, [x.titulo, x.incluye, x.descripcion, x.localidad]));
+  $("gremioList").innerHTML = l.map(x => `<article class="item prod" data-abrir="${x.id}">${esMia(x) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fotoDe(x)}<h3><button type="button">${esc(x.titulo)}</button></h3>${notaDe(x.id)}<p><strong>${esc(x.incluye)}</strong></p>${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}<p><small>${esc(String(x.descripcion || "").slice(0, 110))}${String(x.descripcion || "").length > 110 ? "…" : ""}</small></p><button type="button" class="btn">Ver y contactar</button></article>`).join("")
+    || `<p class="vacio" style="grid-column:1/-1">${todos.length ? `No hay técnicos para «${esc(q)}».` : "Todavía no hay técnicos publicados. Sé el primero."}</p>`;
+}
 function pintarItems(){
-  const mia = sinTildes($("miLocalidad").value), lista = vigentes().filter(x => x.tipo != "Repuesto"), esMia = x => !!mia && sinTildes(x.localidad) == mia;
+  const mia = sinTildes($("miLocalidad").value), lista = vigentes().filter(x => !deTecnicos(x)), esMia = x => !!mia && sinTildes(x.localidad) == mia;
   lista.sort((a,b) => esMia(b) - esMia(a));
   const hay = lista.filter(esMia).length;
   $("zonaMsg").textContent = !mia ? "Te mostramos primero los equipos de tu localidad." : hay ? `${hay} publicación(es) de tu localidad, primero en la lista.` : "Todavía no hay publicaciones de esa localidad. Te mostramos todas.";
@@ -1524,6 +1573,8 @@ function pintarItems(){
   $("marketLista").innerHTML = tarjetas(lista.filter(x => enBusqueda(x.titulo, x.tipo, x.pantalla, x.memoria, x.color, x.estado, x.descripcion, x.localidad))) || `<p class="vacio" style="grid-column:1/-1">${q ? `No hay publicaciones de usuarios para «${esc(q)}».` : "Todavía no hay publicaciones."}</p>`;
   $("marketEjemplos").hidden = lista.length >= 5;
   pintarRepuestos(tarjetas, esMia, mia);
+  pintarGremio(esMia);
+  pintarResenas();
   contar();
   if (!clave) return $("adminItems").innerHTML = $("adminRep").innerHTML = $("resumen").innerHTML = "";
   const repetido = x => x.imei && items.some(y => y.id != x.id && y.imei == x.imei);
@@ -1533,9 +1584,9 @@ function pintarItems(){
   const borrar = x => `<button class="btn linea" type="button" data-id="${x.id}">Eliminar</button>`;
   const moderar = x => !(x.preguntas || x.chat || x.ofertas) ? "" : `<a class="btn linea" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(x.contacto)}?text=${encodeURIComponent("Hola, con este enlace administrás tu publicación (no lo compartas): " + SITIO + "#mis-preguntas-" + x.clave_vendedor)}">Enviar enlace privado al vendedor</a>` + preguntas.filter(q => q.item_id == x.id).map(q => `<p>❓ ${esc(q.pregunta)}${q.respuesta ? "<br>↳ " + esc(q.respuesta) : ""}<br><button class="btn linea" type="button" data-borrarpreg="${q.id}">Borrar pregunta</button></p>`).join("");
   const panelDe = lista => { const pend = lista.filter(x => !x.aprobado); return `<h3>Pendientes de aprobación (${pend.length})</h3>` + (pend.map(x => `<article class="item">${cuerpo(x)}${vendedor(x)}<button class="btn" type="button" data-ok="${x.id}">✅ Aprobar</button>${sello(x)}${borrar(x)}</article>`).join("") || "<p>No hay pendientes.</p>")
-    + "<h3>Publicadas y vencidas</h3>" + lista.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar 10 días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${moderar(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join(""); };
-  $("adminItems").innerHTML = panelDe(items.filter(x => x.tipo != "Repuesto"));
-  $("adminRep").innerHTML = panelDe(items.filter(x => x.tipo == "Repuesto"));
+    + "<h3>Publicadas y vencidas</h3>" + lista.filter(x => x.aprobado).map(x => `<article class="item ${x.aviso_vendido ? "alerta" : ""}">${x.aviso_vendido ? "<strong>⚠️ El vendedor avisa que ya se vendió</strong>" : ""}<h3>${esc(x.titulo)}</h3><p>${quedan(x) > 0 ? "Quedan " + quedan(x) + " días" : "Vencida: ya no se muestra"}</p>${vendedor(x)}<button class="btn linea" type="button" data-renovar="${x.id}">Renovar ${x.tipo == "Trabajo" ? DIAS_TRABAJO : DIAS} días</button>${quedan(x) > 0 ? `<button class="btn linea" type="button" data-compartir="m-${x.id}">📤 Compartir</button>` : ""}${sello(x)}${moderar(x)}${x.aviso_vendido ? `<button class="btn linea" type="button" data-descartar="${x.id}">Descartar aviso</button>` : ""}${borrar(x)}</article>`).join(""); };
+  $("adminItems").innerHTML = panelDe(items.filter(x => !deTecnicos(x)));
+  $("adminRep").innerHTML = panelDe(items.filter(deTecnicos));
   resumen();
 }
 // Panel: pestañas y resumen
@@ -1655,7 +1706,7 @@ function pestana(t){
   if (t == "resumen" && clave) resumen();
 }
 function resumen(){
-  const rep = x => x.tipo == "Repuesto", tabDe = x => rep(x) ? "repuestos" : "market";
+  const rep = deTecnicos, tabDe = x => rep(x) ? "repuestos" : "market";
   const pend = items.filter(x => !x.aprobado), activas = items.filter(x => x.aprobado && quedan(x) > 0);
   const vencen = activas.filter(x => quedan(x) <= 2), vendidos = items.filter(x => x.aviso_vendido);
   const sinResp = preguntas.filter(q => !q.respuesta).map(q => items.find(x => x.id == q.item_id)).filter(Boolean);
@@ -1673,7 +1724,7 @@ function resumen(){
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
   contactos(); estadisticas(); pintarReportes(); pintarBloqueados();
   marcar({reportes:pendientesRep().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
-  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
+  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos y técnicos para aprobar", "repuestos", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
 // Notificaciones: productos nuevos del local y de la Comunidad Market Place
 let desde = 0;
@@ -1684,7 +1735,7 @@ function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarAccesoTec"); } catch {}
-  const market = vigentes().filter(x => (x.tipo == "Repuesto" ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Comunidad Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
+  const market = vigentes().filter(x => (deTecnicos(x) ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Trabajo" ? "🛠️ Nuevo técnico al gremio: " : x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Comunidad Market Place: ") + x.titulo, href:deTecnicos(x) ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
 }
 function contar(){
@@ -1703,7 +1754,7 @@ async function cargarItems(){
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = $("repList").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
-  items = data.filter(x => !borrando.has("items" + x.id)); await cargarPreguntas(); preguntas = preguntas.filter(q => !borrando.has("preguntas" + q.id)); pintarItems();
+  items = data.filter(x => !borrando.has("items" + x.id)); await cargarPreguntas(); await cargarResenas(); preguntas = preguntas.filter(q => !borrando.has("preguntas" + q.id)); pintarItems();
 }
 const firma = l => JSON.stringify(l.map(x => [x.id, x.publicado_at, x.aprobado, x.aviso_vendido, x.revisado]));
 let revisando = false;
@@ -1765,6 +1816,29 @@ $("marketLista").onclick = async e => {
   } catch (err) { console.error("Supabase rpc avisar_vendido:", err); alert("No se pudo enviar el aviso."); }
 };
 $("verCont").addEventListener("click", $("marketLista").onclick);
+
+$("abrirGremio").onclick = () => {
+  if (apagado("repuestos")) return enMantenimiento();
+  $("gMsg").textContent = ""; $("gMsg").className = "";
+  if (!$("gLocalidad").value) $("gLocalidad").value = $("miLocalidad").value;
+  $("gremioDlg").showModal();
+};
+document.querySelector("#gremioDlg [data-x]").onclick = () => $("gremioDlg").close();
+$("gremioForm").onsubmit = async e => {
+  e.preventDefault();
+  const trabajos = [...$("gTrabajos").querySelectorAll("input:checked")].map(c => c.value).join(", ");
+  $("gMsg").className = "";
+  if (!trabajos) return $("gMsg").textContent = "Marcá al menos un trabajo.";
+  if ($("gContacto").value.replace(/\D/g,"").length < 8) return $("gMsg").textContent = "Escribí tu WhatsApp con característica.";
+  $("gEnviar").disabled = true; $("gMsg").textContent = "Enviando…";
+  try {
+    const nombre = $("gNombre").value.trim(), foto = $("gFoto").files[0] ? await achicar($("gFoto").files[0]) : null;
+    const {error} = await pedirItems("", {method:"POST", body:JSON.stringify({tipo:"Trabajo", titulo:nombre, vendedor:nombre, incluye:trabajos, descripcion:$("gDetalle").value.trim(), localidad:$("gLocalidad").value.trim(), contacto:$("gContacto").value.trim(), contacto_directo:true, foto})}, true);
+    if (error) throw new Error(error);
+    e.target.reset(); $("gMsg").className = "ok"; $("gMsg").textContent = "✅ Recibido. Se va a ver cuando Pedlar Cell lo apruebe.";
+  } catch (err) { console.error("Supabase insert trabajo:", err); $("gMsg").textContent = "❌ No se pudo enviar. Probá de nuevo o escribinos por WhatsApp."; }
+  $("gEnviar").disabled = false;
+};
 $("repList").onclick = e => e.target.closest(".item:not([data-abrir]) .btn") ? $("abrirRepuesto").click() : $("marketLista").onclick?.(e);
 $("itemForm").onsubmit = async e => {
   e.preventDefault();
@@ -1908,6 +1982,26 @@ $("tabs").onclick = $("resumen").onclick = e => {
   else $("adminItems").onclick({target:b});
 };
 pestana("resumen");
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("form[data-resena]"); if (!f) return;
+  e.preventDefault();
+  const msg = f.querySelector("[role=status]"), b = f.querySelector("button[type=submit]"), d = new FormData(f);
+  if (String(d.get("telefono")).replace(/\D/g,"").length < 8) return msg.textContent = "Escribí tu celular con característica.";
+  b.disabled = true; msg.textContent = "Enviando…";
+  const {error} = await api("resenas", {method:"POST", body:JSON.stringify({item_id:Number(f.dataset.resena), nombre:String(d.get("nombre")).trim(), telefono:String(d.get("telefono")).trim(), estrellas:Number(d.get("estrellas")), comentario:String(d.get("comentario")).trim()})});
+  if (error) { console.error("Supabase insert resenas:", error); msg.textContent = "❌ No se pudo enviar. Probá de nuevo."; }
+  else { f.reset(); msg.textContent = "✅ Recibida. Se va a ver cuando Pedlar Cell la apruebe."; }
+  b.disabled = false;
+});
+$("adminResenas").onclick = async e => {
+  const b = e.target.closest("[data-resena-ok], [data-resena-no]"); if (!b) return;
+  const borrar = !b.dataset.resenaOk, id = b.dataset.resenaOk || b.dataset.resenaNo;
+  if (borrar && !confirm("¿Eliminar esta reseña? No se puede recuperar.")) return;
+  b.disabled = true;
+  const {error} = await api("resenas?id=eq." + Number(id), borrar ? {method:"DELETE"} : {method:"PATCH", body:JSON.stringify({aprobado:true})});
+  if (error) { b.disabled = false; return alert("No se pudo guardar. Probá de nuevo."); }
+  await cargarItems();
+};
 $("adminRep").onclick = (...a) => $("adminItems").onclick(...a);
 // Deshacer decisiones sobre publicaciones
 const borrando = new Set();
@@ -1982,7 +2076,7 @@ const SITIO = "https://pedlarcell-afk.github.io/PedlarCell/";
 const productos = () => listas.flatMap(({clave:c, campos}) => D[c].map((t,i) => ({t, c, i, campos}))).filter(x => enCatalogo(x.t));
 function buscarRef(ref){
   const tipo = ref.slice(0, 2), id = ref.slice(2);
-  if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id && !apagado(x.tipo == "Repuesto" ? "repuestos" : "market")); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item prod ficha">${cuerpo(x)}${ofertasDe(x)}${contactoDe(x)}${qaDe(x)}<button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`}; }
+  if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id && !apagado(deTecnicos(x) ? "repuestos" : "market")); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item prod ficha">${cuerpo(x)}${ofertasDe(x)}${contactoDe(x)}${resenasDe(x)}${qaDe(x)}${x.tipo == "Trabajo" ? "" : `<button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button>`}<button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`}; }
   let llave = ""; try { llave = decodeURIComponent(id); } catch {}
   const p = productos().find(x => llaveDe(x.t) == llave);
   return p && {nombre:p.t.modelo + (ars(p.t) ? " - " + pesos(ars(p.t)) : ""), html:ficha(p.t, p.c, p.i, p.campos)};
@@ -2103,7 +2197,7 @@ function mgProducto(c, i){
 function mgCategoria(c){ pestana("productos"); $("marcador").value = c; $("porMarca").value = ""; $("buscar").value = ""; panel(); mgLuz($("marcador")); }
 const mgEditor = sel => () => { irAlEditor(sel); mgLuz($("editor").querySelector(sel)); };
 function mgPublicacion(x){
-  const tab = x.tipo == "Repuesto" ? "repuestos" : "market", caja = tab == "market" ? "#adminItems" : "#adminRep";
+  const tab = deTecnicos(x) ? "repuestos" : "market", caja = tab == "market" ? "#adminItems" : "#adminRep";
   return {t:x.titulo, d:(x.aprobado ? "Publicación" : "⏳ Para aprobar") + (tab == "market" ? " · Market" : " · Repuestos"),
     q:[x.titulo, x.descripcion, x.contacto, x.nombre_publico].join(" "),
     ir:mgIr(tab, () => document.querySelector(`${caja} [data-id="${x.id}"]`)?.closest("article") || document.querySelector(caja))};
@@ -2115,8 +2209,8 @@ function mgEntradas(tab){
   if (tab == "resumen") return [...document.querySelectorAll("#resumen .tarjeta")].map(b => ({t:mgCorto(b.textContent.replace(/^(\d+)/, "$1 · ")), d:"Resumen", ir:mgIr(b.dataset.tab, () => $("tabs"))}))
     .concat(titulos("#resumen", "Resumen"));
   if (tab == "market") return [fija("🛒 Revisar publicaciones", "#adminItems"), fija("➕ Publicar yo un artículo", "#itemForm", "", "publicar equipo"), fija("⛔ IMEI rechazados", "#cajaImei")]
-    .concat(items.filter(x => x.tipo != "Repuesto").map(mgPublicacion));
-  if (tab == "repuestos") return [fija("🔩 Publicaciones de repuestos", "#adminRep")].concat(items.filter(x => x.tipo == "Repuesto").map(mgPublicacion));
+    .concat(items.filter(x => !deTecnicos(x)).map(mgPublicacion));
+  if (tab == "repuestos") return [fija("🔩 Publicaciones de repuestos", "#adminRep")].concat(items.filter(deTecnicos).map(mgPublicacion));
   if (tab == "productos") return [fija("➕ Agregar producto", "#altaCaja", "", "nuevo cargar"), fija("📷 Escanear código de barras", "#escanear")]
     .concat(listas.map(l => ({t:`📂 ${l.titulo} (${D[l.clave].length})`, d:"Productos cargados", ir:() => mgCategoria(l.clave)})));
   if (tab == "contactos") return [fija("🔍 Buscar contacto", "#buscarContacto")].concat(titulos("#listaContactos", "Contactos"));
