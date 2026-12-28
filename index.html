@@ -342,6 +342,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
       <a class="btn linea" href="#servicio" data-boton="servicio">Ver servicios</a>
       <a class="btn" data-fijo href="armar.html" data-boton="juego">🎮 Armá tu pedido</a>
       <a class="btn linea" data-fijo href="#promos" data-boton="promos">🔥 Promociones</a>
+      <a class="btn sorteoLink" data-fijo href="sorteo.html">🔊 Sorteo: ganate un parlante</a>
       <button class="btn linea" type="button" id="abrirCotizar" data-fijo data-boton="cotizar">Cotizar mi equipo</button>
     </div>
     <div class="col"><strong data-fijo>🤝 Comunidad</strong>
@@ -649,7 +650,7 @@ function catalogo(){
   $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Tu Celular Ya", "retiro", "retiro", "Celulares disponibles para retiro inmediato del local");
   // arriba del menú: cotizar, Tu Celular Ya, armar pedido, promociones y servicio técnico
   $("marcas").insertAdjacentHTML("afterbegin", '<button type="button" data-abre="abrirCotizar"><span>💰 Cotizar mi equipo</span></button>' + ($("retiro") ? '<a href="#retiro">Tu Celular Ya · Retiro inmediato</a>' : "")
-    + '<a href="armar.html"><span>🎮 Armá tu pedido</span></a><a href="#promos"><span>🔥 Promociones</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
+    + '<a href="armar.html"><span>🎮 Armá tu pedido</span></a>' + (Date.now() < Date.parse("2027-01-12T00:00:00-03:00") ? '<a href="sorteo.html"><span>🔊 Sorteo del parlante</span></a>' : "") + '<a href="#promos"><span>🔥 Promociones</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
   anotar();
   vista();
   filtrar();
@@ -2628,5 +2629,6 @@ addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = 
   });
 })();
 </script>
+<script>if(Date.now()>Date.parse("2027-01-12T00:00:00-03:00"))document.querySelectorAll(".sorteoLink").forEach(e=>e.remove())</script>
 </body>
 </html>
