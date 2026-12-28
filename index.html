@@ -210,7 +210,8 @@ footer p{margin:0 0 14px;line-height:2}
 #servicios .item p{flex:1}
 @media(hover:hover){#servicios .item:hover{transform:scale(1.04);z-index:2;box-shadow:0 10px 26px #000a,0 0 0 2px var(--rojo)}}
 /* franja que al tocarla muestra la descripción */
-#repuestos .grilla{margin-top:14px}
+#repuestos>p{margin:14px 0}
+#repuestos .grilla{margin-top:18px}
 .franja{margin:26px 0 16px!important;text-align:center}
 .franja summary{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);cursor:pointer;list-style:none}
 .franja summary::-webkit-details-marker{display:none}
@@ -383,7 +384,7 @@ footer p{margin:0 0 14px;line-height:2}
   <h2>Repuestos para técnicos</h2>
   <p><button class="btn" type="button" id="abrirRepuesto">➕ Publicar un repuesto</button></p>
   <p><small>Antes de comprar, confirmá la compatibilidad con el modelo. No se aceptan repuestos de origen dudoso.</small></p>
-  <p><input type="search" id="buscarRep" maxlength="60" placeholder="🔍 Buscar repuesto: módulo A15, batería iPhone, pin de carga..." aria-label="Buscar repuestos" style="width:100%;max-width:480px;padding:12px 14px;font-size:1rem;border-radius:10px;border:1px solid #555"></p>
+  <p><input type="search" id="buscarRep" maxlength="60" placeholder="🔍 Buscar repuesto: módulo, batería..." aria-label="Buscar repuestos" style="width:100%;max-width:480px;padding:12px 14px;font-size:1rem;border-radius:10px;border:1px solid #555"></p>
   <p id="zonaRep"><label>📍 ¿De dónde sos? <input id="miLocalidadRep" list="pueblos" maxlength="60" value="Venado Tuerto" placeholder="Escribí tu localidad" autocomplete="off"></label><br><small id="zonaRepMsg">Te mostramos primero los repuestos de tu localidad.</small></p>
   <div class="grilla" id="repList"><p>Cargando...</p></div>
 </section>
@@ -1498,7 +1499,7 @@ function pintarRepuestos(tarjetas, esMia, mia){
   const todos = vigentes().filter(x => x.tipo == "Repuesto").sort((a,b) => esMia(b) - esMia(a)), q = $("buscarRep").value.trim();
   const l = todos.filter(x => coincide(q, [x.titulo, x.pantalla, x.marco, x.calidad, x.color, x.estado, x.descripcion, x.localidad]));
   const hay = todos.filter(esMia).length;
-  $("zonaRepMsg").textContent = !mia ? "Te mostramos primero los repuestos de tu localidad." : hay ? `${hay} repuesto(s) de tu localidad, primero en la lista.` : "Todavía no hay repuestos de esa localidad. Te mostramos todos.";
+  $("zonaRepMsg").textContent = !mia ? "Te mostramos primero los repuestos de tu localidad." : hay ? `${hay} repuesto(s) de tu localidad, primero en la lista.` : todos.length ? "Todavía no hay repuestos de esa localidad. Te mostramos todos." : "Todavía no hay repuestos publicados.";
   $("repList").innerHTML = tarjetas(l) || (!todos.length && ejemplosRep(q)) || `<p class="vacio" style="grid-column:1/-1">No hay repuestos publicados para «${esc(q)}».</p>`;
 }
 function pintarItems(){
