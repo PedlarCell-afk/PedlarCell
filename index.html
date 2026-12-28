@@ -122,6 +122,17 @@ body.modo-admin #admin{padding-top:20px;min-height:100vh}body.modo-admin .guarda
 .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cifras div{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px 4px;text-align:center}.cifras b{display:block;font-size:1.5rem}.cifras small{font-size:.72rem}.barras{display:flex;align-items:flex-end;gap:6px;background:var(--panel);border-radius:10px;padding:10px}.barras div{flex:1;text-align:center;font-size:.7rem}.barras i{display:block;min-height:2px;background:#facc15;border-radius:4px 4px 0 0;margin:2px 0}#estadisticas table{width:100%;border-collapse:collapse;font-size:.85rem}#estadisticas td,#estadisticas th{padding:6px 4px;border-bottom:1px solid #444;text-align:center}
 .undoArt{margin-left:8px;padding:2px 8px;font:inherit;font-size:.72rem;border-radius:6px;border:1px solid #facc15;background:none;color:#facc15;cursor:pointer}.undoArt[hidden]{display:none}
 #buscarContacto{padding:10px;border-radius:8px;margin-bottom:10px}.contacto{background:var(--panel);border:1px solid #444;border-radius:10px;padding:10px;margin-bottom:8px;overflow-wrap:anywhere}.contacto small{display:block}.contacto .pub{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}.contacto .pub{flex-wrap:wrap;border-top:1px solid #333;padding-top:8px}.contacto .pub ul{order:3;width:100%;margin:0;padding-left:18px;font-size:.8rem;white-space:pre-wrap}.contacto .pub p{margin:0;font-size:.85rem}.contacto summary{cursor:pointer;margin-top:8px;font-weight:bold;color:#facc15}.contacto>.btn.linea{margin-top:10px}.contacto .pub .btn{margin:0;padding:8px 12px;font-size:.8rem;flex:0 0 auto}
+#magico{position:relative;margin-top:12px}
+#mgBuscar{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:2px solid #facc15;background:var(--panel);color:inherit;font:inherit;font-size:1rem}
+#mgRes,#mgMenu{background:var(--panel);border:1px solid #555;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);overflow:auto;overscroll-behavior:contain;padding:4px;box-sizing:border-box}
+#mgRes{position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:60vh;z-index:40}
+#mgMenu{position:fixed;width:min(300px,calc(100vw - 16px));z-index:40}
+#mgRes[hidden],#mgMenu[hidden]{display:none}
+#mgRes button,#mgMenu button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid #333;border-radius:6px;background:none;color:inherit;font:inherit;font-size:.85rem;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+#mgRes button:hover,#mgMenu button:hover,#mgRes button:focus,#mgMenu button:focus{background:var(--rojo);color:#fff}
+#mgRes small,#mgMenu small{display:block;opacity:.7}
+#mgRes p,#mgMenu p{margin:8px 10px;font-size:.85rem}
+.mgLuz{outline:3px solid #facc15!important;outline-offset:3px;border-radius:6px}
 #herramientas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#herramientas .btn{margin:0;font-size:.85rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.logueado #salirAdmin{display:none}
 #volverPanel{position:fixed;left:12px;bottom:72px;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.6);background:#facc15;border-color:#facc15;color:#000}#volverPanel[hidden]{display:none}
@@ -247,6 +258,8 @@ body.sin-market #market,body.sin-repuestos #repuestos,body.sin-servicio #servici
   </form>
   <div id="dentro" hidden><button class="btn linea" id="salir">Salir</button> <button type="button" class="campana" id="campana2" aria-label="Notificaciones">🔔<b hidden></b></button>
   <div id="herramientas"><button type="button" class="btn" id="vistaPrevia">👁 Vista previa</button><button class="btn linea" id="deshacer" type="button" disabled>↩ Deshacer</button></div>
+  <div id="magico"><input type="search" id="mgBuscar" autocomplete="off" placeholder="🪄 Buscar en toda la página: texto, botón o artículo" aria-label="Buscador mágico"><div id="mgRes" hidden></div></div>
+  <div id="mgMenu" hidden></div>
   <nav id="tabs" aria-label="Secciones del panel">
     <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
@@ -1990,6 +2003,120 @@ $("menuAdm").onclick = e => {
   if (ir == "textos") return irAlEditor("[data-e]");
   pestana(ir); $("tabs").scrollIntoView();
 };
+// Menús desplegables del panel y buscador mágico
+const mgNorm = x => String(x ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const mgCorto = (x, n = 60) => { const t = String(x ?? "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n) + "…" : t; };
+function mgLuz(el){
+  if (!el) return;
+  for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  setTimeout(() => {
+    el.scrollIntoView({block:"center"}); el.classList.add("mgLuz");
+    if (el.matches("input,textarea,select")) el.focus({preventScroll:true});
+    setTimeout(() => el.classList.remove("mgLuz"), 2500);
+  }, 60);
+}
+const mgIr = (tab, sel) => () => { pestana(tab); mgLuz(typeof sel == "function" ? sel() : document.querySelector(sel)); };
+function mgProducto(c, i){
+  pestana("productos"); $("marcador").value = c; $("porMarca").value = ""; $("buscar").value = D[c][i].modelo; panel();
+  mgLuz($("fichas").querySelector(`fieldset[data-i="${i}"]`));
+}
+function mgCategoria(c){ pestana("productos"); $("marcador").value = c; $("porMarca").value = ""; $("buscar").value = ""; panel(); mgLuz($("marcador")); }
+const mgEditor = sel => () => { irAlEditor(sel); mgLuz($("editor").querySelector(sel)); };
+function mgPublicacion(x){
+  const tab = x.tipo == "Repuesto" ? "repuestos" : "market", caja = tab == "market" ? "#adminItems" : "#adminRep";
+  return {t:x.titulo, d:(x.aprobado ? "Publicación" : "⏳ Para aprobar") + (tab == "market" ? " · Market" : " · Repuestos"),
+    q:[x.titulo, x.descripcion, x.contacto, x.nombre_publico].join(" "),
+    ir:mgIr(tab, () => document.querySelector(`${caja} [data-id="${x.id}"]`)?.closest("article") || document.querySelector(caja))};
+}
+// cada entrada: t = título, d = dónde está, q = palabras extra para buscar, ir = acción
+function mgEntradas(tab){
+  const fija = (t, sel, d, q) => ({t, d, q, ir:mgIr(tab, sel)});
+  const titulos = (cont, d) => [...document.querySelectorAll(cont + " h3, " + cont + " h4, " + cont + " summary")].map(h => ({t:mgCorto(h.textContent), d, ir:mgIr(tab, () => h)}));
+  if (tab == "resumen") return [...document.querySelectorAll("#resumen .tarjeta")].map(b => ({t:mgCorto(b.textContent.replace(/^(\d+)/, "$1 · ")), d:"Resumen", ir:mgIr(b.dataset.tab, () => $("tabs"))}))
+    .concat(titulos("#resumen", "Resumen"));
+  if (tab == "market") return [fija("🛒 Revisar publicaciones", "#adminItems"), fija("➕ Publicar yo un artículo", "#itemForm", "", "publicar equipo"), fija("⛔ IMEI rechazados", "#cajaImei")]
+    .concat(items.filter(x => x.tipo != "Repuesto").map(mgPublicacion));
+  if (tab == "repuestos") return [fija("🔩 Publicaciones de repuestos", "#adminRep")].concat(items.filter(x => x.tipo == "Repuesto").map(mgPublicacion));
+  if (tab == "productos") return [fija("➕ Agregar producto", "#altaCaja", "", "nuevo cargar"), fija("📷 Escanear código de barras", "#escanear")]
+    .concat(listas.map(l => ({t:`📂 ${l.titulo} (${D[l.clave].length})`, d:"Productos cargados", ir:() => mgCategoria(l.clave)})));
+  if (tab == "contactos") return [fija("🔍 Buscar contacto", "#buscarContacto")].concat(titulos("#listaContactos", "Contactos"));
+  if (tab == "estadisticas") return [fija("📊 Ver visitas", "#estadisticas")].concat(titulos("#estadisticas", "Visitas"));
+  if (tab == "reportes") return [fija("📋 Copiar pendientes para Claude", "#copiarReportes"), fija("⚠️ Lista de reportes", "#listaReportes")];
+  if (tab == "config") return [fija("🔘 Botones del inicio (ordenar y activar)", "#inicioCfg", "", "mantenimiento desactivar market tecnicos"),
+    fija("💵 Dólar: de dónde se toma", "#fuente", "", "cotizacion precio"),
+    {t:"✏️ Textos y botones", ir:mgEditor("[data-t]")}, {t:"🖼️ Logo y muñeco", ir:mgEditor('[data-img="logo"]')}, {t:"🎵 Música", ir:mgEditor("#mp3")},
+    {t:"🎨 Color principal", ir:mgEditor('[data-e="color"]')}, {t:"💬 Número de WhatsApp", ir:mgEditor('[data-e="wsp"]')}, {t:"📢 Cinta animada", ir:mgEditor('[data-e="cinta"]')},
+    {t:"💳 Métodos de pago", ir:mgEditor("[data-pagos]")}, {t:"🛠️ Lista de servicios", ir:mgEditor('[data-lista="servicios"]')},
+    fija("⬇️ Descargar copia de seguridad", "#bajar", "", "backup")];
+  return [];
+}
+function mgTodo(){
+  const lista = [...$("tabs").children].flatMap(b => {
+    const tab = b.dataset.tab, nombre = b.firstChild.textContent;
+    return [{t:nombre, d:"Sección del panel", ir:mgIr(tab, "#tabs")}, ...mgEntradas(tab).map(e => ({...e, d:e.d || nombre}))];
+  });
+  for (const l of listas) D[l.clave].forEach((t, i) => lista.push({t:`${t.modelo} ${detalle(t)}`, d:"Artículo · " + l.titulo, q:[t.codigo, t.imei, t.descripcion].join(" "), ir:() => mgProducto(l.clave, i)}));
+  base.forEach((b, i) => { const x = E.t[i] ?? b.x; lista.push({t:mgCorto(x), d:"Texto de la página (editar)", q:x, ir:mgEditor(`[data-t="${i}"]`)}); });
+  for (const [k, v] of Object.entries(E.etq)) lista.push({t:mgCorto(v), d:"Botón de la página (editar)", q:k, ir:mgEditor(`[data-b="${k}"]`)});
+  E.servicios.forEach(f => lista.push({t:mgCorto(f.slice(0, 2).join(" ")), d:"Servicio (editar)", q:f.join(" "), ir:mgEditor('[data-lista="servicios"]')}));
+  E.pagos.forEach(x => lista.push({t:mgCorto(x), d:"Método de pago (editar)", ir:mgEditor("[data-pagos]")}));
+  for (const b of document.querySelectorAll("[data-boton]")) lista.push({t:mgCorto(b.textContent), d:"Botón del inicio (ordenar o desactivar)", ir:mgIr("config", "#inicioCfg")});
+  for (const c of agenda) lista.push({t:mgCorto([c.nombre, c.telefono].filter(Boolean).join(" · ") || "Contacto"), d:"Contacto", q:Object.values(c).join(" "), ir:() => { pestana("contactos"); $("buscarContacto").value = c.telefono || c.nombre || ""; $("buscarContacto").dispatchEvent(new Event("input")); mgLuz($("listaContactos")); }});
+  for (const r of reportes) lista.push({t:mgCorto(r.texto), d:"Reporte", q:r.texto, ir:mgIr("reportes", "#listaReportes")});
+  return lista;
+}
+function mgPintar(caja, lista, vacio){
+  caja.textContent = "";
+  for (const e of lista) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = e.t;
+    if (e.d) { const s = document.createElement("small"); s.textContent = e.d; b.append(s); }
+    b.onclick = () => { mgCerrar(); e.ir(); };
+    caja.append(b);
+  }
+  if (!lista.length) { const p = document.createElement("p"); p.textContent = vacio; caja.append(p); }
+}
+let mgEspera, mgPestana;
+function mgCerrar(){ clearTimeout(mgEspera); $("mgMenu").hidden = $("mgRes").hidden = true; }
+function mgAbrir(b){
+  if (!clave) return;
+  clearTimeout(mgEspera);
+  const m = $("mgMenu");
+  mgPintar(m, mgEntradas(b.dataset.tab).map(e => ({...e, d:""})), "Sin opciones");
+  m.hidden = false; m.scrollTop = 0; mgPestana = b;
+  mgUbicar();
+}
+function mgUbicar(){
+  const m = $("mgMenu"), b = mgPestana.getBoundingClientRect();
+  // debajo de todas las pestañas, para no tapar la segunda fila en el celular
+  const r = {left:b.left, bottom:$("tabs").getBoundingClientRect().bottom - 8};
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
+  m.style.top = r.bottom + "px";
+  m.style.maxHeight = Math.max(160, innerHeight - r.bottom - 70) + "px";
+}
+const mgSoltar = () => { clearTimeout(mgEspera); mgEspera = setTimeout(() => $("mgMenu").hidden = true, 350); };
+for (const b of $("tabs").children) {
+  b.setAttribute("aria-haspopup", "true");
+  b.addEventListener("pointerenter", e => { if (e.pointerType == "mouse") mgAbrir(b); });
+  b.addEventListener("pointerleave", e => { if (e.pointerType == "mouse") mgSoltar(); });
+}
+$("mgMenu").addEventListener("pointerenter", () => clearTimeout(mgEspera));
+$("mgMenu").addEventListener("pointerleave", e => { if (e.pointerType == "mouse") mgSoltar(); });
+// en el celular no hay mouse: al tocar la pestaña se abre la sección y su menú
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) mgAbrir(b); });
+function mgBuscar(){
+  const palabras = mgNorm($("mgBuscar").value).split(/\s+/).filter(Boolean), r = $("mgRes");
+  if (!clave || !palabras.length) return r.hidden = true;
+  const hallados = mgTodo().filter(e => { const x = mgNorm(`${e.t} ${e.d || ""} ${e.q || ""}`); return palabras.every(p => x.includes(p)); });
+  mgPintar(r, hallados.slice(0, 30), "No encontré nada con esas palabras.");
+  if (hallados.length > 30) { const p = document.createElement("p"); p.textContent = `Hay ${hallados.length - 30} más: escribí otra palabra para afinar.`; r.append(p); }
+  r.hidden = false; r.scrollTop = 0;
+}
+$("mgBuscar").oninput = $("mgBuscar").onfocus = () => { $("mgMenu").hidden = true; mgBuscar(); };
+$("mgBuscar").onkeydown = e => { if (e.key == "Enter") { e.preventDefault(); $("mgRes").querySelector("button")?.click(); } };
+document.addEventListener("pointerdown", e => { if (!e.target.closest("#magico,#mgMenu,#tabs")) mgCerrar(); });
+document.addEventListener("keydown", e => { if (e.key == "Escape") mgCerrar(); });
+addEventListener("scroll", () => { if (!$("mgMenu").hidden) mgUbicar(); }, {passive:true});
+addEventListener("hashchange", mgCerrar);
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = cargar(); window.listo.then(traerDolar);
 </script>
 <script>
