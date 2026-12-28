@@ -185,7 +185,7 @@ footer p{margin:0 0 14px;line-height:2}
 #barraInf>a,#barraInf>button{flex:1 1 auto;white-space:nowrap}
 @media(max-width:420px){#barraInf>a,#barraInf>button{font-size:.66rem}}
 @media(max-width:340px){#barraInf>a,#barraInf>button{font-size:.6rem;padding-left:0;padding-right:0}}
-#servicio>h2,#propiosCaja>h3{box-sizing:border-box;width:100%;margin:26px 0 16px;padding:14px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);text-align:center;font-size:1.15rem}
+#retiro>h3,#servicio>h2,#propiosCaja>h3{box-sizing:border-box;width:100%;margin:26px 0 16px;padding:14px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);text-align:center;font-size:1.15rem}
 /* tarjetas parejas: misma altura, nombre de dos renglones y botones alineados abajo */
 .grilla .item.prod{align-self:stretch}
 .grilla .item.prod h3{min-height:2.6em}
@@ -548,7 +548,7 @@ function catalogo(){
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
     return l ? `<div id="${id}"><h3>${titulo}</h3><div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
-  $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Disponibles para retiro inmediato o envío", "retiro", "retiro");
+  $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Celulares disponibles para retiro inmediato del local", "retiro", "retiro");
   if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
   anotar();
   vista();
