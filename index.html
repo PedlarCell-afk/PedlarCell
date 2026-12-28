@@ -229,7 +229,9 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 #gTrabajos{border:1px solid #555;border-radius:10px;padding:8px 12px;display:grid;gap:8px}
 #gTrabajos label{display:flex;flex-direction:row;align-items:center;gap:10px}#gTrabajos input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}#gTrabajos .gOtro{width:100%;box-sizing:border-box;margin:0}
 .estrellas{color:#facc15;letter-spacing:1px}.resenas{margin-top:14px;display:grid;gap:8px}.nota{font-size:.85rem}
-#gremioList .item,.resenas{overflow-wrap:anywhere}
+#gremioList .item,.resenas,.item.local{overflow-wrap:anywhere}
+#localesList{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.item.local{display:flex;flex-direction:column;gap:6px;width:auto;max-width:none;min-width:0;height:auto;padding:14px}.item.local *{max-width:100%;box-sizing:border-box}.item.local p{margin:0}
+.item.local .fotoLocal{width:100%;height:160px;object-fit:cover;border-radius:8px}.item.local .horario{white-space:pre-line}.accionesLocal{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.accionesLocal .btn{flex:1 1 120px;text-align:center;margin:0}
 .nota span.estrellas,.preg span.estrellas{display:inline;font-size:1rem;line-height:1.2;margin:0;padding:0}.resenas .preg span.resp{display:block;font-size:.95rem;font-weight:400;line-height:1.4;margin:2px 0 0}
 .franja{margin:26px 0 16px!important;text-align:center}
 .franja summary{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);cursor:pointer;list-style:none}
@@ -277,6 +279,18 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 <label>Foto de tu trabajo o taller (opcional)<input id="gFoto" type="file" accept="image/*"></label>
 <small>Se publica tu nombre, trabajos, detalle, localidad y foto. Tu WhatsApp se abre cuando otro técnico toca «Escribir al técnico». <a href="privacidad.html">Política de privacidad</a>.</small>
 <button class="btn" type="submit" id="gEnviar">Enviar para revisión</button><p id="gMsg" role="status"></p></form></dialog>
+<dialog id="localDlg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Sumar mi local de repuestos</h3>
+<form id="localForm" class="alta"><label>Nombre del local<input name="nombre" minlength="2" maxlength="80" required></label>
+<label>Dirección<input name="direccion" minlength="3" maxlength="120" required placeholder="Calle y número"></label>
+<label>Localidad<input name="localidad" list="pueblos" maxlength="60" required placeholder="Ej.: Venado Tuerto"></label>
+<label>Teléfono (con característica)<input name="telefono" type="tel" maxlength="30" required></label>
+<label>WhatsApp (opcional)<input name="whatsapp" type="tel" maxlength="30"></label>
+<label>Horarios (opcional)<textarea name="horario" rows="3" maxlength="200" placeholder="Ej.: Lunes a viernes 9 a 12 y 16 a 20. Sábados 9 a 13."></textarea></label>
+<label>Página web o Instagram (opcional)<input name="web" maxlength="150" placeholder="www.milocal.com o @milocal"></label>
+<label>¿Qué repuestos venden?<textarea name="descripcion" rows="3" minlength="10" maxlength="600" required></textarea></label>
+<label>Foto del local o logo (opcional)<input id="lFoto" type="file" accept="image/*"></label>
+<small>Todos estos datos se publican. Cargá solo un local tuyo o que representes. <a href="privacidad.html">Política de privacidad</a>.</small>
+<button class="btn" type="submit" id="lEnviar">Enviar para revisión</button><p id="lMsg" role="status"></p></form></dialog>
 <dialog id="reportar" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Reportar un problema</h3><p>Contanos qué pasó y lo revisamos.</p>
 <form id="repForm" class="alta"><label>¿Qué querés reportar?<select id="rTipo"><option value="error">Algo no funciona o da error</option><option value="queja">Una queja</option><option value="sugerencia">Una sugerencia</option></select></label><label>Contanos qué pasó<textarea id="rTexto" rows="4" minlength="5" maxlength="1000" required placeholder="Ej.: toqué «Enviar para revisión» y no pasó nada"></textarea></label><label>Tu nombre (opcional)<input id="rNombre" maxlength="80"></label><label>WhatsApp, si querés que te respondamos (opcional)<input id="rTel" type="tel" maxlength="30"></label><p><small>No escribas claves ni datos de tarjetas. Ver <a href="privacidad.html" target="_blank">Política de privacidad</a>.</small></p><button class="btn" id="rEnviar">Enviar reporte</button><p id="rMsg" role="status"></p></form></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
@@ -342,7 +356,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
   <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     </div></details></div>
-  <div data-pane="repuestos" hidden><details class="caja" id="cajaTecnicos"><summary>🔧 Técnicos registrados (<span id="nTecnicos">0</span>)</summary><div id="listaTecnicos" class="alta"></div></details><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
+  <div data-pane="repuestos" hidden><details class="caja" id="cajaTecnicos"><summary>🔧 Técnicos registrados (<span id="nTecnicos">0</span>)</summary><div id="listaTecnicos" class="alta"></div></details><div id="adminLocales" class="alta"></div><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
@@ -420,6 +434,10 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
     <p>Técnicos que hacen trabajos para otros técnicos: placa, soldadura, imagen, módulos y pin de carga.</p>
     <p><button class="btn" type="button" id="abrirGremio">➕ Ofrecer mis trabajos</button></p>
     <div class="grilla" id="gremioList"></div></div>
+  <div id="locales"><h3 class="titulo-gremio">🏪 Locales de venta de repuestos</h3>
+    <p>Comercios que venden repuestos, con su dirección, horarios y contacto.</p>
+    <p><button class="btn" type="button" id="abrirLocal">➕ Sumar mi local</button></p>
+    <div class="grilla" id="localesList"></div></div>
 </section>
 
 <section id="servicio">
@@ -1565,7 +1583,34 @@ function pintarGremio(esMia){
   $("gremioList").innerHTML = l.map(x => `<article class="item prod" data-abrir="${x.id}">${esMia(x) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fotoDe(x)}<h3><button type="button">${esc(x.titulo)}</button></h3>${notaDe(x.id)}<p><strong>${esc(x.incluye)}</strong></p>${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}<p><small>${esc(String(x.descripcion || "").slice(0, 110))}${String(x.descripcion || "").length > 110 ? "…" : ""}</small></p><button type="button" class="btn">Ver y contactar</button></article>`).join("")
     || `<p class="vacio" style="grid-column:1/-1">${todos.length ? `No hay técnicos para «${esc(q)}».` : "Todavía no hay técnicos publicados. Sé el primero."}</p>`;
 }
+// Locales de venta de repuestos: ficha de contacto, se ve cuando el dueño la aprueba
+let locales = [];
+async function cargarLocales(){
+  const r = await api("locales?select=*&order=nombre.asc&limit=300");
+  if (!r.error) locales = r.data || [];
+}
+// solo direcciones http(s); "@usuario" es Instagram
+const enlaceWeb = v => { v = String(v || "").trim(); if (!v) return ""; if (v.startsWith("@")) return "https://www.instagram.com/" + encodeURIComponent(v.slice(1)); if (/^https?:\/\//i.test(v)) return v; return /^[^\s:\/]+\.[^\s:]+$/.test(v) ? "https://" + v : ""; };
+function fichaLocal(l){
+  const mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent([l.nombre, l.direccion, l.localidad].join(", ")), web = enlaceWeb(l.web);
+  const boton = (href, texto, clase) => `<a class="btn ${clase || "linea"}" data-otro target="_blank" rel="noopener" href="${esc(href)}">${texto}</a>`;
+  return `${l.foto ? `<img class="fotoLocal" src="${esc(l.foto)}" alt="" loading="lazy">` : ""}<h3>${esc(l.nombre)}</h3><p><small>Venta de repuestos</small></p>
+  <p>📍 ${esc(l.direccion)}, ${esc(l.localidad)}</p><p>📞 ${esc(l.telefono)}</p>${l.horario ? `<p class="horario">🕒 ${esc(l.horario)}</p>` : ""}<p><small>${esc(l.descripcion)}</small></p>
+  <div class="accionesLocal"><a class="btn" href="tel:${esc(String(l.telefono).replace(/[^\d+]/g,""))}">📞 Llamar</a>${l.whatsapp ? boton("https://wa.me/" + numeroWsp(l.whatsapp), "WhatsApp", "wsp") : ""}${boton(mapa, "🗺️ Cómo llegar")}${web ? boton(web, "🌐 Web") : ""}</div>`;
+}
+function pintarLocales(){
+  const mia = sinTildes($("miLocalidad").value), esMia = l => !!mia && sinTildes(l.localidad) == mia, q = $("buscarRep").value.trim();
+  const todos = locales.filter(l => l.aprobado).sort((a,b) => esMia(b) - esMia(a));
+  const lista = todos.filter(l => coincide(q, [l.nombre, l.descripcion, l.direccion, l.localidad]));
+  $("localesList").innerHTML = lista.map(l => `<article class="item local">${esMia(l) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fichaLocal(l)}</article>`).join("")
+    || `<p class="vacio" style="grid-column:1/-1">${todos.length ? `No hay locales para «${esc(q)}».` : "Todavía no hay locales publicados. Sumá el tuyo."}</p>`;
+  if (!clave) return $("adminLocales").innerHTML = "";
+  const fila = l => `<article class="item local">${fichaLocal(l)}${l.aprobado ? "" : `<button class="btn" type="button" data-local-ok="${l.id}">✅ Aprobar local</button>`}<button class="btn linea" type="button" data-local-no="${l.id}">Eliminar</button></article>`;
+  const pend = locales.filter(l => !l.aprobado), pub = locales.filter(l => l.aprobado);
+  $("adminLocales").innerHTML = `<h3>🏪 Locales para aprobar (${pend.length})</h3>${pend.map(fila).join("") || "<p>No hay locales pendientes.</p>"}${pub.length ? `<details><summary>Locales publicados (${pub.length})</summary>${pub.map(fila).join("")}</details>` : ""}`;
+}
 function pintarItems(){
+  pintarLocales();
   const mia = sinTildes($("miLocalidad").value), lista = vigentes().filter(x => !deTecnicos(x)), esMia = x => !!mia && sinTildes(x.localidad) == mia;
   lista.sort((a,b) => esMia(b) - esMia(a));
   const hay = lista.filter(esMia).length;
@@ -1733,7 +1778,7 @@ function resumen(){
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
   contactos(); estadisticas(); pintarReportes(); pintarBloqueados();
   marcar({reportes:pendientesRep().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
-  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos y técnicos para aprobar", "repuestos", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
+  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos y técnicos para aprobar", "repuestos", 1)}${tarjeta(locales.filter(l => !l.aprobado).length, "Locales para aprobar", "repuestos", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
 // Notificaciones: productos nuevos del local y de la Comunidad Market Place
 let desde = 0;
@@ -1763,7 +1808,7 @@ async function cargarItems(){
   const {data, error} = await pedirItems("?select=" + columnas + "&order=created_at.desc");
   if (error && clave && error.startsWith("401")) { cerrarSesion("La sesión venció. Volvé a ingresar."); return cargarItems(); }
   if (error) { console.error("Supabase select items:", error); $("marketLista").innerHTML = $("repList").innerHTML = "<p>No se pudieron cargar las publicaciones.</p>"; return; }
-  items = data.filter(x => !borrando.has("items" + x.id)); await cargarPreguntas(); await cargarResenas(); preguntas = preguntas.filter(q => !borrando.has("preguntas" + q.id)); pintarItems();
+  items = data.filter(x => !borrando.has("items" + x.id)); await cargarPreguntas(); await cargarResenas(); await cargarLocales(); preguntas = preguntas.filter(q => !borrando.has("preguntas" + q.id)); pintarItems();
 }
 const firma = l => JSON.stringify(l.map(x => [x.id, x.publicado_at, x.aprobado, x.aviso_vendido, x.revisado]));
 let revisando = false;
@@ -2010,6 +2055,32 @@ document.addEventListener("submit", async e => {
   else { f.reset(); msg.textContent = "✅ Recibida. Se va a ver cuando Pedlar Cell la apruebe."; }
   b.disabled = false;
 });
+$("abrirLocal").onclick = () => { $("lMsg").textContent = ""; $("localDlg").showModal(); };
+$("localForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = e.target, d = Object.fromEntries([...new FormData(f)].filter(([k]) => k != "lFoto").map(([k,v]) => [k, String(v).trim()]));
+  $("lMsg").className = "";
+  if (d.telefono.replace(/\D/g,"").length < 8) return $("lMsg").textContent = "Escribí el teléfono con característica.";
+  if (d.whatsapp && d.whatsapp.replace(/\D/g,"").length < 8) return $("lMsg").textContent = "Revisá el WhatsApp, con característica.";
+  if (d.web && !enlaceWeb(d.web)) return $("lMsg").textContent = "Revisá la página web o escribí tu Instagram como @nombre.";
+  $("lEnviar").disabled = true; $("lMsg").textContent = "Enviando…";
+  try {
+    d.foto = $("lFoto").files[0] ? await achicar($("lFoto").files[0]) : null;
+    const {error} = await api("locales", {method:"POST", body:JSON.stringify(d)});
+    if (error) throw new Error(error);
+    f.reset(); $("lMsg").className = "ok"; $("lMsg").textContent = "✅ Recibido. Se va a ver cuando Pedlar Cell lo apruebe.";
+  } catch (err) { console.error("Supabase insert locales:", err); $("lMsg").textContent = "❌ No se pudo enviar. Probá de nuevo o escribinos por WhatsApp."; }
+  $("lEnviar").disabled = false;
+};
+$("adminLocales").onclick = async e => {
+  const b = e.target.closest("[data-local-ok], [data-local-no]"); if (!b) return;
+  const borrar = !b.dataset.localOk, id = b.dataset.localOk || b.dataset.localNo;
+  if (borrar && !confirm("¿Eliminar este local? No se puede recuperar.")) return;
+  b.disabled = true;
+  const {error} = await api("locales?id=eq." + Number(id), borrar ? {method:"DELETE"} : {method:"PATCH", body:JSON.stringify({aprobado:true})});
+  if (error) { b.disabled = false; return alert("No se pudo guardar. Probá de nuevo."); }
+  await cargarItems();
+};
 $("adminResenas").onclick = async e => {
   const b = e.target.closest("[data-resena-ok], [data-resena-no]"); if (!b) return;
   const borrar = !b.dataset.resenaOk, id = b.dataset.resenaOk || b.dataset.resenaNo;
