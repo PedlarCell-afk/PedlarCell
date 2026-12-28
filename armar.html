@@ -156,8 +156,9 @@ function cuentas(){const l=lineas(), n=l.filter(acc).reduce((s,x)=>s+x.p*x.c,0),
   const usaQR=qr>desc; return {n,pct,sub,desc:usaQR?qr:desc,etiqueta:usaQR?`Descuento ${QR.pct}% con QR de Mercado Pago`:`Descuento ${pct}% en accesorios`,usaQR,regalo,items:l.reduce((s,x)=>s+x.c,0)};}
 const puestos=()=>new Set(lineas().map(x=>x.cat));
 const apodo=()=>$("apodo").value.trim()||modelos[av].n;
-function ir(p){for(const s of ["p1","p2","p3","p4"])$(s).hidden=s!=p; $("barra").hidden=p!="p3"; $("reiniciar").hidden=p=="p1"; pintar(); scrollTo(0,0);}
-function frase(){const q=puestos(), k=cuentas(); if(!k.items)return "¡Hola! Tocá un producto y mirá cómo me queda 👋"; if(q.has("telefonos")&&!q.has("fundas"))return "Lindo celu. ¿Le sumamos una funda para cuidarlo?"; if(q.has("telefonos")&&!q.has("cargadores"))return "¿Y un cargador para que no te quedes sin batería?"; if(!NIVEL.length)return "¡Me queda bárbaro! 🔥"; const t=NIVEL.at(-1)[1]; if(k.pct<t)return "¡Me queda bárbaro! Sumá accesorios y sube el descuento 🔥"; return `¡Nivel máximo! ${t}% en accesorios 🏆`;}
+let paso="";
+function ir(p,desdeAtras){ if(!desdeAtras&&p!=paso) history[paso?"pushState":"replaceState"]({p},""); paso=p;for(const s of ["p1","p2","p3","p4"])$(s).hidden=s!=p; $("barra").hidden=p!="p3"; $("reiniciar").hidden=p=="p1"; pintar(); scrollTo(0,0);}
+function frase(){const q=puestos(), k=cuentas(); if(!k.items)return "¡Hola! Tocá un producto y mirá cómo me queda 👋"; if(q.has("telefonos")&&!q.has("fundas")&&CATS.some(c=>c[0]=="fundas"))return "Lindo celu. ¿Le sumamos una funda para cuidarlo?"; if(q.has("telefonos")&&!q.has("cargadores")&&CATS.some(c=>c[0]=="cargadores"))return "¿Y un cargador para que no te quedes sin batería?"; if(!NIVEL.length)return "¡Me queda bárbaro! 🔥"; const t=NIVEL.at(-1)[1]; if(k.pct<t)return "¡Me queda bárbaro! Sumá accesorios y sube el descuento 🔥"; return `¡Nivel máximo! ${t}% en accesorios 🏆`;}
 const icono=c=>CATS.find(x=>x[0]==c)[1].split(" ")[0];
 let ultimo="";
 function mochila(){
@@ -245,6 +246,8 @@ $("cambiar").onclick=()=>ir("p2");
 $("reiniciar").onclick=()=>{carro=new Map(); ropaMia={}; clima="auto"; ir("p1");};
 $("ver").onclick=()=>{$("nombre2").value=$("nombre").value; $("apellido2").value=$("apellido").value; $("falta").textContent=""; ir("p4");};
 $("qr").onchange=()=>pintar();
+addEventListener("popstate",e=>{if(e.state?.p)ir(e.state.p,true);});
+for(const c of ["nombre","apellido"]) $(c+"2").addEventListener("input",()=>$(c).value=$(c+"2").value);
 $("volver").onclick=()=>ir("p3");
 document.addEventListener("click",e=>{const t=e.target.closest("[data-clima],[data-top],[data-pant],[data-cat],[data-add],[data-q]"); if(!t)return; const d=t.dataset;
   if(d.clima){clima=d.clima; ropaMia={};} if(d.top)ropaMia.top=d.top; if(d.pant)ropaMia.pant=d.pant; if(d.cat)cat=d.cat;
