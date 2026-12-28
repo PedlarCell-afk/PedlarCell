@@ -211,7 +211,7 @@ function preparar(D){
 }
 // ---- editor del personaje: cada uno guarda sus propios cambios en este teléfono
 const AVATAR="pedlarAvatar";
-let edits={}, fondo="ropa", estilo="liso", miFrase="";
+let edits={}, fondo="ropa", estilo="liso", miFrase="", anios="15";
 const TALLAS=[.82,.88,.94,1,1.07,1.14,1.2,1.27,1.34,1.42];
 const PIELES=[["#f7d5bc","#e0ac8c"],["#f1c7a5","#d99f7a"],["#d99a6c","#b97a4e"],["#a66a43","#87502e"],["#6e4128","#55311d"],["#fbe3d2","#e8bda2"],["#e8b48a","#c99268"],["#c28457","#a1683f"],["#8a5433","#6c3f25"],["#4f2e1c","#3b2113"]];
 const PELOS=["#14100d","#4a2412","#8a5a2b","#d9b36a","#a8361f","#b9bdc4","#2b6ca3","#d63b8a","#7b3fb5","#2f8f57"], ROPAS=["#c8101e","#f2f2f2","#17171c","#facc15","#1f4f8f","#2f8f57","#d63b8a","#7b3fb5","#ea580c","#7fa9dc"];
@@ -269,8 +269,8 @@ function pintarEditor(){
   $("opciones").innerHTML=`<div id="partes">${partes.map(([c,t])=>`<button type="button" data-parte="${c}" aria-expanded="${parte==c}">${t}</button>`).join("")}</div>`+OPCIONES.filter(o=>suya.includes(o[0])&&(!o[4]||o[4]==quien)&&!oculto(o[0])).map(([k,t,tipo,vals])=>`<div class="grupo"><b>${t}</b><div>${vals.map(([v,c])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${actual(k)==v}" ${tipo=="color"?`class="tono" style="background:${c||"transparent"}" aria-label="${t}: ${c?"color":"sin"}"`:""}>${tipo=="texto"?c:c?"":"✕"}</button>`).join("")}</div></div>`).join("")
     +(parte!="tarjeta"?"":`${menuFondos()}<label>💬 Escribí en la foto (opcional)<input id="frase" maxlength="60" placeholder="Ej.: Amo mi celu nuevo ❤️" value="${esc(miFrase)}"></label><div class="grupo"><div>${IDEAS.map(t=>`<button type="button" data-idea="${t}">${t}</button>`).join("")}<button type="button" data-idea="">✕ Sin globo</button></div></div>`);
 }
-function guardarAvatar(){ try{localStorage.setItem(AVATAR,JSON.stringify({av,edits,fondo,estilo,frase:miFrase}));}catch(e){} }
-function cargarAvatar(){ try{const g=JSON.parse(localStorage.getItem(AVATAR)); if(g){av=modelos[g.av]?g.av:0; edits=g.edits||{}; for(const e of Object.values(edits))if(e.talla!=null){e.cont=String([0,3,6,9][e.talla]); delete e.talla;} fondo=g.fondo&&g.fondo!="#7a0c16"?g.fondo:"ropa"; estilo=g.estilo||"liso"; miFrase=g.frase||"";}}catch(e){} }
+function guardarAvatar(){ try{localStorage.setItem(AVATAR,JSON.stringify({av,edits,fondo,estilo,frase:miFrase,anios}));}catch(e){} }
+function cargarAvatar(){ try{const g=JSON.parse(localStorage.getItem(AVATAR)); if(g){av=modelos[g.av]?g.av:0; edits=g.edits||{}; for(const e of Object.values(edits))if(e.talla!=null){e.cont=String([0,3,6,9][e.talla]); delete e.talla;} fondo=g.fondo&&g.fondo!="#7a0c16"?g.fondo:"ropa"; estilo=g.estilo||"liso"; miFrase=g.frase||""; anios=g.anios??"15";}}catch(e){} }
 function miniatura(i){ const b=$("lista").children[i]; if(b)b.innerHTML=figura(i,new Set(),true,false)+modelos[i].n; }
 function cambio(){ guardarAvatar(); mostrarElegido(); miniatura(av); if(!$("editor").hidden)pintarEditor(); }
 let modo="", av=0, conAv=true, cat="telefonos", clima="auto", ropaMia={}, carro=new Map();
@@ -387,7 +387,10 @@ function adornos(x){ x.save(); x.fillStyle="#fff"; x.strokeStyle="#fff"; let n=7
   if(estilo=="burbujas"){x.lineWidth=5; for(let i=0;i<60;i++){x.globalAlpha=.12+azar()*.2; x.beginPath(); x.arc(azar()*1080,azar()*1350,12+azar()*55,0,7); x.stroke();}}
   x.restore(); }
 // fondos animados: se mueven en la vista previa; la foto descargada los toma quietos
-const ANIMADOS=[["a-nieve","❄️ Nieve","#1b3a63","#8fb4d9"],["a-confeti","🎊 Fiesta","#3b1466","#12091f"],["a-corazones","💗 Corazones","#8e1c4f","#2a0a1c"],["a-burbujas","🫧 Burbujas","#0a7ea4","#062a3f"],["a-estrellas","🌠 Estrellas","#101a45","#05060f"],["a-fuegos","🎆 Fuegos","#14163a","#05060f"],["a-lluvia","🌧️ Lluvia","#3c4a5e","#141a24"],["a-globos","🎈 Globos","#5bb3e0","#cdeaf7"],["a-hojas","🍂 Hojas","#c2702a","#4a2410"],["a-musica","🎵 Música","#4c1d6e","#140a24"],["a-luciernagas","✨ Luciérnagas","#12402a","#06130d"],["a-disco","🪩 Disco","#7a0c5c","#12061a"]];
+const ANIMADOS=[["a-nieve","❄️ Nieve","#1b3a63","#8fb4d9"],["a-confeti","🎊 Fiesta","#3b1466","#12091f"],["a-corazones","💗 Corazones","#8e1c4f","#2a0a1c"],["a-burbujas","🫧 Burbujas","#0a7ea4","#062a3f"],["a-estrellas","🌠 Estrellas","#101a45","#05060f"],["a-fuegos","🎆 Fuegos","#14163a","#05060f"],["a-lluvia","🌧️ Lluvia","#3c4a5e","#141a24"],["a-globos","🎈 Globos","#5bb3e0","#cdeaf7"],["a-hojas","🍂 Hojas","#c2702a","#4a2410"],["a-musica","🎵 Música","#4c1d6e","#140a24"],["a-luciernagas","✨ Luciérnagas","#12402a","#06130d"],["a-disco","🪩 Disco","#7a0c5c","#12061a"],
+  ["c-rosa","🌸 Rosa","#ff7eb6","#8e1c5a"],["c-celeste","🩵 Celeste","#4fb8ea","#14315e"],["c-dorado","👑 Dorado","#8a6a12","#141008"],["c-fiesta","🎉 Fiesta","#6d28d9","#1a0b33"]];
+const esCumple=()=>estilo.startsWith("c-");
+const textoCumple=()=>!anios?"¡Feliz cumple!":anios=="1"?"¡Feliz 1 añito!":`¡Felices ${anios}!`;
 const esAnim=()=>ANIMADOS.some(a=>a[0]==estilo);
 function animado(x,id,t){
   const [,,arriba,abajo]=ANIMADOS.find(a=>a[0]==id);
@@ -409,6 +412,10 @@ function animado(x,id,t){
   if(id=="a-musica")for(let i=0;i<34;i++){const tam=44+az()*60; x.globalAlpha=.35+az()*.5; x.fillStyle=TINTAS[i%6]; x.font=`${tam}px serif`; x.fillText(["♪","♫","♬"][i%3], az()*1080+Math.sin(t*2+i)*35, 1400-vuelta(az()*1450+t*(65+az()*60),1450));}
   if(id=="a-luciernagas")for(let i=0;i<60;i++){const a=az()*1080+Math.sin(t*.8+i)*70, b=az()*1350+Math.cos(t*.6+i*2)*60, o=Math.abs(Math.sin(t*1.7+i)); punto(a,b,18,"#e9ff70",o*.2); punto(a,b,5,"#faffc4",.3+o*.7);}
   if(id=="a-disco"){for(let i=0;i<14;i++){const q=i/14*6.283+t*.4; x.globalAlpha=.2; x.fillStyle=TINTAS[i%6]; x.beginPath(); x.moveTo(540,-40); x.arc(540,-40,1600,q,q+.2); x.fill();} for(let i=0;i<70;i++)punto(az()*1080,az()*1350,3+az()*7,TINTAS[i%6],.2+.7*Math.abs(Math.sin(t*3+i)));}
+  if(id.startsWith("c-")){ const c=id=="c-rosa"?["#ffffff","#ffd1e6","#ff4d94","#ffd23f"]:id=="c-celeste"?["#ffffff","#bfe9ff","#2f7fd1","#ffd23f"]:id=="c-dorado"?["#ffd700","#fff3b0","#c9a227","#ffffff"]:TINTAS;
+    for(let i=0;i<10;i++){const a=(i%2?930:150)+Math.sin(t+i)*60+(az()-.5)*120, b=1500-vuelta(az()*1600+t*(45+az()*50),1600), r=40+az()*26; x.globalAlpha=.92; x.fillStyle=c[i%c.length]; x.beginPath(); x.ellipse(a,b,r,r*1.22,0,0,7); x.fill(); x.strokeStyle="#ffffff88"; x.lineWidth=2; x.beginPath(); x.moveTo(a,b+r*1.22); x.quadraticCurveTo(a+18,b+r*1.22+45,a-4,b+r*1.22+95); x.stroke();}
+    for(let i=0;i<80;i++){x.save(); x.translate(az()*1080+Math.sin(t*2+i)*30, vuelta(az()*1400+t*(90+az()*100),1400)-25); x.rotate(t*3+i); x.globalAlpha=.85; x.fillStyle=c[i%c.length]; x.fillRect(-11,-5,22,10); x.restore();}
+    signo("🎂",170,1070,170); signo("🎁",915,1080,140); }
   x.globalAlpha=1; const s_=x.createLinearGradient(0,1080,0,1350); s_.addColorStop(0,"rgba(0,0,0,0)"); s_.addColorStop(1,"rgba(0,0,0,.6)"); x.fillStyle=s_; x.fillRect(0,1080,1080,270); // para que se lean el nombre y la dirección
   x.restore(); }
 const chicosAnim={}; // imagen chica de cada fondo animado para el menú
@@ -422,7 +429,8 @@ const COLORES_FONDO=["#7a0c16","#be123c","#e10312","#9d174d","#d63b8a","#4c1d6e"
 function menuFondos(){
   const marcado=c=>fondo==c&&estilo!="clasico"&&!esPaisaje()&&!esAnim();
   const tarjetas=(lista,img)=>`<div id="paisajes">${lista.map(([v,t])=>`<button type="button" data-estilo="${v}" aria-pressed="${estilo==v}"><img src="${img(v)}" alt="">${t}</button>`).join("")}</div>`;
-  const grupos=[["anim","✨ Animados",()=>tarjetas(ANIMADOS,chicoAnim)],
+  const grupos=[["cumple","🎂 Cumpleaños",()=>`<label>¿Cuántos años cumple?<input id="anios" inputmode="numeric" maxlength="3" placeholder="Ej.: 15" value="${anios}"></label><div>${["1","5","10","15","18","30","40","50"].map(n=>`<button type="button" data-anios="${n}" aria-pressed="${esCumple()&&anios==n}">${n}</button>`).join("")}</div>`+tarjetas(ANIMADOS.filter(a=>a[0].startsWith("c-")),chicoAnim)],
+    ["anim","✨ Animados",()=>tarjetas(ANIMADOS.filter(a=>a[0].startsWith("a-")),chicoAnim)],
     ["color","🎨 Color básico",()=>`<div><button type="button" data-estilo="clasico" aria-pressed="${estilo=="clasico"}">🟥 Clásico</button><button type="button" data-fondo="ropa" aria-pressed="${marcado("ropa")}">👕 Como la ropa</button>${COLORES_FONDO.map((c,i)=>`<button type="button" class="tono" data-fondo="${c}" style="background:${c}" aria-pressed="${marcado(c)}" aria-label="Color de fondo ${i+1}"></button>`).join("")}</div>`],
     ["paisaje","🏞️ Paisajes",()=>tarjetas(PAISAJES,chico)],
     ["diseno","🎊 Diseños",()=>`<div>${[["liso","Liso"],["luces","✨ Luces"],["noche","🌙 Estrellas"],["rayas","〰️ Rayas"],["confeti","🎊 Confeti"],["corazones","❤️ Corazones"],["lunares","⚪ Lunares"],["rayos","☀️ Rayos"],["ondas","🌊 Ondas"],["burbujas","🫧 Burbujas"]].map(([v,t])=>`<button type="button" data-estilo="${v}" aria-pressed="${estilo==v}">${t}</button>`).join("")}</div>`]];
@@ -441,7 +449,7 @@ function globo(x,texto){ if(!texto)return; x.save(); x.font="600 42px system-ui,
   for(let p of texto.split(/\s+/)){ const junto=l?l+" "+p:p; if(x.measureText(junto).width<=max){l=junto; continue;} if(l)lineas.push(l); l="";
     for(const c of p){ if(x.measureText(l+c).width>max){lineas.push(l); l="";} l+=c; } }
   if(l)lineas.push(l);
-  const w=Math.max(150,...lineas.map(t=>x.measureText(t).width))+56, h=lineas.length*54+44, cx=250, a=cx-w/2, b=260;
+  const w=Math.max(150,...lineas.map(t=>x.measureText(t).width))+56, h=lineas.length*54+44, cx=250, a=cx-w/2, b=esCumple()?330:260;
   x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=24; x.fillStyle="#fff";
   x.beginPath(); x.moveTo(a+w-70,b+h-4); x.lineTo(468,Math.max(b+h+44,420)); x.lineTo(a+w-24,b+h-30); x.fill();
   x.beginPath(); x.roundRect?x.roundRect(a,b,w,h,34):x.rect(a,b,w,h); x.fill();
@@ -458,7 +466,8 @@ async function lienzo(k,soloFrente){
   if(!soloFrente)fondoTarjeta(x,2.5);
   if(estilo=="clasico"){x.strokeStyle="#e10312"; x.lineWidth=20; x.strokeRect(10,10,1060,1330);}
   neon(x,k); x.textBaseline="middle";
-  x.drawImage(fig,290,200,500,979);
+  if(esCumple()){ x.drawImage(fig,324,292,432,846); x.save(); x.textAlign="center"; x.font="100px Nombre, Georgia, serif"; x.lineJoin="round"; x.lineWidth=14; x.strokeStyle="rgba(0,0,0,.6)"; x.strokeText(textoCumple(),540,252,960); x.fillStyle="#ffe27a"; x.fillText(textoCumple(),540,252,960); x.restore(); }
+  else x.drawImage(fig,290,200,500,979);
   // marca de agua suave, por encima del personaje
   x.save(); x.globalAlpha=.055; /* sin pisar el título ni la dirección */ x.fillStyle="#fff"; x.font="900 44px system-ui,Arial"; x.textAlign="center"; x.translate(540,690); x.rotate(-Math.PI/7);
   for(let f=-2;f<=2;f++) for(const c of [-1,0,1]) { const px=c*470+(f%2)*235, y=690-.434*px+.901*f*200; if(y>330&&y<1180)x.fillText("PEDLAR CELL",px,f*200); } // solo palabras enteras, lejos del título y la dirección
@@ -542,14 +551,14 @@ $("lista").onclick=e=>{const b=e.target.closest("[data-av]"); if(!b)return; eleg
 const abrirEditor=si=>{ $("editor").hidden=!si; $("editar").setAttribute("aria-expanded",si); $("p2").classList.toggle("editando",si); muestra(); if(si){pintarEditor(); $("visor").scrollIntoView({block:"start",behavior:"smooth"});} };
 $("editar").onclick=()=>abrirEditor($("editor").hidden);
 $("listo").onclick=()=>{abrirEditor(false); $("visor").scrollIntoView({block:"start"});};
-$("original").onclick=()=>{delete edits[av]; ropaMia={}; fondo="ropa"; estilo="liso"; miFrase=""; cambio();};
+$("original").onclick=()=>{delete edits[av]; ropaMia={}; fondo="ropa"; estilo="liso"; miFrase=""; anios="15"; cambio();};
 $("azar").onclick=()=>{ const e={}, al=a=>a[Math.floor(Math.random()*a.length)], quien=modelos[av].f?"mujer":"hombre"; for(const [k,,,v,q] of OPCIONES) if(!q||q==quien)e[k]=al(v)[0]; edits[av]=e; ropaMia={}; cambio(); };
 $("opciones").onclick=ev=>{const b=ev.target.closest("button"); if(!b)return; const d=b.dataset;
   if(d.parte){parte=parte==d.parte?"":d.parte; pintarEditor(); muestra(); return;}
   if(d.sub){sub=sub==d.sub?"":d.sub; pintarEditor(); return;}
-  if(d.idea!=null){miFrase=d.idea;} else if(d.fondo){fondo=d.fondo; if(estilo=="clasico"||esPaisaje()||esAnim())estilo="liso";} else if(d.estilo){estilo=d.estilo;} else { const e=edits[av]||={}; e[d.k]=d.k=="piel"?+d.v:d.v; if(d.k=="top")delete ropaMia.top; if(d.k=="pant")delete ropaMia.pant; if(d.k=="gorra"&&!SOMBREROS[actual("gorro")])e.gorro="gorra"; if(d.k=="marco"&&actual("lentes")=="no")e.lentes="ver"; }
+  if(d.anios){anios=d.anios; if(!esCumple())estilo="c-fiesta";} else if(d.idea!=null){miFrase=d.idea;} else if(d.fondo){fondo=d.fondo; if(estilo=="clasico"||esPaisaje()||esAnim())estilo="liso";} else if(d.estilo){estilo=d.estilo;} else { const e=edits[av]||={}; e[d.k]=d.k=="piel"?+d.v:d.v; if(d.k=="top")delete ropaMia.top; if(d.k=="pant")delete ropaMia.pant; if(d.k=="gorra"&&!SOMBREROS[actual("gorro")])e.gorro="gorra"; if(d.k=="marco"&&actual("lentes")=="no")e.lentes="ver"; }
   cambio(); };
-$("opciones").oninput=ev=>{if(ev.target.id=="frase"){miFrase=ev.target.value; guardarAvatar(); muestra();}};
+$("opciones").oninput=ev=>{if(ev.target.id=="anios"){anios=ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,3); if(!esCumple())estilo="c-fiesta"; guardarAvatar(); muestra(); return;} if(ev.target.id=="frase"){miFrase=ev.target.value; guardarAvatar(); muestra();}};
 $("antes").onclick=()=>elegir(av-1); $("despues").onclick=()=>elegir(av+1);
 // también se cambia deslizando el dedo
 let dedoX=null;
