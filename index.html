@@ -198,6 +198,13 @@ footer p{margin:0 0 14px;line-height:2}
 #market>p:first-of-type{display:flex;flex-wrap:wrap;gap:10px}
 #market>p:first-of-type .btn{margin:0}
 @media(max-width:700px){#market>p:first-of-type .btn{flex:1 1 100%}}
+/* al pasar por encima, el cajón se agranda y muestra el texto completo */
+#rubros .item,.grilla .item.prod{overflow-wrap:break-word}
+#rubros .item{transition:transform .2s,box-shadow .2s}
+@media(hover:hover){
+#rubros .item:hover{transform:scale(1.06);position:relative;z-index:2;box-shadow:0 10px 26px #000a,0 0 0 2px var(--rojo)}
+.grilla .item.prod:hover h3{-webkit-line-clamp:unset;overflow:visible}
+}
 </style>
 </head>
 <body>
