@@ -290,8 +290,8 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
     
     <a class="btn linea" href="#servicio" data-boton="servicio">Ver servicios</a>
     <button class="btn linea" type="button" id="abrirCotizar" data-fijo data-boton="cotizar">Cotizar mi equipo</button>
-    <a class="btn linea" href="#market" data-fijo style="background:#facc15;border-color:#facc15;color:#000" data-boton="market">Market Place</a>
-    <a class="btn linea" data-fijo href="#repuestos" data-boton="repuestos">Técnicos (Repuestos)</a>
+    <a class="btn linea" href="#market" data-fijo style="background:#facc15;border-color:#facc15;color:#000" data-boton="market">Comunidad Market Place</a>
+    <a class="btn linea" data-fijo href="#repuestos" data-boton="repuestos">Comunidad Técnicos (Repuestos)</a>
     <a class="btn linea" data-fijo data-otro target="_blank" rel="noopener" href="https://wa.me/5493462306001?text=Hola%20Dojo%2C%20quiero%20acordar%20una%20reuni%C3%B3n%20por%20el%20sistema%20de%20gesti%C3%B3n%20de%20reparaciones" data-boton="gestion">Sistema de gestión de reparaciones</a>
   </div>
   <p data-fijo><a href="terminos.html#arrepentimiento" style="font-size:.8rem;text-decoration:underline">BOTÓN DE ARREPENTIMIENTO</a></p>
@@ -317,7 +317,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
   </nav>
   <p id="iMsg" role="status"></p>
   <div data-pane="resumen"><div id="resumen"></div></div>
-  <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
+  <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     </div></details></div>
   <div data-pane="repuestos" hidden><div id="adminRep" class="alta"></div></div>
@@ -345,7 +345,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
     <div id="nPrevias" class="previas"></div>
     <label>Descripción<textarea id="nDesc" rows="2"></textarea></label>
     <label><input type="checkbox" id="nDisp" checked> Visible en la página</label>
-    <label><input type="checkbox" id="nMarket" checked> Mostrar también en Market Place (solo celulares)</label>
+    <label><input type="checkbox" id="nMarket" checked> Mostrar también en Comunidad Market Place (solo celulares)</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
     <label><input type="checkbox" id="nOferta"> Oferta</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" type="button" id="nuevo">Guardar producto</button><button class="btn linea" type="button" id="nCancelar">Cancelar</button></div><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
@@ -372,15 +372,15 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
   <div id="inicio"></div><h3 id="tituloCat" style="margin:30px 0 12px">Catálogo por categoría</h3><div class="grilla" id="rubros"></div><div id="catalogo"></div></section>
 
 <section id="market" data-fijo>
-  <h2>Market Place</h2>
-  <p><button class="btn" type="button" id="abrirPublicar">➕ Publicar mi equipo</button> <button class="btn linea" type="button" id="abrirTuto">▶ ¿Cómo publicar?</button> <button class="btn linea" type="button" data-compartir="market">📤 Compartir el Market Place</button> <button class="btn linea" type="button" id="abrirChats" hidden>💬 Mis chats</button></p>
+  <h2>Comunidad Market Place</h2>
+  <p><button class="btn" type="button" id="abrirPublicar">➕ Publicar mi equipo</button> <button class="btn linea" type="button" id="abrirTuto">▶ ¿Cómo publicar?</button> <button class="btn linea" type="button" data-compartir="market">📤 Compartir la Comunidad Market Place</button> <button class="btn linea" type="button" id="abrirChats" hidden>💬 Mis chats</button></p>
   <details class="consejos"><summary>🛡️ Consejos para comprar seguro</summary><ul>
     <li>Probá el equipo antes de pagar: pantalla, cámaras, carga, sonido y tu chip.</li>
     <li>Pedí el IMEI (marcando *#06#) y <a href="https://www.enacom.gob.ar/imei" target="_blank" rel="noopener">consultalo en ENACOM</a> para saber si está bloqueado.</li>
     <li>Verificá que no tenga cuentas puestas (iCloud o Google).</li>
     <li>Encontrate en un lugar público o en nuestro local, y no envíes señas por adelantado.</li>
     <li>El sello <span class="revisado">✔ Revisado por Pedlar Cell</span> indica que revisamos ese equipo en el local.</li></ul></details>
-  <p><input type="search" id="buscarMarket" maxlength="60" placeholder="🔍 Buscar en el Market: iPhone, Samsung A15, notebook..." aria-label="Buscar en el Market Place" style="width:100%;max-width:480px;padding:12px 14px;font-size:1rem;border-radius:10px;border:1px solid #555"></p>
+  <p><input type="search" id="buscarMarket" maxlength="60" placeholder="🔍 Buscar en el Market: iPhone, Samsung A15, notebook..." aria-label="Buscar en la Comunidad Market Place" style="width:100%;max-width:480px;padding:12px 14px;font-size:1rem;border-radius:10px;border:1px solid #555"></p>
   <p id="zona"><label>📍 ¿De dónde sos? <input id="miLocalidad" list="pueblos" maxlength="60" value="Venado Tuerto" placeholder="Escribí tu localidad" autocomplete="off"></label><br><small id="zonaMsg">Te mostramos primero los equipos de tu localidad.</small></p>
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
   <div class="grilla" id="marketEjemplos"></div>
@@ -388,7 +388,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 </section>
 
 <section id="repuestos" data-fijo hidden>
-  <h2>Repuestos para técnicos</h2>
+  <h2>Comunidad Técnicos · Repuestos</h2>
   <p><button class="btn" type="button" id="abrirRepuesto">➕ Publicar un repuesto</button></p>
   <p><small>Antes de comprar, confirmá la compatibilidad con el modelo. No se aceptan repuestos de origen dudoso.</small></p>
   <p><input type="search" id="buscarRep" maxlength="60" placeholder="🔍 Buscar repuesto: módulo, batería..." aria-label="Buscar repuestos" style="width:100%;max-width:480px;padding:12px 14px;font-size:1rem;border-radius:10px;border:1px solid #555"></p>
@@ -524,7 +524,7 @@ function ficha(t, clave, i, campos){
     ${arsMayor(t) && tope(t) >= MIN_MAYOR ? `<button class="btn linea" data-add="${clave}|${i}" data-n="${MIN_MAYOR}">Agregar ${MIN_MAYOR} (mayorista)</button>` : ""}
     <a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa: " + t.modelo + (detalle(t) ? " (" + detalle(t) + ")" : ""))}">${esc(window.ETQ?.consultar || "Consultar por WhatsApp")}</a><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="p-${encodeURIComponent(llaveDe(t))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`;
 }
-// los celulares del local también salen en el Market Place, salvo que se desmarque
+// los celulares del local también salen en la Comunidad Market Place, salvo que se desmarque
 // buscador del Market: tienen que estar todas las palabras, sin importar mayúsculas ni tildes
 const enBusqueda = (...datos) => coincide($("buscarMarket").value, datos);
 function coincide(texto_, datos){
@@ -561,7 +561,7 @@ function catalogo(){
   $("marcas").innerHTML = '<h3>Productos</h3>' + listas.map(({clave, titulo}, n) => clave == "telefonos"
     ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
-    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Market Place</span></a><a href="#repuestos"><span>🔩 Repuestos</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
+    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Comunidad Market Place</span></a><a href="#repuestos"><span>🔩 Comunidad Técnicos</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
   const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
@@ -684,7 +684,7 @@ function panel(){
   $("porMarca").innerHTML = `<option value="">Todas las marcas (${D.telefonos.length})</option>` + MARCAS.map(m => `<option value="${m}" ${m == elegida ? "selected" : ""}>${m} (${D.telefonos.filter(t => marcaDe(t) == m).length})</option>`).join("");
   const abiertos = [...$("fichas").querySelectorAll("details[open] fieldset")].map(f => f.dataset.i);
   $("fichas").innerHTML = D[clave].map((t,i) => !(t.modelo || "").toLowerCase().includes(q) || (elegida && marcaDe(t) != elegida) ? "" : `<details ${abiertos.includes(String(i)) ? "open" : ""}><summary>${esc(t.modelo)} ${esc(detalle(t))} <button type="button" class="undoArt" data-undo="${i}" title="Deshacer los cambios de este artículo" ${(originales.has(t) || originales.set(t, JSON.stringify(t)), cambiado(t)) ? "" : "hidden"}>↩ Deshacer</button></summary><fieldset data-i="${i}">
-    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"],["ejemplo","Es un ejemplo (solo se ve en el Market, sin precio)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
+    ${[["disponible","Visible en la página"],...(esCel ? [["enMarket","Mostrar también en Comunidad Market Place"]] : []),["retiro","Retiro inmediato en el local"],["oferta","Oferta"],["mayorista","Disponible para venta mayorista (10 o más)"],["ejemplo","Es un ejemplo (solo se ve en el Market, sin precio)"]].map(([k,n]) => `<label><input type="checkbox" data-k="${k}" ${(k == "enMarket" ? t[k] !== false : t[k])?"checked":""}> ${n}</label>`).join("")}
     <label>Cantidad en stock<input type="number" min="0" data-k="stock" value="${esc(t.stock)}"></label>
     <label>Código de barras<input data-k="codigo" value="${esc(t.codigo)}"></label>
     ${camposCosto(t)}
@@ -780,7 +780,7 @@ $("nCancelar").onclick = async () => {
 };
 // mini video: cómo publicar
 const PASOS = [
-  ["📣","Tocá «Publicar mi equipo»","Está en la sección Market Place.","➕ Publicar mi equipo"],
+  ["📣","Tocá «Publicar mi equipo»","Está en la sección Comunidad Market Place.","➕ Publicar mi equipo"],
   ["📱","Contá qué vendés","Elegí celular, PC, notebook, MacBook, consola o tablet.","Equipo: iPhone 13\nMemoria: 128 GB - RAM: 4 GB\nEstado: Usado, muy bueno\nDescripción: Sin detalles, con caja.\nLocalidad: Venado Tuerto"],
   ["💵","Poné el precio","En pesos o en dólares, y la batería.","Precio: 440\nMoneda: Dólares\nBatería: 88 %"],
   ["🔢","IMEI y captura de ENACOM","En celulares (y tablets con IMEI): marcá *#06#, tocá «Copiar IMEI y abrir ENACOM» y adjuntá la captura que diga «Habilitado». No se publica.","IMEI: 15 números\n📎 Captura de ENACOM: Habilitado\n(solo los ve Pedlar Cell)"],
@@ -935,7 +935,7 @@ $("fichas").addEventListener("click", e => { if (e.target.matches("[data-quitar]
 addEventListener("beforeunload", e => { if (sucio && clave) { e.preventDefault(); e.returnValue = ""; } });
 // asistente
 const RESPUESTAS = [
-  ["Publicar mi equipo", /public|vender mi|vendo mi|imei|enacom/, "En el Market Place tocá «Publicar mi equipo». Cargá los datos y las fotos. Si es celular, escribí el IMEI, consultalo en ENACOM con el botón del formulario y adjuntá la captura que diga «Habilitado». Lo revisamos antes de publicarlo y dura 10 días."],
+  ["Publicar mi equipo", /public|vender mi|vendo mi|imei|enacom/, "En la Comunidad Market Place tocá «Publicar mi equipo». Cargá los datos y las fotos. Si es celular, escribí el IMEI, consultalo en ENACOM con el botón del formulario y adjuntá la captura que diga «Habilitado». Lo revisamos antes de publicarlo y dura 10 días."],
   ["Por mayor", /mayorista|por mayor|al mayor|por cantidad/, "Algunos productos tienen precio mayorista desde 10 unidades del mismo producto; lo ves debajo del precio. Si no aparece, consultanos."],
   ["Horarios", /horario|hora|abren|abierto/, "Lunes a sábado de 8:30 a 13:00 y de 16:30 a 21:00."],
   ["Ubicación", /donde|dónde|direc|ubica|local/, "Estamos en Rivadavia y Edison, Venado Tuerto."],
@@ -946,7 +946,7 @@ const RESPUESTAS = [
 ];
 function responder(q){
   const r = RESPUESTAS.find(x => x[0] == q || x[1].test(q.toLowerCase()));
-  const texto = r && r[0] == "Publicar mi equipo" && marketCerrado() ? "El Market Place está en mantenimiento, estamos trabajando." : r ? r[2] : "Esa consulta la responde una persona.";
+  const texto = r && r[0] == "Publicar mi equipo" && marketCerrado() ? "La Comunidad Market Place está en mantenimiento, estamos trabajando." : r ? r[2] : "Esa consulta la responde una persona.";
   $("charla").insertAdjacentHTML("beforeend", `<p class="yo">${esc(q)}</p><p>${texto} <a target="_blank" rel="noopener" href="${wa("Hola, quiero consultar: " + q)}">Seguir por WhatsApp</a></p>`);
   $("chat").scrollTop = 1e6;
 }
@@ -1165,7 +1165,7 @@ $("editor").onchange = async e => {
 };
 var original = [logo.src, muneco.src];
 aplicar(); editor();
-// Market Place (tabla items)
+// Comunidad Market Place (tabla items)
 // misma conexión que ya usa la tienda (REST de Supabase)
 async function pedirItems(ruta, opciones = {}, publico = false){
   try {
@@ -1205,7 +1205,7 @@ document.addEventListener("touchend", e => {
 const precioDe = x => x.precio ? `<div class="precio">${x.moneda == "USD" ? "US$ " + Number(x.precio).toLocaleString("es-AR") : pesos(x.precio)}</div>` : "";
 const datosDe = x => [x.memoria && "Memoria: " + x.memoria, x.ram && "RAM: " + x.ram, x.procesador && "Procesador: " + x.procesador, x.pantalla && (x.tipo == "Repuesto" ? "Módulo / repuesto: " : "Pantalla: ") + x.pantalla, x.color && "Color: " + x.color, x.incluye && "Incluye: " + x.incluye, x.garantia && "Garantía: " + x.garantia, x.permuta == "Sí" && "Acepta permuta", x.estado && "Estado: " + x.estado, x.bateria && "Batería: " + x.bateria, x.medios && "Acepta: " + x.medios].filter(Boolean).map(esc).join("<br>");
 const cuerpo = x => `${fotoDe(x)}${x.revisado ? `<span class="revisado">✔ Revisado por Pedlar Cell</span>` : ""}${x.tipo ? `<small>${esc(x.tipo)}</small>` : ""}<h3>${esc(x.titulo)}${x.nombre_publico ? ` <small>· ${esc(x.nombre_publico)}</small>` : ""}</h3>${precioDe(x)}${x.localidad ? `<div class="lugar">📍 ${esc(x.localidad)}</div>` : ""}<p>${esc(x.descripcion)}</p><p>${datosDe(x)}</p>`;
-// Contacto directo y preguntas (Market Place)
+// Contacto directo y preguntas (Comunidad Market Place)
 let preguntas = [];
 async function api(ruta, opciones = {}){
   try {
@@ -1221,7 +1221,7 @@ const listaPreg = id => preguntas.filter(q => q.item_id == id).map(q => `<div cl
 const refrescarQa = d => { d.querySelector(".lista").innerHTML = listaPreg(d.dataset.qa); d.querySelector("summary").textContent = `💬 Preguntas (${preguntas.filter(q => q.item_id == d.dataset.qa).length})`; };
 const contactoDe = x => (x.contacto_directo
   ? `<button type="button" class="btn wsp" data-wsp="${x.id}">Escribir al vendedor</button>`
-  : `<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa del Market Place: " + x.titulo)}">Consultar por WhatsApp</a>`)
+  : `<a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, me interesa de la Comunidad Market Place: " + x.titulo)}">Consultar por WhatsApp</a>`)
   + (x.chat ? `<button type="button" class="btn" data-chat="${x.id}">💬 Chat privado con el vendedor</button>` : "")
   + (x.tipo == "Repuesto" ? "" : `<a class="btn linea" target="_blank" rel="noopener" href="${wa("Hola, quiero revisar en Pedlar Cell antes de comprar: " + x.titulo)}">🔧 Revisalo en Pedlar Cell antes de comprar</a>`);
 const qaDe = x => x.preguntas ? `<details class="qa" data-qa="${x.id}"><summary>💬 Preguntas (${preguntas.filter(q => q.item_id == x.id).length})</summary><div class="lista">${listaPreg(x.id)}</div><form data-preg="${x.id}"><input minlength="3" maxlength="300" required placeholder="Escribí tu pregunta" aria-label="Tu pregunta"><small>La ve todo el mundo: no pongas teléfonos ni datos personales.</small><button class="btn">Preguntar</button><p role="status"></p></form></details>` : "";
@@ -1252,7 +1252,7 @@ document.addEventListener("click", async e => {
   const x = items.find(x => x.id == b.dataset.wsp), ventana = window.open("", "_blank");
   const {data} = await rpc("whatsapp_vendedor", {p_id:Number(b.dataset.wsp)});
   if (!data) { ventana?.close(); return alert("No se pudo abrir el WhatsApp del vendedor. Probá de nuevo."); }
-  const url = "https://wa.me/" + numeroWsp(data) + "?text=" + encodeURIComponent("Hola, vi tu publicación en el Market Place de Pedlar Cell: " + (x?.titulo || ""));
+  const url = "https://wa.me/" + numeroWsp(data) + "?text=" + encodeURIComponent("Hola, vi tu publicación en la Comunidad Market Place de Pedlar Cell: " + (x?.titulo || ""));
   if (ventana) { ventana.opener = null; ventana.location = url; } else location.href = url;
 });
 // Ingreso con Google, chat privado y ofertas en vivo
@@ -1330,7 +1330,7 @@ $("salirGoogle").onclick = () => { guardarSesion(null); chatPend = []; contar();
 function panelVendedor(d){
   if (!d.chat && !d.ofertas) return "";
   if (!usuario) return `<p><button type="button" class="btn" data-activar="${secretoVendedor}">Entrar con Google ${d.activado ? "para usar el chat y ver las ofertas" : "para activar el chat y las ofertas"}</button></p>`;
-  return `<p>✅ Sesión de Google iniciada.</p>${d.ofertas && d.aprobado ? `<p><button type="button" class="btn linea" data-verficha="${d.id}">🏷️ Ver las ofertas</button></p>` : ""}${d.chat ? `<p>Los mensajes llegan a «Mis chats», en el Market Place, y a la campanita.</p>` : ""}`;
+  return `<p>✅ Sesión de Google iniciada.</p>${d.ofertas && d.aprobado ? `<p><button type="button" class="btn linea" data-verficha="${d.id}">🏷️ Ver las ofertas</button></p>` : ""}${d.chat ? `<p>Los mensajes llegan a «Mis chats», en la Comunidad Market Place, y a la campanita.</p>` : ""}`;
 }
 const ofertasDe = x => x.ofertas ? `<div class="ofertas" data-of="${x.id}"><strong>🏷️ Ofertas en vivo</strong><div class="estado">Cargando…</div><form data-ofertar="${x.id}" hidden><input type="number" min="1" step="1" required aria-label="Tu oferta"><button class="btn">Ofertar</button></form><p role="status"></p></div>` : "";
 const plata = (n, moneda) => moneda == "USD" ? "US$ " + Number(n).toLocaleString("es-AR") : pesos(n);
@@ -1670,7 +1670,7 @@ function resumen(){
   marcar({reportes:pendientesRep().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
-// Notificaciones: productos nuevos del local y del Market Place
+// Notificaciones: productos nuevos del local y de la Comunidad Market Place
 let desde = 0;
 try { desde = Number(localStorage.getItem("pedlarVistoT")) || 0; } catch {}
 const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedlarVistoT", desde); } catch {} };
@@ -1679,7 +1679,7 @@ function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarAccesoTec"); } catch {}
-  const market = vigentes().filter(x => (x.tipo == "Repuesto" ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
+  const market = vigentes().filter(x => (x.tipo == "Repuesto" ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Comunidad Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
 }
 function contar(){
@@ -1996,7 +1996,7 @@ document.addEventListener("click", async e => {
   if (!b) return;
   e.preventDefault();
   const ref = b.dataset.compartir;
-  const fijos = {sitio:["", "Pedlar Cell: celulares, accesorios y servicio técnico en Venado Tuerto"], market:["#market", "Market Place de Pedlar Cell: comprá y vendé equipos en Venado Tuerto"]};
+  const fijos = {sitio:["", "Pedlar Cell: celulares, accesorios y servicio técnico en Venado Tuerto"], market:["#market", "Comunidad Market Place de Pedlar Cell: comprá y vendé equipos en Venado Tuerto"]};
   const r = fijos[ref] ? null : buscarRef(ref);
   if (!r && !fijos[ref]) return;
   const url = SITIO + (fijos[ref] ? fijos[ref][0] : "#ver-" + ref), texto = fijos[ref] ? fijos[ref][1] : "Mirá esto en Pedlar Cell: " + r.nombre;
@@ -2045,7 +2045,7 @@ function menuPanel(){
     <h3>Catálogo</h3>${listas.map(l => `<button type="button" data-cat="${l.clave}">${l.titulo} <small>${D[l.clave].length}</small></button>`).join("")}
     <button type="button" data-ir="agregar">➕ Agregar producto</button>
     <h3>Editar</h3><button type="button" data-ir="servicios">🔧 Servicios</button><button type="button" data-ir="textos">✏️ Textos, logo y colores</button><button type="button" data-ir="pagos">💳 Métodos de pago</button>
-    <h3>Publicaciones</h3><button type="button" data-ir="contactos">📞 Contactos</button><button type="button" data-ir="market">🤝 Market Place</button><button type="button" data-ir="repuestos">🔩 Repuestos</button>`;
+    <h3>Publicaciones</h3><button type="button" data-ir="contactos">📞 Contactos</button><button type="button" data-ir="market">🤝 Comunidad Market Place</button><button type="button" data-ir="repuestos">🔩 Comunidad Técnicos</button>`;
   $("buscarPanel").oninput = e => {
     const q = sinTildes(e.target.value);
     if (q.length < 2) return $("hallazgos").innerHTML = "";
