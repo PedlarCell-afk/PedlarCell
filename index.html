@@ -231,6 +231,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 .estrellas{color:#facc15;letter-spacing:1px}.resenas{margin-top:14px;display:grid;gap:8px}.nota{font-size:.85rem}
 #gremioList .item,.resenas,.item.local{overflow-wrap:anywhere}
 #tecForm[hidden],#tEspera[hidden]{display:none}
+#rubros .item.rubro{padding-top:42px}#rubros .item button.compartir{top:6px;right:6px;width:30px;height:30px}
 #localesList{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.item.local{display:flex;flex-direction:column;gap:6px;width:auto;max-width:none;min-width:0;height:auto;padding:14px}.item.local *{max-width:100%;box-sizing:border-box}.item.local p{margin:0}
 .item.local .fotoLocal{width:100%;height:160px;object-fit:cover;border-radius:8px}.item.local .horario{white-space:pre-line}.accionesLocal{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.accionesLocal .btn{flex:1 1 120px;text-align:center;margin:0}
 .nota span.estrellas,.preg span.estrellas{display:inline;font-size:1rem;line-height:1.2;margin:0;padding:0}.resenas .preg span.resp{display:block;font-size:.95rem;font-weight:400;line-height:1.4;margin:2px 0 0}
@@ -601,7 +602,7 @@ function catalogo(){
       if (m != "Otras marcas" || l.length) menu += `<a class="sub" href="#marca-${n}">${m}</a>`;
       return m == "Otras marcas" && !l.length ? "" : `<h4 id="marca-${n}">${m}</h4>${l.length ? grilla(l) : "<p>Consultanos por disponibilidad.</p>"}`;
     }).join("");
-    return `<section id="cat-${clave}" hidden><h2>${titulo}</h2>${clave == "telefonos" && items.some(([t]) => hayStock(t)) ? `<p><button type="button" class="btn" data-compartir="catalogo">📤 Compartir catálogo completo</button></p>` : ""}${items.length ? cuerpo : `<p>Todavía no cargamos estos productos.</p><a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, quiero consultar por " + titulo)}">Consultar por WhatsApp</a>`}</section>`;
+    return `<section id="cat-${clave}" hidden><h2>${titulo}</h2><p><button type="button" class="btn" data-compartir="cat-${clave}">${clave == "telefonos" ? "📤 Compartir celulares disponibles" : "📤 Compartir esta categoría"}</button></p>${items.length ? cuerpo : `<p>Todavía no cargamos estos productos.</p><a class="btn wsp" target="_blank" rel="noopener" href="${wa("Hola, quiero consultar por " + titulo)}">Consultar por WhatsApp</a>`}</section>`;
   }).join("");
   const iconos = ["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"], cuantos = l => `<small>${l.length}</small>`;
   const hay = clave => D[clave].filter(enCatalogo);
@@ -609,7 +610,7 @@ function catalogo(){
     ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
     + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Comunidad Market Place</span></a><a href="#repuestos"><span>🔩 Comunidad Técnicos</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
-  $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
+  $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong><button type="button" class="compartir" aria-label="Compartir ${titulo}" title="Compartir" data-compartir="cat-${clave}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></a>`).join("");
   const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
@@ -2225,11 +2226,14 @@ function abrirCompartido(){
   if (!$("compartido").open) $("compartido").showModal();
 }
 $("verCont").onclick = e => { if (!e.target.closest("[data-compartir]")) $("catalogo").onclick(e); };
-// lista de los celulares disponibles para mandar por WhatsApp u otras apps
-function textoCatalogo(){
-  const l = D.telefonos.filter(t => enCatalogo(t) && hayStock(t));
+// lista de lo disponible en una categoría, para mandar por WhatsApp u otras apps
+function textoCatalogo({clave, titulo}){
+  const l = D[clave].filter(t => enCatalogo(t) && hayStock(t)), cel = clave == "telefonos";
   const linea = t => `• ${t.modelo}${detalle(t) ? " (" + detalle(t) + ")" : ""}: ${ars(t) ? pesos(ars(t)) : "consultar precio"}`;
-  return "📱 Celulares disponibles en Pedlar Cell (Venado Tuerto)\n" + MARCAS.map(m => { const g = l.filter(t => marcaDe(t) == m); return g.length ? `\n*${m}*\n${g.map(linea).join("\n")}\n` : ""; }).join("") + "\nFotos y detalles:";
+  const nombre = cel ? "Celulares disponibles" : titulo;
+  if (!l.length) return `${nombre} en Pedlar Cell (Venado Tuerto). Consultanos por disponibilidad:`;
+  const lista = cel ? MARCAS.map(m => { const g = l.filter(t => marcaDe(t) == m); return g.length ? `\n*${m}*\n${g.map(linea).join("\n")}\n` : ""; }).join("") : `\n${l.map(linea).join("\n")}\n`;
+  return `${cel ? "📱 " : ""}${nombre} en Pedlar Cell (Venado Tuerto)\n${lista}\nFotos y detalles:`;
 }
 document.querySelector("#compartido [data-x]").onclick = () => $("compartido").close();
 document.addEventListener("click", async e => {
@@ -2238,7 +2242,8 @@ document.addEventListener("click", async e => {
   e.preventDefault();
   const ref = b.dataset.compartir;
   const fijos = {sitio:["", "Pedlar Cell: celulares, accesorios y servicio técnico en Venado Tuerto"], market:["#market", "Comunidad Market Place de Pedlar Cell: comprá y vendé equipos en Venado Tuerto"]};
-  if (ref == "catalogo") fijos.catalogo = ["#cat-telefonos", textoCatalogo()];
+  const cat = listas.find(l => ref == "cat-" + l.clave);
+  if (cat) fijos[ref] = ["#" + ref, textoCatalogo(cat)];
   const r = fijos[ref] ? null : buscarRef(ref);
   if (!r && !fijos[ref]) return;
   const url = SITIO + (fijos[ref] ? fijos[ref][0] : "#ver-" + ref), texto = fijos[ref] ? fijos[ref][1] : "Mirá esto en Pedlar Cell: " + r.nombre;
