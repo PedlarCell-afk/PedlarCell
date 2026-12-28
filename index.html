@@ -210,14 +210,13 @@ footer p{margin:0 0 14px;line-height:2}
 #servicios .item p{flex:1}
 @media(hover:hover){#servicios .item:hover{transform:scale(1.04);z-index:2;box-shadow:0 10px 26px #000a,0 0 0 2px var(--rojo)}}
 /* franja que al tocarla muestra la descripción */
-.franja{margin:26px 0 16px;text-align:center}
+.franja{margin:26px 0 16px!important;text-align:center}
 .franja summary{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);cursor:pointer;list-style:none}
 .franja summary::-webkit-details-marker{display:none}
 .franja summary::after{content:"▾";color:var(--rojo);font-size:1.3rem}
 .franja[open] summary::after{content:"▴"}
 #inicio .franja summary h3{margin:0}
-.franja>p:first-of-type{margin:10px auto 14px;max-width:560px;padding:14px 18px;border:2px solid var(--rojo);border-radius:18px;background:var(--panel)}
-.franja>p:last-child{margin-top:12px}
+.franja>p{margin:10px auto 0;max-width:560px;padding:14px 18px;border:2px solid var(--rojo);border-radius:18px;background:var(--panel)}
 </style>
 </head>
 <body>
@@ -555,7 +554,7 @@ function catalogo(){
   const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
-    return l ? `<div id="${id}">${desc ? `<details class="franja"${$(id)?.querySelector("details[open]") || location.hash == "#" + id ? " open" : ""}><summary><h3>${titulo}</h3></summary><p>${desc}</p>` : `<h3>${titulo}</h3>`}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}${desc ? "</details>" : ""}</div>` : "";
+    return l ? `<div id="${id}">${desc ? `<details class="franja"${$(id)?.querySelector("details[open]") ? " open" : ""}><summary><h3>${titulo}</h3></summary><p>${desc}</p></details>` : `<h3>${titulo}</h3>`}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
   $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Tu Celular Ya", "retiro", "retiro", "Celulares disponibles para retiro inmediato del local");
   if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
@@ -2170,25 +2169,19 @@ document.addEventListener("pointerdown", e => { if (!e.target.closest("#magico,#
 document.addEventListener("keydown", e => { if (e.key == "Escape") mgCerrar(); });
 addEventListener("scroll", () => { if (!$("mgMenu").hidden) mgUbicar(); }, {passive:true});
 addEventListener("hashchange", mgCerrar);
-// "Tu Celular Ya": con mouse se abre al pasar por arriba y se cierra al salir; con el dedo, al tocar
+// "Tu Celular Ya": la descripción se ve al pasar el mouse por la barra; con el dedo, al tocarla
 let tuEspera, tuPuntero = "";
 $("inicio").addEventListener("pointerover", e => {
-  if (e.pointerType != "mouse" || !e.target.closest("#retiro")) return;
-  clearTimeout(tuEspera);
-  if (e.target.closest(".franja summary")) e.target.closest("details").open = true;
+  const d = e.pointerType == "mouse" && e.target.closest(".franja");
+  if (d) { clearTimeout(tuEspera); d.open = true; }
 });
 $("inicio").addEventListener("pointerout", e => {
-  if (e.pointerType != "mouse" || !e.target.closest("#retiro") || e.relatedTarget?.closest("#retiro")) return;
-  clearTimeout(tuEspera);
-  tuEspera = setTimeout(() => {
-    const d = document.querySelector("#retiro details");
-    // si la barra ya quedó arriba de la pantalla no se cierra, para que la página no salte
-    if (d && d.firstElementChild.getBoundingClientRect().top >= 0) d.open = false;
-  }, 600);
+  const d = e.pointerType == "mouse" && e.target.closest(".franja");
+  if (!d || e.relatedTarget?.closest(".franja")) return;
+  tuEspera = setTimeout(() => d.open = false, 400);
 });
 $("inicio").addEventListener("pointerdown", e => tuPuntero = e.pointerType);
 $("inicio").addEventListener("click", e => { if (tuPuntero == "mouse" && e.target.closest(".franja summary")) e.preventDefault(); tuPuntero = ""; });
-addEventListener("hashchange", () => { if (location.hash == "#retiro") document.querySelector("#retiro details")?.setAttribute("open", ""); });
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = cargar(); window.listo.then(traerDolar);
 </script>
 <script>
