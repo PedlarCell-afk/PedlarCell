@@ -190,6 +190,9 @@ footer p{margin:0 0 14px;line-height:2}
 .grilla .item.prod{align-self:stretch}
 .grilla .item.prod h3{min-height:2.6em}
 .grilla .item.prod>details{margin-bottom:auto}
+/* categorías: 3 columnas parejas en PC (9 cajones = 3 filas completas) */
+#rubros .item{align-self:stretch}
+@media(min-width:701px){#rubros{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
