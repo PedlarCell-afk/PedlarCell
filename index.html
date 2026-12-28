@@ -679,7 +679,13 @@ $("lineas").onclick = e => {
 };
 $("abrir").onclick = () => $("menu").showModal();
 $("pedido").onclick = () => { verCarrito(); $("carro").showModal(); };
-$("menu").querySelector(".pie").onclick = e => { const b = e.target.closest("[data-abre]"); if (b) $(b.dataset.abre).click(); };
+// los botones de abajo cierran el menú antes de abrir lo suyo
+$("menu").querySelector(".pie").onclick = e => {
+  const b = e.target.closest("[data-abre], [data-compartir], a");
+  if (!b) return;
+  setTimeout(() => $("menu").close());
+  if (b.dataset.abre) setTimeout(() => $(b.dataset.abre).click(), 150);
+};
 for (const id of ["menu","carro"]) $(id).addEventListener("click", e => { if (e.target == $(id) || e.target.closest("a[href^='#'], [data-cerrar]")) $(id).close(); });
 $("marcador").innerHTML = listas.map(l => `<option value="${l.clave}">${l.titulo}</option>`).join("");
 const actual = () => listas.find(l => l.clave == $("marcador").value);
@@ -2499,10 +2505,15 @@ addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = 
     const sobra = nivel() - pila.length;
     if (sobra > 0) { volviendo = true; history.go(-sobra); } else ir();
   };
+  // se navega un instante después, cuando el navegador ya repuso la posición anterior; si no, la pisaba
   const ir = () => {
     const h = destino; destino = null;
     if (!h) return;
-    if (location.hash != h) location.hash = h; else document.getElementById(h.slice(1))?.scrollIntoView();
+    const bajar = () => { if (location.hash == h && !document.body.dataset.solo) document.getElementById(h.slice(1))?.scrollIntoView({behavior:"instant"}); };
+    setTimeout(() => {
+      if (location.hash != h) location.hash = h;
+      setTimeout(bajar, 80); setTimeout(bajar, 500);   // las fotos que cargan corren el contenido
+    }, 60);
   };
   for (const d of document.querySelectorAll("dialog")) {
     new MutationObserver(() => {
