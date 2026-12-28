@@ -990,6 +990,7 @@ function botonesInicio(){
 function aplicarInicio(){
   const orden_ = botonesInicio();
   orden_.forEach((id,n) => { document.querySelector(`.hero [data-boton="${id}"]`).style.order = n; document.body.classList.toggle("sin-" + id, apagado(id)); });
+  document.querySelector(".hero .sorteoLink")?.style.setProperty("order", orden_.indexOf("promos"));
   $("ordenBotones").innerHTML = orden_.map((id,n) => { const t = document.querySelector(`.hero [data-boton="${id}"]`).textContent.trim();
     return `<div class="fila-boton"><button type="button" class="btn linea" data-sube="${id}" aria-label="Subir ${esc(t)}" ${n ? "" : "disabled"}>↑</button><button type="button" class="btn linea" data-baja="${id}" aria-label="Bajar ${esc(t)}" ${n < orden_.length - 1 ? "" : "disabled"}>↓</button><span>${esc(t)}${apagado(id) ? " 🛠️" : ""}</span><label><input type="checkbox" data-activo="${id}" ${apagado(id) ? "" : "checked"}> Activo</label></div>`; }).join("");
   cierreSeccion(); pintarJuego(); pintarPromos();
@@ -1017,7 +1018,7 @@ $("promos").querySelector("[data-x]").onclick = () => $("promos").close();
 // enlace directo (…/#promos)
 if (location.hash == "#promos") addEventListener("load", () => { history.replaceState(history.state, "", location.pathname + location.search); abrirPromos(); });
 // promociones: las cargadas a mano más la del QR
-const promos = () => D.ed.promos || [{t:"Vení con 2 amigos", d:"Vení al local con 2 amigos y tu vidrio templado es gratis.", desde:"", hasta:"", on:true}];
+const promos = () => D.ed.promos || [{t:"Vení con 2 amigos", d:"Vení al local con 2 amigos y tu vidrio templado es gratis.", desde:"", hasta:"2026-12-31", on:true}];
 const hoyAR = () => new Date().toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});
 const dia = f => f.split("-").reverse().join("/");
 const vigencia = p => [p.desde && "desde el " + dia(p.desde), p.hasta && "hasta el " + dia(p.hasta)].filter(Boolean).join(" ");

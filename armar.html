@@ -202,7 +202,7 @@ const hoy=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Argentina
 function preparar(D){
   CATS=Object.entries(TITULOS).map(([c,t])=>[c,t,(D[c]||[]).filter(x=>x.disponible&&!x.ejemplo&&x.stock!==0).sort((a,b)=>!!b.retiro-!!a.retiro).map(x=>({r:!!x.retiro,n:x.modelo||"",d:[x.memoria,x.color,x.estado,x.descripcion].filter(Boolean).join(", "),p:x.precioUsd?Math.round(x.precioUsd*D.dolar):+x.precio,f:x.fotos?.[0],s:x.stock===""||x.stock==null?99:+x.stock})).filter(x=>x.p>0)]).filter(c=>c[2].length);
   const j={n:[[40000,5],[70000,10],[150000,15]],vidrio:true,qr:{on:true,pct:10,tope:10000,sinIphone:true},...D.ed?.juego}, enFecha=p=>(!p.desde||hoy()>=p.desde)&&(!p.hasta||hoy()<=p.hasta);
-  PROMOS=(D.ed?.promos||[{t:"Vení con 2 amigos", d:"Vení al local con 2 amigos y tu vidrio templado es gratis.", desde:"", hasta:"", on:true}]).filter(p=>p.on&&p.t&&enFecha(p));
+  PROMOS=(D.ed?.promos||[{t:"Vení con 2 amigos", d:"Vení al local con 2 amigos y tu vidrio templado es gratis.", desde:"", hasta:"2026-12-31", on:true}]).filter(p=>p.on&&p.t&&enFecha(p));
   const vigente=(!j.desde||hoy()>=j.desde)&&(!j.hasta||hoy()<=j.hasta);
   NIVEL=vigente&&CATS.some(c=>!["telefonos","computadoras"].includes(c[0]))?j.n.filter(([m,d])=>m>0&&d>0).sort((a,b)=>a[0]-b[0]):[];
   VIDRIO=vigente&&j.vidrio; QR=vigente?j.qr:{on:false}; WSP=(D.ed?.wsp||WSP).replace(/\D/g,"");
