@@ -185,7 +185,7 @@ footer p{margin:0 0 14px;line-height:2}
 #barraInf>a,#barraInf>button{flex:1 1 auto;white-space:nowrap}
 @media(max-width:420px){#barraInf>a,#barraInf>button{font-size:.66rem}}
 @media(max-width:340px){#barraInf>a,#barraInf>button{font-size:.6rem;padding-left:0;padding-right:0}}
-#retiro>h3,#servicio>h2,#propiosCaja>h3{box-sizing:border-box;width:100%;margin:26px 0 16px;padding:14px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);text-align:center;font-size:1.15rem}
+#servicio>h2,#propiosCaja>h3{box-sizing:border-box;width:100%;margin:26px 0 16px;padding:14px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);text-align:center;font-size:1.15rem}
 /* tarjetas parejas: misma altura, nombre de dos renglones y botones alineados abajo */
 .grilla .item.prod{align-self:stretch}
 .grilla .item.prod h3{min-height:2.6em}
@@ -209,6 +209,14 @@ footer p{margin:0 0 14px;line-height:2}
 #servicios .item{align-self:stretch;transition:transform .2s,box-shadow .2s}
 #servicios .item p{flex:1}
 @media(hover:hover){#servicios .item:hover{transform:scale(1.04);z-index:2;box-shadow:0 10px 26px #000a,0 0 0 2px var(--rojo)}}
+/* franja que al tocarla muestra la descripción */
+.franja{margin:26px 0 16px;text-align:center}
+.franja summary{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);cursor:pointer;list-style:none}
+.franja summary::-webkit-details-marker{display:none}
+.franja summary::after{content:"▾";color:var(--rojo);font-size:1.3rem}
+.franja[open] summary::after{content:"▴"}
+#inicio .franja summary h3{margin:0}
+.franja p{margin:10px auto 0;max-width:560px;padding:14px 18px;border:2px solid var(--rojo);border-radius:18px;background:var(--panel)}
 </style>
 </head>
 <body>
@@ -543,12 +551,12 @@ function catalogo(){
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
     + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Market Place</span></a><a href="#repuestos"><span>🔩 Repuestos</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong></a>`).join("");
-  const destacados = (titulo, campo, id) => {
+  const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
-    return l ? `<div id="${id}"><h3>${titulo}</h3><div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
+    return l ? `<div id="${id}">${desc ? `<details class="franja"><summary><h3>${titulo}</h3></summary><p>${desc}</p></details>` : `<h3>${titulo}</h3>`}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
-  $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Celulares disponibles para retiro inmediato del local", "retiro", "retiro");
+  $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Tu Celular Ya", "retiro", "retiro", "Celulares disponibles para retiro inmediato del local");
   if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
   anotar();
   vista();
