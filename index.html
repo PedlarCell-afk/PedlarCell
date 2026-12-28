@@ -230,6 +230,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 #gTrabajos label{display:flex;flex-direction:row;align-items:center;gap:10px}#gTrabajos input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}#gTrabajos .gOtro{width:100%;box-sizing:border-box;margin:0}
 .estrellas{color:#facc15;letter-spacing:1px}.resenas{margin-top:14px;display:grid;gap:8px}.nota{font-size:.85rem}
 #gremioList .item,.resenas,.item.local{overflow-wrap:anywhere}
+#tecForm[hidden],#tEspera[hidden]{display:none}
 #localesList{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.item.local{display:flex;flex-direction:column;gap:6px;width:auto;max-width:none;min-width:0;height:auto;padding:14px}.item.local *{max-width:100%;box-sizing:border-box}.item.local p{margin:0}
 .item.local .fotoLocal{width:100%;height:160px;object-fit:cover;border-radius:8px}.item.local .horario{white-space:pre-line}.accionesLocal{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.accionesLocal .btn{flex:1 1 120px;text-align:center;margin:0}
 .nota span.estrellas,.preg span.estrellas{display:inline;font-size:1rem;line-height:1.2;margin:0;padding:0}.resenas .preg span.resp{display:block;font-size:.95rem;font-weight:400;line-height:1.4;margin:2px 0 0}
@@ -264,11 +265,12 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 <dialog id="chatPriv" data-fijo><button type="button" data-x>✕ Cerrar</button><h3 id="chatTit">Chat</h3><p><small>Solo lo ven vos y la otra persona. No compartas claves ni códigos, y no envíes señas por adelantado.</small></p><div id="chatMsgs" aria-live="polite"></div><form id="chatForm"><input id="chatTxt" maxlength="500" required placeholder="Escribí un mensaje" aria-label="Mensaje" autocomplete="off"><button class="btn">Enviar</button></form></dialog>
 <dialog id="chats" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Mis chats</h3><div id="chatsLista"></div><button type="button" class="btn linea" id="salirGoogle">Cerrar sesión de Google</button></dialog>
 <dialog id="accesoTec" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Acceso solo para técnicos</h3>
-<p>¿Sos técnico? Completá tus datos para entrar. Se piden solo la primera vez.</p>
+<div id="tEspera" hidden><p id="tEstado" role="status"></p><p><button class="btn" type="button" id="tConsultar">🔄 Consultar de nuevo</button> <a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=Hola%2C%20me%20registr%C3%A9%20como%20t%C3%A9cnico%20en%20la%20p%C3%A1gina">WhatsApp</a> <button class="btn linea" type="button" id="tVolver">Volver atrás</button></p></div>
+<p id="tIntro">¿Sos técnico? Completá tus datos. Pedlar Cell revisa cada registro antes de dar acceso.</p>
 <form id="tecForm" class="alta"><label>Nombre<input id="tNombre" minlength="2" maxlength="40" autocomplete="given-name" required></label><label>Apellido<input id="tApellido" minlength="2" maxlength="40" autocomplete="family-name" required></label><label>Celular (con característica)<input id="tCel" type="tel" maxlength="30" placeholder="Ej.: 3462 575559" autocomplete="tel" required></label>
 <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="tSoy" required style="width:20px;height:20px;flex:none"> Declaro que soy técnico</label>
 <small>Pedlar Cell guarda estos datos para saber quién accede y poder contactarte. <a href="privacidad.html">Política de privacidad</a>.</small>
-<button class="btn" type="submit">Entrar</button><button class="btn linea" type="button" id="tNo">No soy técnico, volver atrás</button><p id="tMsg" role="status"></p></form></dialog>
+<button class="btn" type="submit">Pedir acceso</button><button class="btn linea" type="button" id="tNo">No soy técnico, volver atrás</button><p id="tMsg" role="status"></p></form></dialog>
 <dialog id="cerrado" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>🛠️ En mantenimiento</h3><p>Estamos trabajando. Volvé pronto.</p></dialog>
 <dialog id="gremioDlg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Ofrecer mis trabajos al gremio</h3>
 <form id="gremioForm" class="alta"><label>Tu nombre o nombre del taller<input id="gNombre" minlength="2" maxlength="60" required></label>
@@ -349,14 +351,15 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
   <div id="magico"><input type="search" id="mgBuscar" autocomplete="off" placeholder="🪄 Buscar en toda la página: texto, botón o artículo" aria-label="Buscador mágico"><div id="mgRes" hidden></div></div>
   <div id="mgMenu" hidden></div>
   <nav id="tabs" aria-label="Secciones del panel">
-    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
+    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
   <div data-pane="resumen"><div id="resumen"></div></div>
+  <div data-pane="verificar" hidden><div id="listaTecnicos" class="alta"></div><div id="adminLocales" class="alta"></div></div>
   <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
     </div></details></div>
-  <div data-pane="repuestos" hidden><details class="caja" id="cajaTecnicos"><summary>🔧 Técnicos registrados (<span id="nTecnicos">0</span>)</summary><div id="listaTecnicos" class="alta"></div></details><div id="adminLocales" class="alta"></div><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
+  <div data-pane="repuestos" hidden><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
@@ -1605,9 +1608,9 @@ function pintarLocales(){
   $("localesList").innerHTML = lista.map(l => `<article class="item local">${esMia(l) ? `<span class="cerca">📍 En tu localidad</span>` : ""}${fichaLocal(l)}</article>`).join("")
     || `<p class="vacio" style="grid-column:1/-1">${todos.length ? `No hay locales para «${esc(q)}».` : "Todavía no hay locales publicados. Sumá el tuyo."}</p>`;
   if (!clave) return $("adminLocales").innerHTML = "";
-  const fila = l => `<article class="item local">${fichaLocal(l)}${l.aprobado ? "" : `<button class="btn" type="button" data-local-ok="${l.id}">✅ Aprobar local</button>`}<button class="btn linea" type="button" data-local-no="${l.id}">Eliminar</button></article>`;
+  const fila = l => `<article class="item local">${fichaLocal(l)}${l.aprobado ? "" : `<button class="btn" type="button" data-local-ok="${l.id}">✅ Validar local</button>`}${l.aprobado ? `<button class="btn linea" type="button" data-local-ocultar="${l.id}">Quitar de la página</button>` : ""}<button class="btn linea" type="button" data-local-no="${l.id}">Eliminar</button></article>`;
   const pend = locales.filter(l => !l.aprobado), pub = locales.filter(l => l.aprobado);
-  $("adminLocales").innerHTML = `<h3>🏪 Locales para aprobar (${pend.length})</h3>${pend.map(fila).join("") || "<p>No hay locales pendientes.</p>"}${pub.length ? `<details><summary>Locales publicados (${pub.length})</summary>${pub.map(fila).join("")}</details>` : ""}`;
+  $("adminLocales").innerHTML = `<h3>🏪 Locales para validar (${pend.length})</h3>${pend.map(fila).join("") || "<p>No hay locales pendientes.</p>"}${pub.length ? `<details><summary>Locales publicados (${pub.length})</summary>${pub.map(fila).join("")}</details>` : ""}`;
 }
 function pintarItems(){
   pintarLocales();
@@ -1643,6 +1646,8 @@ const tieneTel = x => String(x.contacto || "").replace(/\D/g,"").length >= 8;
 // agenda permanente: se guarda aunque la publicación venza o se elimine
 let agenda = [];
 async function cargarAgenda(){
+  const t = await api("tecnicos?select=id,nombre,apellido,telefono,estado,created_at&order=created_at.desc&limit=1000");
+  if (!t.error) tecnicos = t.data || [];
   const r = await api("contactos?select=*&order=ultima.desc&limit=1000");
   if (!r.error) agenda = (r.data || []).filter(c => !borrando.has("contactos" + c.id));
 }
@@ -1652,12 +1657,31 @@ function detallesPub(p){
   const d = p.detalles || {};
   return Object.entries(DETALLES).filter(([k]) => d[k] !== undefined && d[k] !== "" && d[k] !== false && String(d[k]) != "").map(([k,n]) => `<li><b>${n}:</b> ${esc(k == "precio" ? (d.moneda == "USD" ? "US$ " : "$ ") + Number(d[k]).toLocaleString("es-AR") : k == "bateria" ? d[k] + "%" : d[k] === true ? "Sí" : Array.isArray(d[k]) ? d[k].join(", ") : d[k])}</li>`).join("");
 }
-// Técnicos que se registraron para entrar a la sección (salen de la agenda de contactos)
+// Técnicos que pidieron acceso: el dueño los valida desde la pestaña Verificación
+let tecnicos = [];
 function pintarTecnicos(){
-  const l = agenda.map(c => ({c, p:c.publicaciones.find(p => p.tipo == "Técnico")})).filter(x => x.p).sort((a,b) => new Date(b.p.fecha) - new Date(a.p.fecha));
-  $("nTecnicos").textContent = l.length;
-  $("listaTecnicos").innerHTML = l.map(({c,p}) => `<div class="contacto"><b>${esc(c.nombre || "Sin nombre")}</b><small>${esc(c.telefono)} · se registró el ${new Date(p.fecha).toLocaleString("es-AR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"})}</small>${enlaceWsp({contacto:c.telefono, titulo:"tu registro de técnico", nombre_publico:(c.nombre || "").split(" ")[0]}, "WhatsApp")}</div>`).join("") || "<p>Todavía no se registró ningún técnico.</p>";
+  if (!clave) return $("listaTecnicos").innerHTML = "";
+  const boton = (t, estado, texto, linea) => `<button type="button" class="btn${linea ? " linea" : ""}" data-tec="${t.id}" data-estado="${estado}">${texto}</button>`;
+  const fila = t => {
+    const otro = tecnicos.some(o => o.id != t.id && o.estado == "rechazado" && o.telefono.replace(/\D/g,"").slice(-10) == t.telefono.replace(/\D/g,"").slice(-10));
+    const texto = t.estado == "aprobado" ? `Hola ${t.nombre}, tu registro de técnico en Pedlar Cell fue aprobado. Ya podés entrar: https://pedlarcell-afk.github.io/PedlarCell/#repuestos` : `Hola ${t.nombre}, te escribo de Pedlar Cell para validar tu registro como técnico. ¿Me contás en qué taller o local trabajás?`;
+    return `<div class="contacto"><b>${esc(t.nombre + " " + t.apellido)}</b><small>${esc(t.telefono)} · pidió acceso el ${new Date(t.created_at).toLocaleString("es-AR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"})}</small>${otro ? "<small>⚠️ Este número ya fue rechazado antes.</small>" : ""}
+    <a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(t.telefono)}?text=${encodeURIComponent(texto)}">${t.estado == "aprobado" ? "Avisarle por WhatsApp" : "Verificar por WhatsApp"}</a>
+    ${t.estado != "aprobado" ? boton(t, "aprobado", "✅ Validar") : ""}${t.estado == "pendiente" ? boton(t, "rechazado", "Rechazar", 1) : ""}${t.estado == "aprobado" ? boton(t, "rechazado", "🚫 Bloquear", 1) : ""}${boton(t, "borrar", "Eliminar", 1)}</div>`;
+  };
+  const de = e => tecnicos.filter(t => t.estado == e);
+  const grupo = (titulo, l) => l.length ? `<details><summary>${titulo} (${l.length})</summary>${l.map(fila).join("")}</details>` : "";
+  $("listaTecnicos").innerHTML = `<h3>🔧 Técnicos para validar (${de("pendiente").length})</h3>${de("pendiente").map(fila).join("") || "<p>No hay técnicos pendientes.</p>"}${grupo("Técnicos validados", de("aprobado"))}${grupo("Rechazados o bloqueados", de("rechazado"))}`;
 }
+$("listaTecnicos").onclick = async e => {
+  const b = e.target.closest("[data-tec]"); if (!b) return;
+  const id = Number(b.dataset.tec), estado = b.dataset.estado;
+  if (estado == "borrar" && !confirm("¿Eliminar este registro? El técnico va a tener que registrarse de nuevo.")) return;
+  b.disabled = true;
+  const {error} = await api("tecnicos?id=eq." + id, estado == "borrar" ? {method:"DELETE"} : {method:"PATCH", body:JSON.stringify({estado})});
+  if (error) { b.disabled = false; return alert("No se pudo guardar. Probá de nuevo."); }
+  await cargarItems();
+};
 function contactos(){
   pintarTecnicos();
   try { if (clave) localStorage.setItem("equipoAdmin", "1"); } catch {}
@@ -1774,11 +1798,13 @@ function resumen(){
     ...vendidos.map(x => fila("Vendido", x, boton("data-id", x.id, "Dar de baja") + boton("data-descartar", x.id, "Descartar aviso", 1) + (tieneTel(x) ? enlaceWsp(x, "WhatsApp") : ""))),
     ...vencen.map(x => fila("Por vencer", x, boton("data-renovar", x.id, "Renovar 10 días") + ir(x))),
     ...sinResp.map(x => fila("Pregunta", x, ir(x))),
+    ...tecnicos.filter(t => t.estado == "pendiente").map(t => fila("Validar técnico", {titulo:t.nombre + " " + t.apellido}, boton("data-tab", "verificar", "Ver", 1))),
+    ...locales.filter(l => !l.aprobado).map(l => fila("Validar local", {titulo:l.nombre}, boton("data-tab", "verificar", "Ver", 1))),
     ...pendientesRep().map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
   contactos(); estadisticas(); pintarReportes(); pintarBloqueados();
-  marcar({reportes:pendientesRep().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
-  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos y técnicos para aprobar", "repuestos", 1)}${tarjeta(locales.filter(l => !l.aprobado).length, "Locales para aprobar", "repuestos", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
+  marcar({verificar:tecnicos.filter(t => t.estado == "pendiente").length + locales.filter(l => !l.aprobado).length, reportes:pendientesRep().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
+  $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(rep).length, "Repuestos y técnicos para aprobar", "repuestos", 1)}${tarjeta(locales.filter(l => !l.aprobado).length, "Locales para validar", "verificar", 1)}${tarjeta(tecnicos.filter(t => t.estado == "pendiente").length, "Técnicos para validar", "verificar", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(rep).length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
 // Notificaciones: productos nuevos del local y de la Comunidad Market Place
 let desde = 0;
@@ -1786,9 +1812,9 @@ try { desde = Number(localStorage.getItem("pedlarVistoT")) || 0; } catch {}
 const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedlarVistoT", desde); } catch {} };
 if (!desde) marcarVisto();
 function novedades(){
-  if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
+  if (clave) return [...tecnicos.filter(t => t.estado == "pendiente").map(t => ({k:"tec" + t.id, t:"🔧 Técnico para validar: " + t.nombre + " " + t.apellido, href:"#admin"})), ...locales.filter(l => !l.aprobado).map(l => ({k:"loc" + l.id, t:"🏪 Local para validar: " + l.nombre, href:"#admin"})), ...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
-  let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarAccesoTec"); } catch {}
+  let tecnico = false; try { tecnico = localStorage.getItem("pedlarTecEstado") == "aprobado"; } catch {}
   const market = vigentes().filter(x => (deTecnicos(x) ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Trabajo" ? "🛠️ Nuevo técnico al gremio: " : x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Comunidad Market Place: ") + x.titulo, href:deTecnicos(x) ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
 }
@@ -1983,22 +2009,43 @@ $("abrirPublicar").onclick = () => { if (marketCerrado()) return enMantenimiento
 $("abrirRepuesto").onclick = () => { abrirEquipo(); modoPublicar(true); };
 modoPublicar(false);
 // la primera vez se piden los datos; después entra directo en ese navegador
-let tecnicoOk = false;
-const esTecnico = () => { if (tecnicoOk || equipoPropio()) return true; try { return !!localStorage.getItem("pedlarAccesoTec"); } catch { return false; } };
+// Acceso de técnicos: el navegador guarda un código propio y el dueño aprueba el registro
+const leerTec = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const guardarTec = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+let codigoTec = leerTec("pedlarTec"), estadoTec = leerTec("pedlarTecEstado"), consultando = false;
+const esTecnico = () => !!equipoPropio() || estadoTec == "aprobado";
+function pintarEspera(){
+  const espera = estadoTec == "pendiente" || estadoTec == "rechazado";
+  $("tEspera").hidden = !espera; $("tIntro").hidden = $("tecForm").hidden = espera;
+  $("tConsultar").hidden = estadoTec != "pendiente";
+  $("tEstado").textContent = estadoTec == "pendiente" ? "⏳ Tu registro está en revisión. Cuando Pedlar Cell lo apruebe vas a poder entrar desde este mismo teléfono o PC." : "No pudimos validar tu registro. Si creés que es un error, escribinos por WhatsApp.";
+}
+function ponerEstado(e){ estadoTec = e || ""; guardarTec("pedlarTecEstado", estadoTec); pintarEspera(); }
+async function consultarTecnico(){
+  if (!codigoTec || consultando) return;
+  consultando = true;
+  const {data, error} = await rpc("estado_tecnico", {p_codigo:codigoTec});
+  consultando = false;
+  if (error) return;
+  const antes = estadoTec; ponerEstado(data);
+  if (antes == estadoTec) return;
+  if (estadoTec == "aprobado") { if ($("accesoTec").open) { addEventListener("popstate", () => setTimeout(verRepuestos, 80), {once:true}); $("accesoTec").close(); } verRepuestos(); }
+  else if (antes == "aprobado") verRepuestos();
+}
+$("tConsultar").onclick = consultarTecnico;
 $("tecForm").onsubmit = async e => {
   e.preventDefault();
   const tel = $("tCel").value.replace(/\D/g, "");
   if ($("tNombre").value.trim().length < 2 || $("tApellido").value.trim().length < 2) return $("tMsg").textContent = "Escribí tu nombre y apellido.";
   if (tel.length < 8 || tel.length > 15) return $("tMsg").textContent = "Revisá el número de celular, con la característica.";
   $("tMsg").textContent = "Enviando…";
-  const {data, error} = await rpc("registrar_tecnico", {p_nombre:$("tNombre").value, p_apellido:$("tApellido").value, p_telefono:$("tCel").value});
-  if (error || data !== true) return $("tMsg").textContent = "No se pudo registrar. Probá de nuevo en un momento.";
-  tecnicoOk = true; try { localStorage.setItem("pedlarAccesoTec", "1"); } catch {}
-  $("tMsg").textContent = "";
-  // al cerrar la ventana el navegador vuelve a la posición anterior: después de eso, ir a Repuestos
-  addEventListener("popstate", () => setTimeout(verRepuestos, 80), {once:true});
-  $("accesoTec").close(); verRepuestos();
+  if (!codigoTec) { codigoTec = [...crypto.getRandomValues(new Uint8Array(24))].map(n => n.toString(16).padStart(2, "0")).join(""); guardarTec("pedlarTec", codigoTec); }
+  const {data, error} = await rpc("registrar_tecnico", {p_nombre:$("tNombre").value, p_apellido:$("tApellido").value, p_telefono:$("tCel").value, p_codigo:codigoTec});
+  if (error || !data) return $("tMsg").textContent = "No se pudo registrar. Probá de nuevo en un momento.";
+  $("tMsg").textContent = ""; ponerEstado(data);
+  if (data == "aprobado") consultarTecnico();
 };
+$("tVolver").onclick = () => { $("accesoTec").close(); scrollTo(0, 0); };
 $("tNo").onclick = () => { $("accesoTec").close(); scrollTo(0, 0); };
 document.querySelector("#accesoTec [data-x]").onclick = () => $("accesoTec").close();
 // si cierra sin completar, el botón tiene que volver a funcionar
@@ -2006,7 +2053,8 @@ $("accesoTec").addEventListener("close", () => { if (!esTecnico() && location.ha
 function verRepuestos(){
   if (location.hash == "#market") $("repuestos").hidden = true;
   if (location.hash != "#repuestos" || apagado("repuestos")) return;
-  if (!esTecnico()) { $("repuestos").hidden = true; if (!$("accesoTec").open) $("accesoTec").showModal(); return; }
+  consultarTecnico();
+  if (!esTecnico()) { $("repuestos").hidden = true; pintarEspera(); if (!$("accesoTec").open) $("accesoTec").showModal(); return; }
   $("repuestos").hidden = false; $("repuestos").scrollIntoView();
 }
 addEventListener("hashchange", verRepuestos); verRepuestos();
@@ -2073,11 +2121,11 @@ $("localForm").onsubmit = async e => {
   $("lEnviar").disabled = false;
 };
 $("adminLocales").onclick = async e => {
-  const b = e.target.closest("[data-local-ok], [data-local-no]"); if (!b) return;
-  const borrar = !b.dataset.localOk, id = b.dataset.localOk || b.dataset.localNo;
+  const b = e.target.closest("[data-local-ok], [data-local-no], [data-local-ocultar]"); if (!b) return;
+  const borrar = !!b.dataset.localNo, id = b.dataset.localOk || b.dataset.localNo || b.dataset.localOcultar;
   if (borrar && !confirm("¿Eliminar este local? No se puede recuperar.")) return;
   b.disabled = true;
-  const {error} = await api("locales?id=eq." + Number(id), borrar ? {method:"DELETE"} : {method:"PATCH", body:JSON.stringify({aprobado:true})});
+  const {error} = await api("locales?id=eq." + Number(id), borrar ? {method:"DELETE"} : {method:"PATCH", body:JSON.stringify({aprobado:!!b.dataset.localOk})});
   if (error) { b.disabled = false; return alert("No se pudo guardar. Probá de nuevo."); }
   await cargarItems();
 };
@@ -2232,7 +2280,7 @@ function menuPanel(){
     <h3>Catálogo</h3>${listas.map(l => `<button type="button" data-cat="${l.clave}">${l.titulo} <small>${D[l.clave].length}</small></button>`).join("")}
     <button type="button" data-ir="agregar">➕ Agregar producto</button>
     <h3>Editar</h3><button type="button" data-ir="servicios">🔧 Servicios</button><button type="button" data-ir="textos">✏️ Textos, logo y colores</button><button type="button" data-ir="pagos">💳 Métodos de pago</button>
-    <h3>Publicaciones</h3><button type="button" data-ir="contactos">📞 Contactos</button><button type="button" data-ir="market">🤝 Comunidad Market Place</button><button type="button" data-ir="repuestos">🔩 Comunidad Técnicos</button>`;
+    <h3>Publicaciones</h3><button type="button" data-ir="verificar">✅ Verificación</button><button type="button" data-ir="contactos">📞 Contactos</button><button type="button" data-ir="market">🤝 Comunidad Market Place</button><button type="button" data-ir="repuestos">🔩 Comunidad Técnicos</button>`;
   $("buscarPanel").oninput = e => {
     const q = sinTildes(e.target.value);
     if (q.length < 2) return $("hallazgos").innerHTML = "";
@@ -2298,6 +2346,7 @@ function mgEntradas(tab){
     .concat(titulos("#resumen", "Resumen"));
   if (tab == "market") return [fija("🛒 Revisar publicaciones", "#adminItems"), fija("➕ Publicar yo un artículo", "#itemForm", "", "publicar equipo"), fija("⛔ IMEI rechazados", "#cajaImei")]
     .concat(items.filter(x => !deTecnicos(x)).map(mgPublicacion));
+  if (tab == "verificar") return [fija("🔧 Técnicos para validar", "#listaTecnicos"), fija("🏪 Locales para validar", "#adminLocales")];
   if (tab == "repuestos") return [fija("🔩 Publicaciones de repuestos", "#adminRep")].concat(items.filter(deTecnicos).map(mgPublicacion));
   if (tab == "productos") return [fija("➕ Agregar producto", "#altaCaja", "", "nuevo cargar"), fija("📷 Escanear código de barras", "#escanear")]
     .concat(listas.map(l => ({t:`📂 ${l.titulo} (${D[l.clave].length})`, d:"Productos cargados", ir:() => mgCategoria(l.clave)})));
