@@ -9,7 +9,7 @@ button,.btn{font:inherit;cursor:pointer;color:#fff;background:#16161a;border:1px
 .rojo{background:#e10312;border-color:#e10312;font-weight:800}button[aria-pressed=true]{border-color:#e10312;box-shadow:0 0 12px #e10312}
 .modos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.modos button{padding:26px 14px;font-size:1.2rem;font-weight:900}.modos small{display:block;font-weight:400;color:#ddd;margin-top:8px;font-size:.85rem}
 #lista{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}#lista button{padding:4px;font-size:.75rem}#lista svg{width:100%;height:90px;display:block}
-.campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}label{display:grid;gap:4px;font-size:.85rem;color:#bbb}input{font:inherit;padding:11px;border-radius:9px;border:1px solid #555;background:#141418;color:#fff;min-width:0}
+.campos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}label{display:grid;gap:4px;font-size:.85rem;color:#bbb}input,select{font:inherit;padding:11px;border-radius:9px;border:1px solid #555;background:#141418;color:#fff;min-width:0}
 .tienda{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
 .tienda:has(>.panel[hidden]){grid-template-columns:minmax(0,1fr)}
 .panel{position:sticky;top:8px;text-align:center;background:radial-gradient(circle at 50% 40%,#4a0a10,#141418 70%);border:1px solid #333;border-radius:16px;padding:10px}#grande svg{width:100%;max-width:250px}
@@ -31,23 +31,26 @@ button,.btn{font:inherit;cursor:pointer;color:#fff;background:#16161a;border:1px
 @media(max-width:760px){#mochila{width:92px}}
 @media(prefers-reduced-motion:reduce){#mochila *,#mochila.salta svg{animation:none!important}}
 .prod img{width:100%;height:120px;object-fit:contain;border-radius:8px;background:#fff}#promo{margin:12px 0;color:#c9c9d1;white-space:pre-line}
+@media(max-width:1024px){input,select,textarea{font-size:16px!important}} /* evita el zoom automático del iPhone */
+.pagos{grid-column:1/-1;border:1px solid #555;border-radius:9px;padding:10px}.pagos legend{font-size:.85rem;color:#bbb;padding:0 4px}.pagos>div{display:flex;flex-wrap:wrap;gap:8px}.pagos>div label{display:flex;align-items:center;gap:6px;border:1px solid #444;border-radius:20px;padding:8px 12px;color:#fff;cursor:pointer}.pagos input[type=checkbox]{width:20px;height:20px;accent-color:#e10312}.pagos>label{margin-top:8px}
 </style>
 <header><img src="data:image/jpeg;base64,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" alt=""><span>Pedlar Cell<br><a href="index.html" style="color:#bbb;font-size:.8rem;font-weight:400">← Volver a la web</a></span><button id="reiniciar" hidden>↺ Empezar de nuevo</button></header>
 <main>
 <section id="p0"><p class="c" id="estado" role="status">Cargando el catálogo…</p></section>
 <section id="p1" hidden><h1>¿Cómo querés <em>comprar</em>?</h1><details id="promosJuego" class="c" style="margin-top:12px" hidden><summary style="cursor:pointer">🔥 Ver promociones</summary><div id="verPromos"></div></details><div class="modos"><button id="directo">🛒 Comprar directo<small>Elegí y mandá tu pedido, sin vueltas.</small></button><button id="jugar" class="rojo">🎮 Jugar y armar mi pedido<small>Elegí tu personaje, vestilo y sumá premios.</small></button></div></section>
 <section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div id="lista"></div>
-<div class="campos"><label>Nombre del personaje<input id="apodo" maxlength="20"></label><label>Tu nombre<input id="nombre" maxlength="40" autocomplete="given-name"></label><label>Tu apellido<input id="apellido" maxlength="40" autocomplete="family-name"></label></div>
+<div class="campos"><label>Nombre y apellido<input id="nombre" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox" hidden>Dirección y localidad<input id="dir" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos"></div><label id="detBox" hidden>¿Cuánto con cada uno? (opcional)<input id="det" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div>
 <p class="c"><button class="rojo" id="seguir">Seguir →</button> <button id="sin">Seguir sin personaje</button></p></section>
 <section id="p3" hidden><div class="tienda"><aside class="panel" id="panel"><div id="grande"></div><b id="quien"></b><p id="dice"></p><small id="tiempo" style="color:#bbb"></small>
 <div id="vestidor"><div class="fila" id="climas"></div><div class="fila" id="remeras"></div><div class="fila" id="pantalones"></div></div>
 <div class="fila"><button id="cambiar">👤 Cambiar personaje</button></div></aside>
 <div><div id="cats"></div><div class="prods" id="prods"></div></div></div></section>
-<section id="p4" hidden><h1>Tu <em>pedido</em></h1><div id="fin" class="c"></div><div id="lineas"></div><label id="qrBox" style="display:flex;gap:8px;align-items:center;margin-top:12px" hidden><input type="checkbox" id="qr" style="width:22px;height:22px"><span id="qrTxt"></span></label><div class="total" id="total"></div>
-<div class="campos"><label>Tu nombre<input id="nombre2" maxlength="40"></label><label>Tu apellido<input id="apellido2" maxlength="40"></label></div><p id="falta" role="status"></p>
-<div id="tarjeta" class="c" hidden><h2 style="margin:14px 0 8px">Tu tarjeta de recuerdo</h2><img id="tarjImg" alt="Tu personaje de Pedlar Cell" style="width:min(270px,80%);border-radius:14px"><p><button id="compartir">🖼️ Enviar o guardar mi tarjeta</button></p><p id="nota" role="status"></p></div>
+<section id="p4" hidden><h1>Tu <em>pedido</em></h1><p class="c"><button id="volver2">← Seguir comprando o modificar</button></p><div id="fin" class="c"></div><div id="lineas"></div><p id="qrTxt" style="margin-top:12px"></p><div class="total" id="total"></div>
+<div class="campos"><label>Nombre y apellido<input id="nombre2" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega2"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox2" hidden>Dirección y localidad<input id="dir2" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos2"></div><label id="detBox2" hidden>¿Cuánto con cada uno? (opcional)<input id="det2" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div><p id="falta" role="status" style="color:#ffd23f"></p><p style="font-size:.85rem">El costo y la zona de envío se confirman por WhatsApp.</p>
+
 <details id="promo"><summary>Condiciones de la promo</summary><p id="condiciones"></p></details>
-<p><button class="rojo" id="enviar">Enviar pedido por WhatsApp</button> <button id="volver">← Seguir comprando</button></p></section>
+<p><button class="rojo" id="enviar">Enviar pedido por WhatsApp</button> <button id="volver">← Seguir comprando</button></p><div id="tarjeta" class="c" hidden><h2 style="margin:14px 0 8px">Tu tarjeta de recuerdo</h2><img id="tarjImg" alt="Tu personaje de Pedlar Cell" style="width:min(270px,80%);border-radius:14px"><p><button id="compartir">🖼️ Enviar o guardar mi tarjeta</button></p><p id="nota" role="status"></p></div>
+</section>
 </main>
 <div id="adentro" hidden></div><button id="mochila" hidden></button>
 <div class="barra" id="barra" hidden><div><b id="premio"></b><div class="tramos" id="tramos"></div></div><button class="rojo" id="ver"></button></div>
@@ -152,10 +155,20 @@ const lineas=()=>[...carro.values()], acc=l=>!["telefonos","computadoras"].inclu
 function cuentas(){const l=lineas(), n=l.filter(acc).reduce((s,x)=>s+x.p*x.c,0), pct=NIVEL.reduce((p,[min,d])=>n>=min?d:p,0), sub=l.reduce((s,x)=>s+x.p*x.c,0), desc=Math.round(n*pct/100), regalo=VIDRIO&&l.some(x=>x.cat=="telefonos");
   // QR: no se suma al descuento por accesorios; queda el que más le conviene al cliente
   const base=l.filter(x=>!(QR.sinIphone&&x.cat=="telefonos"&&/iphone/i.test(x.n))).reduce((s,x)=>s+x.p*x.c,0);
-  let qr=$("qr").checked&&diaQR()?Math.round(base*QR.pct/100):0; if(QR.tope)qr=Math.min(qr,QR.tope);
+  let qr=soloQR()&&diaQR()?Math.round(base*QR.pct/100):0; if(QR.tope)qr=Math.min(qr,QR.tope);
   const usaQR=qr>desc; return {n,pct,sub,desc:usaQR?qr:desc,etiqueta:usaQR?`Descuento ${QR.pct}% con QR de Mercado Pago`:`Descuento ${pct}% en accesorios`,usaQR,regalo,items:l.reduce((s,x)=>s+x.c,0)};}
 const puestos=()=>new Set(lineas().map(x=>x.cat));
-const apodo=()=>$("apodo").value.trim()||modelos[av].n;
+const nom=()=>$("nombre").value.trim().replace(/\s+/g," ");
+const apodo=()=>nom().split(" ")[0]||modelos[av].n;
+const CAMPOS=["nombre","entrega","dir","det"];
+const QRN="QR de Mercado Pago", PAGOS=["Efectivo","Transferencia","Tarjeta de débito","Tarjeta de crédito",QRN,"Dólares","USDT"];
+const pagos=(x="")=>[...$("pagos"+x).querySelectorAll("input:checked")].map(i=>i.value);
+const soloQR=()=>pagos().length==1&&pagos()[0]==QRN;
+function marcarPagos(x,lista){ for(const i of $("pagos"+x).querySelectorAll("input")) i.checked=lista.includes(i.value); }
+// los dos formularios (personaje y resumen) muestran siempre lo mismo
+function copiar(de,a){ for(const c of CAMPOS) $(c+a).value=$(c+de).value; marcarPagos(a,pagos(de)); verCajas(); }
+function verCajas(){ for(const x of ["","2"]){ $("dirBox"+x).hidden=$("entrega"+x).value!="envio"; $("detBox"+x).hidden=pagos(x).length<2; } }
+for(const x of ["","2"]){ $("pagos"+x).innerHTML=PAGOS.map(m=>`<label><input type="checkbox" value="${m}">${m}</label>`).join(""); $("pagos"+x).addEventListener("change",()=>{copiar(x,x?"":"2"); pintar();}); }
 let paso="";
 function ir(p,desdeAtras){ if(!desdeAtras&&p!=paso) history[paso?"pushState":"replaceState"]({p},""); paso=p;for(const s of ["p1","p2","p3","p4"])$(s).hidden=s!=p; $("barra").hidden=p!="p3"; $("reiniciar").hidden=p=="p1"; pintar(); scrollTo(0,0);}
 function frase(){const q=puestos(), k=cuentas(); if(!k.items)return "¡Hola! Tocá un producto y mirá cómo me queda 👋"; if(q.has("telefonos")&&!q.has("fundas")&&CATS.some(c=>c[0]=="fundas"))return "Lindo celu. ¿Le sumamos una funda para cuidarlo?"; if(q.has("telefonos")&&!q.has("cargadores")&&CATS.some(c=>c[0]=="cargadores"))return "¿Y un cargador para que no te quedes sin batería?"; if(!NIVEL.length)return "¡Me queda bárbaro! 🔥"; const t=NIVEL.at(-1)[1]; if(k.pct<t)return "¡Me queda bárbaro! Sumá accesorios y sube el descuento 🔥"; return `¡Nivel máximo! ${t}% en accesorios 🏆`;}
@@ -183,7 +196,7 @@ function volar(desde,c){
 }
 let archivo=null, turno=0;
 async function tarjeta(){
-  const yo=++turno; archivo=null; $("tarjeta").hidden=true; if(!conAv)return;
+  const yo=++turno; archivo=null; if(!conAv){$("tarjeta").hidden=true; return;}
   const svg=dibujar(modelos[av],puestos(),false,modo=="jugar"?ropa():{}).replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg" width="480" height="940"');
   const carga=u=>new Promise((ok,mal)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=mal; i.src=u;});
   const [fig,logo]=await Promise.all([carga("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)),carga(LOGO)]);
@@ -193,7 +206,7 @@ async function tarjeta(){
   x.drawImage(logo,60,55,120,120); x.fillStyle="#fff"; x.textBaseline="middle"; x.font="900 62px system-ui,Arial"; x.fillText("PEDLAR CELL",210,95); x.font="30px system-ui,Arial"; x.fillStyle="#ddd"; x.fillText("Venado Tuerto · Santa Fe",212,150);
   x.drawImage(fig,290,200,500,979);
   x.textAlign="center"; x.fillStyle="#fff"; x.font="900 60px system-ui,Arial"; x.fillText(apodo(),540,1200,960);
-  const n=$("nombre2").value.trim(); x.font="34px system-ui,Arial"; x.fillStyle="#ffd23f"; x.fillText(n?`El personaje de ${n}`:"Mi personaje",540,1255,960);
+  x.font="34px system-ui,Arial"; x.fillStyle="#ffd23f"; x.fillText("Mi personaje en Pedlar Cell",540,1255,960);
   x.fillStyle="#ddd"; x.font="30px system-ui,Arial"; x.fillText("Rivadavia y Edison · WhatsApp 3462 575559",540,1305);
   const b=await new Promise(ok=>c.toBlob(ok,"image/png")); if(yo!=turno)return;
   archivo=new File([b],"mi-avatar-pedlar-cell.png",{type:"image/png"});
@@ -205,8 +218,30 @@ $("compartir").onclick=async()=>{
   const a=document.createElement("a"); a.href=$("tarjImg").src; a.download=archivo.name; a.click();
   $("nota").textContent="Imagen guardada. Podés adjuntarla en el chat de Pedlar Cell.";
 };
-$("nombre2").addEventListener("change",()=>tarjeta());
+for(const c of ["nombre","nombre2"]) $(c).addEventListener("change",()=>{if(!$("p4").hidden)tarjeta();});
+// el pedido queda guardado en este teléfono 24 horas, aunque el cliente salga de la página
+const GUARDADO="pedlarPedido"; let listo=false;
+function guardar(){
+  if(!listo)return;
+  try{ if(!carro.size)return localStorage.removeItem(GUARDADO);
+    localStorage.setItem(GUARDADO,JSON.stringify({t:Date.now(),modo,av,conAv,cat,clima,ropaMia,nombre:$("nombre").value,entrega:$("entrega").value,dir:$("dir").value,det:$("det").value,pagos:pagos(),items:[...carro.values()].map(x=>({cat:x.cat,n:x.n,d:x.d,p:x.p,c:x.c})),total:cuentas().items})); }catch(e){}
+}
+// se rearma con los precios y el stock de hoy
+function recuperar(){
+  let g; try{g=JSON.parse(localStorage.getItem(GUARDADO));}catch(e){}
+  if(!g||!g.items||Date.now()-g.t>864e5)return false;
+  const usados=new Set();
+  for(const v of g.items){ const l=CATS.find(c=>c[0]==v.cat)?.[2]||[], libre=(x,i)=>!usados.has(v.cat+i)&&x.n==v.n&&x.d==v.d;
+    let i=l.findIndex((x,j)=>libre(x,j)&&x.p==v.p); if(i<0)i=l.findIndex(libre); if(i<0)continue;
+    usados.add(v.cat+i); carro.set(v.cat+i,{...l[i],cat:v.cat,c:Math.min(v.c,l[i].s)}); }
+  if(!carro.size)return false;
+  modo=g.modo; av=modelos[g.av]?g.av:0; conAv=g.conAv; clima=CLIMAS[g.clima]?g.clima:"auto"; ropaMia=g.ropaMia||{}; if(CATS.some(c=>c[0]==g.cat))cat=g.cat;
+  for(const c of CAMPOS) $(c).value=g[c]||(c=="entrega"?"retiro":""); marcarPagos("",g.pagos||[]); copiar("","2");
+  for(const x of $("lista").children)x.setAttribute("aria-pressed",+x.dataset.av==av);
+  return true;
+}
 function pintar(){
+  guardar();
   const k=cuentas(), conJuego=modo=="jugar";
   if(!$("p3").hidden){
     $("grande").hidden=$("quien").hidden=!conAv; $("panel").hidden=!conAv&&!conJuego;
@@ -231,24 +266,22 @@ function pintar(){
     $("lineas").innerHTML=[...carro].map(([id,x])=>`<div class="linea"><span>${esc(x.n)}<br><small>${pesos(x.p)} c/u</small></span><span><button data-q="${id}|-1">−</button> ${x.c} <button data-q="${id}|1">+</button></span></div>`).join("")||"<p>Todavía no agregaste productos.</p>";
     $("total").innerHTML=(k.desc?`<div style="font-size:1rem">${k.etiqueta}: − ${pesos(k.desc)}</div>`:"")+(k.regalo?`<div style="font-size:1rem">🎁 Vidrio templado de regalo</div>`:"")+"Total: "+pesos(k.sub-k.desc);
     $("enviar").hidden=!k.items;
-    $("qrBox").hidden=!diaQR(); $("qrTxt").textContent=`Pago con QR de Mercado Pago (${QR.pct}%${QR.sinIphone?", menos iPhone":""}${QR.tope?", tope "+pesos(QR.tope):""}). No se suma a otros descuentos.`;
+    const q=pagos(); $("qrTxt").textContent=!diaQR()||!QR.pct?"":soloQR()?`${QR.pct}% con QR aplicado${QR.sinIphone?" (no incluye iPhone)":""}. No se suma a otros descuentos.`:q.includes(QRN)?"Al combinar medios de pago, el descuento con QR se confirma por WhatsApp.":`Pagando todo con ${QRN} tenés ${QR.pct}%${QR.sinIphone?" (menos iPhone)":""}${QR.tope?", tope "+pesos(QR.tope):""}.`;
     tarjeta();
   }
 }
 $("lista").innerHTML=modelos.map((m,i)=>`<button data-av="${i}" aria-pressed="${i==0}">${dibujar(m,new Set(),true)}${m.n}</button>`).join("");
-$("apodo").value=modelos[0].n;
-$("lista").onclick=e=>{const b=e.target.closest("[data-av]"); if(!b)return; const antes=modelos[av].n; av=+b.dataset.av; if(!$("apodo").value.trim()||$("apodo").value==antes)$("apodo").value=modelos[av].n; ropaMia={}; for(const x of $("lista").children)x.setAttribute("aria-pressed",x==b);};
+$("lista").onclick=e=>{const b=e.target.closest("[data-av]"); if(!b)return; av=+b.dataset.av; ropaMia={}; for(const x of $("lista").children)x.setAttribute("aria-pressed",x==b);};
 $("directo").onclick=()=>{modo="directo"; conAv=false; ir("p3");};
 $("jugar").onclick=()=>{modo="jugar"; conAv=true; ir("p2");};
 $("seguir").onclick=()=>{conAv=true; ir("p3");};
 $("sin").onclick=()=>{conAv=false; ir("p3");};
 $("cambiar").onclick=()=>ir("p2");
-$("reiniciar").onclick=()=>{carro=new Map(); ropaMia={}; clima="auto"; ir("p1");};
-$("ver").onclick=()=>{$("nombre2").value=$("nombre").value; $("apellido2").value=$("apellido").value; $("falta").textContent=""; ir("p4");};
-$("qr").onchange=()=>pintar();
+$("reiniciar").onclick=()=>{if(carro.size&&!confirm("Se va a borrar tu pedido. ¿Empezar de nuevo?"))return; carro=new Map(); ropaMia={}; clima="auto"; ir("p1");};
+$("ver").onclick=()=>{copiar("","2"); $("falta").textContent=""; ir("p4");};
 addEventListener("popstate",e=>{if(e.state?.p)ir(e.state.p,true);});
-for(const c of ["nombre","apellido"]) $(c+"2").addEventListener("input",()=>$(c).value=$(c+"2").value);
-$("volver").onclick=()=>ir("p3");
+$("volver").onclick=$("volver2").onclick=()=>ir("p3");
+for(const c of CAMPOS) for(const x of ["","2"]) $(c+x).addEventListener("input",()=>{copiar(x,x?"":"2"); guardar();});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-clima],[data-top],[data-pant],[data-cat],[data-add],[data-q]"); if(!t)return; const d=t.dataset;
   if(d.clima){clima=d.clima; ropaMia={};} if(d.top)ropaMia.top=d.top; if(d.pant)ropaMia.pant=d.pant; if(d.cat)cat=d.cat;
   if(d.add){const i=+d.add, x=CATS.find(c=>c[0]==cat)[2][i], e_=carro.get(cat+i)||{...x,cat,c:0}; if(e_.c>=e_.s)return; e_.c++; carro.set(cat+i,e_);}
@@ -257,8 +290,12 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-clima],[da
   pintar();
   if(d.add&&modo=="jugar")volar({r,id:cat+d.add},cat);});
 $("mochila").onclick=()=>$("adentro").hidden=!$("adentro").hidden;
-$("enviar").onclick=()=>{const n=$("nombre2").value.trim(), a=$("apellido2").value.trim(); if(n.length<2||a.length<2)return $("falta").textContent="Escribí tu nombre y apellido para enviar el pedido.";
-  const k=cuentas(), msj=[`Hola Pedlar Cell, soy ${n} ${a}. Quiero hacer este pedido:`,...lineas().map(x=>`• ${x.c} x ${x.n}: ${pesos(x.p*x.c)}`),k.desc?`${k.etiqueta}: -${pesos(k.desc)}`:"",k.usaQR?"Pago con QR de Mercado Pago":"",k.regalo?"🎁 Vidrio templado de regalo":"",`Total: ${pesos(k.sub-k.desc)}`].filter(Boolean).join("\n");
+$("enviar").onclick=()=>{const envio=$("entrega").value=="envio", dir=$("dir").value.trim();
+  if(nom().split(" ").length<2)return $("falta").textContent="Escribí tu nombre y apellido para enviar el pedido.";
+  if(envio&&dir.length<5)return $("falta").textContent="Escribí la dirección para el envío.";
+  if(!pagos().length)return $("falta").textContent="Elegí al menos un método de pago.";
+  $("falta").textContent="";
+  const k=cuentas(), msj=[`Hola Pedlar Cell, soy ${nom()}. Quiero hacer este pedido:`,...lineas().map(x=>`• ${x.c} x ${x.n}: ${pesos(x.p*x.c)}`),k.desc?`${k.etiqueta}: -${pesos(k.desc)}`:"",`💳 Pago: ${pagos().join(" + ")}${pagos().length>1&&$("det").value.trim()?" ("+$("det").value.trim()+")":""}`,pagos().length>1&&pagos().includes(QRN)&&diaQR()?"Consultar el descuento con QR por la parte pagada así":"",k.regalo?"🎁 Vidrio templado de regalo":"",`Total: ${pesos(k.sub-k.desc)}`,envio?`🚚 Envío a domicilio: ${dir} (costo a confirmar)`:"🏪 Retiro en el local (Rivadavia y Edison)"].filter(Boolean).join("\n");
   window.open("https://wa.me/"+WSP+"?text="+encodeURIComponent(msj),"_blank","noopener");};
 function ir0(t){$("estado").innerHTML=t;}
 fetch(SB+"/rest/v1/tienda?id=eq.1&select=datos",{headers:{apikey:KEY},cache:"no-store"}).then(r=>{if(!r.ok)throw 0; return r.json();}).then(([f])=>{
@@ -266,6 +303,6 @@ fetch(SB+"/rest/v1/tienda?id=eq.1&select=datos",{headers:{apikey:KEY},cache:"no-
   if(!CATS.length)return ir0('Todavía no hay productos cargados. <a href="index.html" style="color:#fff">Volver a la web</a>');
   $("verPromos").innerHTML=PROMOS.map(p=>`<p class="c" style="border:1px solid #e10312;border-radius:10px;padding:8px;margin-top:8px">🔥 <b>${esc(p.t)}</b><br>${esc(p.d)}</p>`).join("");
   $("promosJuego").hidden=!PROMOS.length;
-  $("p0").hidden=true; ir("p1");
+  $("p0").hidden=true; const habia=recuperar(); listo=true; ir("p1"); if(habia){ir("p3"); $("dice").textContent="¡Qué bueno que volviste! Tu pedido sigue acá 🎒";}
 }).catch(()=>ir0('No pudimos cargar el catálogo. <a href="armar.html" style="color:#fff">Reintentar</a>'));
 </script></html>

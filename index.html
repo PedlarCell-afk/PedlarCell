@@ -246,6 +246,8 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 .hero .acciones.columnas{display:grid;gap:18px}
 .columnas .col{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.columnas .col>strong{flex:0 0 100%;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gris);border-bottom:2px solid var(--rojo);padding-bottom:6px;margin-bottom:-2px}
 .hero .acciones.columnas [data-boton]{margin:0;min-height:44px}
+@media(max-width:1024px){input,select,textarea{font-size:16px!important}} /* evita el zoom automático del iPhone */
+#retomar{position:fixed;right:10px;bottom:64px;z-index:5;box-shadow:0 6px 18px #000}#retomar[hidden],body.modo-admin #retomar{display:none}
 </style>
 </head>
 <body>
@@ -669,6 +671,15 @@ function filtrar(){
 }
 $("filtros").oninput = filtrar;
 $("resultados").addEventListener("click", e => { if (e.target.id == "limpiar") { for (const c of $("filtros").querySelectorAll("input,select")) c.value = ""; filtrar(); } });
+// pedido que quedó a medio armar en armar.html
+function pedidoGuardado(){ try { const g = JSON.parse(localStorage.getItem("pedlarPedido")); return g && Date.now() - g.t < 864e5 ? g.total || 0 : 0; } catch { return 0; } }
+function avisarPedido(){
+  const n = pedidoGuardado();
+  let a = document.getElementById("retomar");
+  if (!a) { a = Object.assign(document.createElement("a"), {id:"retomar", className:"btn", href:"armar.html"}); a.dataset.fijo = ""; document.body.append(a); }
+  a.hidden = !n; a.textContent = `🎒 Retomar mi pedido (${n})`;
+}
+addEventListener("pageshow", avisarPedido);
 function verCarrito(){
   let total = 0, n = 0, pedido = "Hola Pedlar Cell, quiero hacer este pedido:";
   $("lineas").innerHTML = [...carrito].map(([t,c], i) => {
