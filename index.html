@@ -227,7 +227,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 .titulo-gremio{box-sizing:border-box;width:100%;margin:0 0 14px;padding:13px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);text-align:center;font-size:1.25rem}
 #gremioList{margin-top:14px}#gremioList .item{align-self:stretch}
 #gTrabajos{border:1px solid #555;border-radius:10px;padding:8px 12px;display:grid;gap:8px}
-#gTrabajos label{display:flex;flex-direction:row;align-items:center;gap:10px}#gTrabajos input{width:20px;height:20px;flex:none;margin:0}
+#gTrabajos label{display:flex;flex-direction:row;align-items:center;gap:10px}#gTrabajos input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}#gTrabajos .gOtro{width:100%;box-sizing:border-box;margin:0}
 .estrellas{color:#facc15;letter-spacing:1px}.resenas{margin-top:14px;display:grid;gap:8px}.nota{font-size:.85rem}
 .nota span.estrellas,.preg span.estrellas{display:inline;font-size:1rem;line-height:1.2;margin:0;padding:0}.resenas .preg span.resp{display:block;font-size:.95rem;font-weight:400;line-height:1.4;margin:2px 0 0}
 .franja{margin:26px 0 16px!important;text-align:center}
@@ -269,7 +269,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 <dialog id="cerrado" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>🛠️ En mantenimiento</h3><p>Estamos trabajando. Volvé pronto.</p></dialog>
 <dialog id="gremioDlg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Ofrecer mis trabajos al gremio</h3>
 <form id="gremioForm" class="alta"><label>Tu nombre o nombre del taller<input id="gNombre" minlength="2" maxlength="60" required></label>
-<fieldset id="gTrabajos"><legend>¿Qué trabajos hacés?</legend><label><input type="checkbox" value="Placa"> Reparación de placa</label><label><input type="checkbox" value="Soldadura"> Soldadura / microsoldadura</label><label><input type="checkbox" value="Imagen"> Problemas de imagen</label><label><input type="checkbox" value="Módulo"> Cambio de módulo</label><label><input type="checkbox" value="Pin de carga"> Cambio de pin de carga</label><label><input type="checkbox" value="Otros"> Otros trabajos</label></fieldset>
+<fieldset id="gTrabajos"><legend>¿Qué trabajos hacés?</legend><label><input type="checkbox" value="Placa"> Reparación de placa</label><label><input type="checkbox" value="Soldadura"> Soldadura / microsoldadura</label><label><input type="checkbox" value="Imagen"> Problemas de imagen</label><label><input type="checkbox" value="Módulo"> Cambio de módulo</label><label><input type="checkbox" value="Pin de carga"> Cambio de pin de carga</label><input class="gOtro" maxlength="60" placeholder="Otro trabajo que hacés (escribilo)" aria-label="Otro trabajo 1"><input class="gOtro" maxlength="60" placeholder="Otro trabajo que hacés (escribilo)" aria-label="Otro trabajo 2"></fieldset>
 <label>Detalle de tus reparaciones<textarea id="gDetalle" rows="4" minlength="10" maxlength="1000" required placeholder="Ej.: modelos con los que trabajás, demora, garantía, si recibís equipos por encomienda"></textarea></label>
 <label>Localidad<input id="gLocalidad" list="pueblos" maxlength="60" required placeholder="Ej.: Venado Tuerto"></label>
 <label>Tu WhatsApp (con característica)<input id="gContacto" type="tel" maxlength="30" required placeholder="Ej.: 3462 575559"></label>
@@ -1827,9 +1827,9 @@ $("abrirGremio").onclick = () => {
 document.querySelector("#gremioDlg [data-x]").onclick = () => $("gremioDlg").close();
 $("gremioForm").onsubmit = async e => {
   e.preventDefault();
-  const trabajos = [...$("gTrabajos").querySelectorAll("input:checked")].map(c => c.value).join(", ");
+  const trabajos = [...[...$("gTrabajos").querySelectorAll("input:checked")].map(c => c.value), ...[...$("gTrabajos").querySelectorAll(".gOtro")].map(c => c.value.trim()).filter(Boolean)].join(", ");
   $("gMsg").className = "";
-  if (!trabajos) return $("gMsg").textContent = "Marcá al menos un trabajo.";
+  if (!trabajos) return $("gMsg").textContent = "Marcá o escribí al menos un trabajo.";
   if ($("gContacto").value.replace(/\D/g,"").length < 8) return $("gMsg").textContent = "Escribí tu WhatsApp con característica.";
   $("gEnviar").disabled = true; $("gMsg").textContent = "Enviando…";
   try {
