@@ -52,8 +52,9 @@ h1{margin:4px 0}main{padding-top:4px}
 <main>
 <div id="atrasBar" hidden><button type="button" id="atras">← Volver</button></div>
 <section id="p0"><p class="c" id="estado" role="status">Cargando el catálogo…</p></section>
-<section id="p1" hidden><h1>¿Cómo querés <em>comprar</em>?</h1><details id="promosJuego" class="c" style="margin-top:12px" hidden><summary style="cursor:pointer">🔥 Ver promociones</summary><div id="verPromos"></div></details><div class="modos"><button id="directo">🛒 Comprar directo<small>Elegí y mandá tu pedido, sin vueltas.</small></button><button id="jugar" class="rojo">🎮 Jugar y armar mi pedido<small>Elegí tu personaje, vestilo y sumá premios.</small></button></div></section>
+<section id="p1" hidden><h1>¿Cómo querés <em>comprar</em>?</h1><details id="promosJuego" class="c" style="margin-top:12px" hidden><summary style="cursor:pointer">🔥 Ver promociones</summary><div id="verPromos"></div></details><div class="modos"><button id="directo">🛒 Comprar directo<small>Elegí y mandá tu pedido, sin vueltas.</small></button><button id="jugar" class="rojo">🎮 Jugar y armar mi pedido<small>Elegí tu personaje, vestilo y sumá premios.</small></button></div><p class="c" style="margin:16px 0 10px">Crear el avatar es gratis. El celu nuevo todavía no lo regalamos 😅<br>¿Chusmeás los productos o solo venís por la foto?</p><div class="modos"><button id="soloAvatar">😎 Solo quiero mi avatar<small>Gratis. Elegilo, vestilo y descargalo.</small></button></div></section>
 <section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div id="visor"><button type="button" id="antes" aria-label="Personaje anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Personaje siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button> <button type="button" class="bajar">📥 Descargar avatar</button></p>
+<div id="despuesDescarga" class="c" hidden><p>¡Quedaste genial! 📸 Y si algo te tienta, lo sumás a tu pedido 😉</p><p><button type="button" id="verProductos">🛒 Ver productos</button></p></div>
 <div id="editor" hidden><p class="c"><button type="button" id="azar">🎲 Sorprendeme</button> <button type="button" id="original">↺ Como estaba</button> <button type="button" class="rojo" id="listo">✓ Listo</button></p><div id="opciones"></div></div><div id="lista"></div>
 <div class="campos"><label>Nombre y apellido<input id="nombre" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox" hidden>Dirección y localidad<input id="dir" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos"></div><label id="detBox" hidden>¿Cuánto con cada uno? (opcional)<input id="det" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div>
 <p class="c"><button class="rojo" id="seguir">Seguir →</button> <button id="sin">Seguir sin personaje</button></p></section>
@@ -461,14 +462,16 @@ $("visor").addEventListener("touchstart",e=>dedoX=e.touches[0].clientX,{passive:
 $("visor").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-dedoX; if(dedoX!=null&&Math.abs(d)>45)elegir(av+(d<0?1:-1)); dedoX=null;});
 $("directo").onclick=()=>{modo="directo"; conAv=false; ir("p3");};
 $("jugar").onclick=()=>{modo="jugar"; conAv=true; ir("p2");};
+$("soloAvatar").onclick=()=>$("jugar").click();
 $("seguir").onclick=()=>{conAv=true; ir("p3");};
 $("sin").onclick=()=>{conAv=false; ir("p3");};
 $("cambiar").onclick=()=>ir("p2");
+$("verProductos").onclick=()=>$("seguir").click();
 // descargar la imagen del personaje sin llegar al final del pedido
 for(const b of document.querySelectorAll(".bajar"))b.onclick=async()=>{
   const antes=conAv; conAv=true; b.disabled=true; b.textContent="Preparando…";
   try{ archivo=null; await tarjeta(); if(!archivo)throw 0;
-    const a=document.createElement("a"); a.href=$("tarjImg").src; a.download=archivo.name; document.body.append(a); a.click(); a.remove(); b.textContent="✓ Imagen descargada";
+    const a=document.createElement("a"); a.href=$("tarjImg").src; a.download=archivo.name; document.body.append(a); a.click(); a.remove(); b.textContent="✓ Imagen descargada"; if(paso=="p2")$("despuesDescarga").hidden=false;
   }catch(e){ b.textContent="No se pudo, probá de nuevo"; }
   conAv=antes; setTimeout(()=>{b.textContent="📥 Descargar avatar"; b.disabled=false;},2500);
 };
