@@ -33,7 +33,7 @@ button,.btn{font:inherit;cursor:pointer;color:#fff;background:#16161a;border:1px
 .prod img{width:100%;height:120px;object-fit:contain;border-radius:8px;background:#fff}#promo{margin:12px 0;color:#c9c9d1;white-space:pre-line}
 @media(max-width:1024px){input,select,textarea{font-size:16px!important}} /* evita el zoom automático del iPhone */
 .pagos{grid-column:1/-1;border:1px solid #555;border-radius:9px;padding:10px}.pagos legend{font-size:.85rem;color:#bbb;padding:0 4px}.pagos>div{display:flex;flex-wrap:wrap;gap:8px}.pagos>div label{display:flex;align-items:center;gap:6px;border:1px solid #444;border-radius:20px;padding:8px 12px;color:#fff;cursor:pointer}.pagos input[type=checkbox]{width:20px;height:20px;accent-color:#e10312}.pagos>label{margin-top:8px}
-#visor{display:flex;align-items:center;justify-content:center;gap:8px}#elegido{width:220px;height:400px;background:radial-gradient(circle at 50% 45%,#5a0a12,#141418 72%);border:1px solid #333;border-radius:18px;padding:6px}#elegido svg{width:100%;height:100%}#visor button{width:52px;height:52px;padding:0;border-radius:50%;font-size:2rem;line-height:1;flex:0 0 auto}#elegidoNom{margin-top:6px}
+#visor{display:flex;align-items:center;justify-content:center;gap:8px}#elegido{width:min(300px,62vw);aspect-ratio:4/5;background:#141418;border:1px solid #333;border-radius:18px;overflow:hidden}#elegido canvas{display:block;width:100%;height:100%}#visor button{width:52px;height:52px;padding:0;border-radius:50%;font-size:2rem;line-height:1;flex:0 0 auto}#elegidoNom{margin-top:6px}
 #verRopa{display:none}
 @media(max-width:760px){
 #verRopa{display:inline-block}#panel:not(.ropa) #vestidor{display:none}
@@ -45,8 +45,7 @@ h1{margin:4px 0}main{padding-top:4px}
 }
 #editor{max-width:560px;margin:0 auto 14px}#partes{display:grid;grid-template-columns:1fr 1fr;gap:8px}#partes button{padding:9px 6px}#partes button[aria-expanded=true]{background:#e10312;border-color:#e10312}#paisajes{display:grid!important;grid-template-columns:repeat(3,1fr)}#paisajes button{padding:4px;font-size:.75rem}#paisajes img{display:block;width:100%;aspect-ratio:4/5;border-radius:8px;margin-bottom:3px}.grupo{margin:12px 0}.grupo b{font-size:.85rem;color:#bbb}.grupo>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.grupo button{padding:8px 12px}.grupo button.tono{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #777}.grupo button[aria-pressed=true]{border:3px solid #fff}
 #atrasBar{position:sticky;top:0;z-index:6;background:#0b0b0d;padding:6px 4%}#atrasBar button{padding:8px 16px}#visor{scroll-margin-top:56px}
-#p2.editando #visor{position:sticky;top:52px;z-index:4;background:#0b0b0d;padding:4px 0}#p2.editando #elegido{height:250px;width:160px}#p2.editando #lista,#p2.editando #elegidoNom{display:none}
-#elegido{position:relative}#elegido[data-globo]:not([data-globo=""])::before{content:attr(data-globo);position:absolute;left:4px;top:8px;max-width:62%;background:#fff;color:#17171c;border-radius:12px 12px 2px 12px;padding:5px 8px;font:600 .72rem/1.25 system-ui,Arial;overflow-wrap:anywhere;z-index:2}
+#p2.editando #visor{position:sticky;top:52px;z-index:4;background:#0b0b0d;padding:4px 0}#p2.editando #elegido{width:200px}#p2.editando #lista,#p2.editando #elegidoNom{display:none}
 </style>
 <header><img src="data:image/jpeg;base64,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" alt=""><span>Pedlar Cell<br><a href="index.html" style="color:#bbb;font-size:.8rem;font-weight:400">← Volver a la web</a></span><button id="reiniciar" hidden>↺ Empezar de nuevo</button></header>
 <main>
@@ -260,7 +259,7 @@ function actual(k){ const e=edits[av]||{}, m=modelos[av]; if(e[k]!=null)return e
   if(k=="cont")return "3"; if(k=="prenda")return m.capucha?"buzo":m.campera?"campera":"remera"; if(k=="gorro")return m.est=="gorra"?"gorra":ropa().navidad?"navidad":"no"; if(k=="abajo")return ropa().short?"short":"largo";
   return m[k]??{ojo:"#3a2418",labio:"#b5564a",aros:"#f5c542",marco:"#111111",zap:"#f4f4f4",gorra:"#c8101e",cel:"#141418"}[k]; }
 // cada parte muestra sus opciones y colores solo cuando se toca
-const PARTES=[["cuerpo","🧍 Cuerpo",["cont","piel"]],["cara","🙂 Cara",["ojo","cara","aros"]],["labios","💄 Labios",["labio"]],["pelo","💇 Pelo",["est","pelo"]],["lentes","👓 Lentes",["lentes","marco"]],["gorra","🎩 Sombreros",["gorro","gorra"]],["arriba","👕 Arriba",["prenda","top"]],["abajo","👖 Pantalón",["abajo","pant"]],["zapas","👟 Zapatillas",["zap"]],["celu","📱 Celular",["cel"]],["tarjeta","🖼️ Tarjeta",[]]];
+const PARTES=[["cuerpo","🧍 Cuerpo",["cont","piel"]],["cara","🙂 Cara",["ojo","cara","aros"]],["labios","💄 Labios",["labio"]],["pelo","💇 Pelo",["est","pelo"]],["lentes","👓 Lentes",["lentes","marco"]],["gorra","🎩 Sombreros",["gorro","gorra"]],["arriba","👕 Arriba",["prenda","top"]],["abajo","👖 Pantalón",["abajo","pant"]],["zapas","👟 Zapatillas",["zap"]],["celu","📱 Celular",["cel"]],["tarjeta","🖼️ Fondo",[]]];
 let parte="";
 function pintarEditor(){
   const quien=modelos[av].f?"mujer":"hombre";
@@ -272,7 +271,7 @@ function pintarEditor(){
 function guardarAvatar(){ try{localStorage.setItem(AVATAR,JSON.stringify({av,edits,fondo,estilo,frase:miFrase}));}catch(e){} }
 function cargarAvatar(){ try{const g=JSON.parse(localStorage.getItem(AVATAR)); if(g){av=modelos[g.av]?g.av:0; edits=g.edits||{}; for(const e of Object.values(edits))if(e.talla!=null){e.cont=String([0,3,6,9][e.talla]); delete e.talla;} fondo=g.fondo&&g.fondo!="#7a0c16"?g.fondo:"ropa"; estilo=g.estilo||"liso"; miFrase=g.frase||"";}}catch(e){} }
 function miniatura(i){ const b=$("lista").children[i]; if(b)b.innerHTML=figura(i,new Set(),true,false)+modelos[i].n; }
-function cambio(){ guardarAvatar(); mostrarElegido(); miniatura(av); if(!$("editor").hidden)pintarEditor(); muestra(); }
+function cambio(){ guardarAvatar(); mostrarElegido(); miniatura(av); if(!$("editor").hidden)pintarEditor(); }
 let modo="", av=0, conAv=true, cat="telefonos", clima="auto", ropaMia={}, carro=new Map();
 const epoca=()=>{const f=new Date(), m=f.getMonth()+1, d=f.getDate(); if((m==12&&d>=8)||(m==1&&d<=6))return "navidad"; if(m==12||m<=3)return "calor"; if(m>=6&&m<=8)return "frio"; return "templado";};
 const CLIMAS={auto:["🗓️ Automático"],calor:["☀️ Calor",{short:1,lentes:1}],templado:["⛅ Templado",{}],frio:["🥶 Frío",{abrigo:1,bufanda:1,gorro:1}],lluvia:["🌧️ Lluvia",{abrigo:1,paraguas:1}],navidad:["🎄 Navidad",{short:1,navidad:1}]};
@@ -386,7 +385,9 @@ function adornos(x){ x.save(); x.fillStyle="#fff"; x.strokeStyle="#fff"; let n=7
   if(estilo=="ondas"){x.globalAlpha=.1; x.lineWidth=14; for(let b=60;b<1350;b+=120){x.beginPath(); for(let a=0;a<=1080;a+=20)x.lineTo(a,b+Math.sin(a/80)*28); x.stroke();}}
   if(estilo=="burbujas"){x.lineWidth=5; for(let i=0;i<60;i++){x.globalAlpha=.12+azar()*.2; x.beginPath(); x.arc(azar()*1080,azar()*1350,12+azar()*55,0,7); x.stroke();}}
   x.restore(); }
-function muestra(){ const ve=parte=="tarjeta"&&!$("editor").hidden; $("elegido").dataset.globo=ve?miFrase.trim():""; $("elegido").style.background=!ve?"":esPaisaje()?`url(${chico(estilo)}) center/cover`:colorFondo(); }
+let vista=0;
+async function muestra(){ const yo=++vista; if($("p2").hidden)return; const c=await lienzo(.75); if(yo!=vista)return;
+  c.setAttribute("role","img"); c.setAttribute("aria-label","Así queda tu avatar"); $("elegido").replaceChildren(c); }
 const IDEAS=["Amo ❤️","Amo mi celu nuevo 📱","¡Estrené! 🎉","Te quiero 💜","Felices fiestas 🎄","¡Feliz año! 🥂","De vacaciones 🏖️","Modo selfie 🤳","Con onda 😎","¡Vamos! ⚽"];
 // globo de chat a un costado de la cabeza, con la punta hacia la boca
 function globo(x,texto){ if(!texto)return; x.save(); x.font="600 42px system-ui,Arial"; x.textAlign="center"; x.textBaseline="middle";
@@ -402,15 +403,15 @@ function globo(x,texto){ if(!texto)return; x.save(); x.font="600 42px system-ui,
 function neon(x,k){ x.save(); x.textAlign="center"; x.textBaseline="middle"; x.font='112px Neon, cursive';
   const t=()=>x.fillText("Pedlar Cell",540,128); x.fillStyle="#fff6f1"; x.shadowColor=esPaisaje()?"rgba(0,0,0,.85)":tono(colorFondo(),1.55);
   for(const b of [34,12]){x.shadowBlur=b*k; t();} x.shadowBlur=0; t(); x.restore(); } // k: el brillo no escala solo
-async function tarjeta(){
-  const yo=++turno; archivo=null; if(!conAv){$("tarjeta").hidden=true; return;}
+// la tarjeta se dibuja igual para la vista previa y para la descarga (k = tamaño)
+async function lienzo(k){
   const svg=figura(av,puestos(),false,modo=="jugar").replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1958"');
   const carga=u=>new Promise((ok,mal)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=mal; i.src=u;});
   const [fig]=await Promise.all([carga("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)),cargarNeon()]);
-  const c=document.createElement("canvas"); c.width=2160; c.height=2700; const x=c.getContext("2d"); x.scale(2,2); x.imageSmoothingQuality="high"; // doble resolución
+  const c=document.createElement("canvas"); c.width=1080*k; c.height=1350*k; const x=c.getContext("2d"); x.scale(k,k); x.imageSmoothingQuality="high";
   const f=x.createRadialGradient(540,650,80,540,650,800); f.addColorStop(0,colorFondo()); f.addColorStop(1,"#0b0b0d"); x.fillStyle=f; x.fillRect(0,0,1080,1350); if(esPaisaje())paisaje(x,estilo); else adornos(x);
   if(estilo=="clasico"){x.strokeStyle="#e10312"; x.lineWidth=20; x.strokeRect(10,10,1060,1330);}
-  neon(x,2); x.textBaseline="middle";
+  neon(x,k); x.textBaseline="middle";
   x.drawImage(fig,290,200,500,979);
   // marca de agua suave, por encima del personaje
   x.save(); x.globalAlpha=.055; /* sin pisar el título ni la dirección */ x.fillStyle="#fff"; x.font="900 44px system-ui,Arial"; x.textAlign="center"; x.translate(540,690); x.rotate(-Math.PI/7);
@@ -419,8 +420,13 @@ async function tarjeta(){
   x.textAlign="center"; x.fillStyle="#fff"; x.font="70px Nombre, Georgia, serif"; x.fillText(apodo(),540,1205,960);
   globo(x,miFrase.trim());
   x.fillStyle="#ddd"; x.font="30px system-ui,Arial"; x.fillText("Rivadavia y Edison · WhatsApp 3462 575559",540,1305);
+  return c;
+}
+async function tarjeta(){
+  const yo=++turno; archivo=null; if(!conAv){$("tarjeta").hidden=true; return;}
+  const c=await lienzo(2); // doble resolución
   const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.92)); if(yo!=turno)return;
-  archivo=new File([b],"mi-avatar-pedlar-cell.jpg",{type:"image/jpeg"});
+  archivo=new File([b],`mi-avatar-pedlar-cell-${new Date().toTimeString().slice(0,8).replace(/:/g,"")}.jpg`,{type:"image/jpeg"});
   URL.revokeObjectURL($("tarjImg").src); $("tarjImg").src=URL.createObjectURL(b); $("tarjeta").hidden=false; $("nota").textContent="";
 }
 $("compartir").onclick=async()=>{
@@ -429,6 +435,7 @@ $("compartir").onclick=async()=>{
   const a=document.createElement("a"); a.href=$("tarjImg").src; a.download=archivo.name; a.click();
   $("nota").textContent="Imagen guardada. Podés adjuntarla en el chat de Pedlar Cell.";
 };
+for(const c of ["nombre","nombre2"]) $(c).addEventListener("input",()=>muestra());
 for(const c of ["nombre","nombre2"]) $(c).addEventListener("change",()=>{if(!$("p4").hidden)tarjeta();});
 // el pedido queda guardado en este teléfono 24 horas, aunque el cliente salga de la página
 const GUARDADO="pedlarPedido"; let listo=false;
@@ -483,7 +490,7 @@ function pintar(){
   }
 }
 $("lista").innerHTML=modelos.map((m,i)=>`<button data-av="${i}" aria-pressed="${i==0}">${figura(i,new Set(),true,false)}${m.n}</button>`).join("");
-function mostrarElegido(){ $("elegido").innerHTML=figura(av,new Set(),false,true); $("elegidoNom").innerHTML=`<b>${esc(modelos[av].n)}</b> · ${av+1} de ${modelos.length}`; }
+function mostrarElegido(){ muestra(); $("elegidoNom").innerHTML=`<b>${esc(modelos[av].n)}</b> · ${av+1} de ${modelos.length}`; }
 function elegir(i){ av=(i+modelos.length)%modelos.length; ropaMia={}; for(const x of $("lista").children)x.setAttribute("aria-pressed",+x.dataset.av==av); cambio(); guardar(); }
 $("lista").onclick=e=>{const b=e.target.closest("[data-av]"); if(!b)return; elegir(+b.dataset.av); $("visor").scrollIntoView({block:"nearest",behavior:"smooth"});};
 const abrirEditor=si=>{ $("editor").hidden=!si; $("editar").setAttribute("aria-expanded",si); $("p2").classList.toggle("editando",si); muestra(); if(si){pintarEditor(); $("visor").scrollIntoView({block:"start",behavior:"smooth"});} };
