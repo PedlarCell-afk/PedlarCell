@@ -2170,6 +2170,24 @@ document.addEventListener("pointerdown", e => { if (!e.target.closest("#magico,#
 document.addEventListener("keydown", e => { if (e.key == "Escape") mgCerrar(); });
 addEventListener("scroll", () => { if (!$("mgMenu").hidden) mgUbicar(); }, {passive:true});
 addEventListener("hashchange", mgCerrar);
+// "Tu Celular Ya": con mouse se abre al pasar por arriba y se cierra al salir; con el dedo, al tocar
+let tuEspera, tuPuntero = "";
+$("inicio").addEventListener("pointerover", e => {
+  if (e.pointerType != "mouse" || !e.target.closest("#retiro")) return;
+  clearTimeout(tuEspera);
+  if (e.target.closest(".franja summary")) e.target.closest("details").open = true;
+});
+$("inicio").addEventListener("pointerout", e => {
+  if (e.pointerType != "mouse" || !e.target.closest("#retiro") || e.relatedTarget?.closest("#retiro")) return;
+  clearTimeout(tuEspera);
+  tuEspera = setTimeout(() => {
+    const d = document.querySelector("#retiro details");
+    // si la barra ya quedó arriba de la pantalla no se cierra, para que la página no salte
+    if (d && d.firstElementChild.getBoundingClientRect().top >= 0) d.open = false;
+  }, 600);
+});
+$("inicio").addEventListener("pointerdown", e => tuPuntero = e.pointerType);
+$("inicio").addEventListener("click", e => { if (tuPuntero == "mouse" && e.target.closest(".franja summary")) e.preventDefault(); tuPuntero = ""; });
 addEventListener("hashchange", () => { if (location.hash == "#retiro") document.querySelector("#retiro details")?.setAttribute("open", ""); });
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = cargar(); window.listo.then(traerDolar);
 </script>
