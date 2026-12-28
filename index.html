@@ -174,6 +174,17 @@ body.logueado #salirAdmin{display:none}
 body.sin-market #market,body.sin-repuestos #repuestos,body.sin-servicio #servicio,body.sin-productos #productos,body.sin-productos #catalogo{display:none!important}
 #ordenBotones .fila-boton{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #27272c}#ordenBotones .fila-boton span{flex:1;min-width:0}#ordenBotones button{width:44px;height:40px}
 @media(min-width:761px){.hero h1,.hero .acciones{max-width:calc(100% - min(28vw,340px))}}
+/* alineaciones */
+@media(max-width:760px){.hero h1{font-size:clamp(1.8rem,9.2vw,3.2rem);max-width:none}}
+@media(min-width:761px){.hero h1{font-size:min(6.8vw,6.2rem)}}
+.local>div{min-width:0}
+.local{column-gap:40px}
+.local h2{font-size:clamp(1.7rem,3.4vw,2.8rem)}
+.local .btn{margin:0 8px 10px 0}
+footer p{margin:0 0 14px;line-height:2}
+#barraInf>a,#barraInf>button{flex:1 1 auto;white-space:nowrap}
+@media(max-width:420px){#barraInf>a,#barraInf>button{font-size:.66rem}}
+@media(max-width:340px){#barraInf>a,#barraInf>button{font-size:.6rem;padding-left:0;padding-right:0}}
 </style>
 </head>
 <body>
