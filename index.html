@@ -148,7 +148,7 @@ body.logueado #salirAdmin{display:none}
 #menu{padding:0;animation:lateral .25s}@keyframes lateral{from{transform:translateX(-100%)}}
 #menu .cabeza{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--rojo);color:#fff;position:sticky;top:0;z-index:1}#menu .cabeza button{margin:0;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
 #marcas,#menu .pie{padding:0 14px 14px}#marcas h3{font-size:.8rem;text-transform:uppercase;color:var(--gris)}
-#marcas a,#marcas summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 10px;border-radius:8px;border:0;text-decoration:none;cursor:pointer}#marcas a:hover,#marcas summary:hover{background:#26262d}
+#marcas button{width:100%;background:none;border:0;border-bottom:1px solid #333;color:inherit;font:inherit;text-align:left}#marcas a,#marcas button,#marcas summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 10px;border-radius:8px;border:0;text-decoration:none;cursor:pointer}#marcas a:hover,#marcas button:hover,#marcas summary:hover{background:#26262d}#marcas a[href="#retiro"]{background:#bfdbfe;color:#17171c;font-weight:700;margin:4px 0}
 #marcas details a{padding-left:34px;color:var(--gris)}#marcas small{background:#2b2b33;color:var(--texto);border-radius:20px;padding:1px 9px}#marcas summary{list-style:none}#marcas summary span::after{content:" ▾"}
 #menu .pie{display:grid;gap:8px;text-align:center;border-top:1px solid #333;padding-top:14px}#menu .pie p{color:var(--gris);font-size:.8rem}
 #toast{position:fixed;top:10px;left:12px;right:12px;max-width:420px;margin:auto;z-index:20;background:#15803d;color:#fff;border:0;border-radius:12px;padding:14px;font:700 .95rem Archivo,Arial,sans-serif;box-shadow:0 8px 24px #000;cursor:pointer}#toast[hidden]{display:none}
@@ -639,7 +639,7 @@ function catalogo(){
   $("marcas").innerHTML = '<h3>Productos</h3>' + listas.map(({clave, titulo}, n) => clave == "telefonos"
     ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
-    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Comunidad Market Place</span></a><a href="#repuestos"><span>🔩 Comunidad Técnicos</span></a><a href="#promos"><span>🔥 Promociones</span></a><a href="armar.html"><span>🎮 Armá tu pedido</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a><a href="#local"><span>📍 Visitanos</span></a>';
+    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Comunidad Market Place</span></a><a href="#repuestos"><span>🔩 Comunidad Técnicos</span></a><a href="#local"><span>📍 Visitanos</span></a>';
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong><button type="button" class="compartir" aria-label="Compartir ${titulo}" title="Compartir" data-compartir="cat-${clave}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></a>`).join("");
   const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
@@ -647,7 +647,9 @@ function catalogo(){
     return l ? `<div id="${id}">${desc ? `<details class="franja"${$(id)?.querySelector("details[open]") ? " open" : ""}><summary><h3>${titulo}</h3></summary><p>${desc}</p></details>` : `<h3>${titulo}</h3>`}${id == "retiro" ? `<p><button type="button" class="btn" data-compartir="retiro">📤 Compartir este catálogo</button></p>` : ""}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
   $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Tu Celular Ya", "retiro", "retiro", "Celulares disponibles para retiro inmediato del local");
-  if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Tu Celular Ya · Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
+  // arriba del menú: cotizar, Tu Celular Ya, armar pedido, promociones y servicio técnico
+  $("marcas").insertAdjacentHTML("afterbegin", '<button type="button" data-abre="abrirCotizar"><span>💰 Cotizar mi equipo</span></button>' + ($("retiro") ? '<a href="#retiro">Tu Celular Ya · Retiro inmediato</a>' : "")
+    + '<a href="armar.html"><span>🎮 Armá tu pedido</span></a><a href="#promos"><span>🔥 Promociones</span></a><a href="#servicio"><span>🔧 Servicio técnico</span></a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
   anotar();
   vista();
   filtrar();
@@ -725,6 +727,7 @@ $("menu").querySelector(".pie").onclick = e => {
   setTimeout(() => $("menu").close());
   if (b.dataset.abre) setTimeout(() => $(b.dataset.abre).click(), 150);
 };
+$("marcas").onclick = $("menu").querySelector(".pie").onclick;
 for (const id of ["menu","carro"]) $(id).addEventListener("click", e => { if (e.target == $(id) || e.target.closest("a[href^='#'], [data-cerrar]")) $(id).close(); });
 $("marcador").innerHTML = listas.map(l => `<option value="${l.clave}">${l.titulo}</option>`).join("");
 const actual = () => listas.find(l => l.clave == $("marcador").value);
