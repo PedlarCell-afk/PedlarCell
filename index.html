@@ -160,7 +160,7 @@ body.logueado #salirAdmin{display:none}
 .item.prod details{margin:0}.item.prod details summary{padding:3px 0!important}.item.prod .btn:not(summary){font-size:.76rem!important;line-height:1.25;padding:9px 4px!important;margin:5px 0 0!important}
 @media(max-width:360px){.item.prod .precio{font-size:1.05rem;white-space:normal}}
 #marketLista:has(+ #marketEjemplos:not([hidden]):not(:empty)) > .vacio{display:none}
-body.sin-market #market,body.sin-market a[href="#market"]:not([data-compartir]),.hero [data-boton].oculto{display:none!important}
+body.sin-market #market,body.sin-repuestos #repuestos,body.sin-servicio #servicio,body.sin-productos #productos,body.sin-productos #catalogo{display:none!important}
 #ordenBotones .fila-boton{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #27272c}#ordenBotones .fila-boton span{flex:1;min-width:0}#ordenBotones button{width:44px;height:40px}
 @media(min-width:761px){.hero h1,.hero .acciones{max-width:calc(100% - min(28vw,340px))}}
 </style>
@@ -192,7 +192,7 @@ body.sin-market #market,body.sin-market a[href="#market"]:not([data-compartir]),
 <label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="tSoy" required style="width:20px;height:20px;flex:none"> Declaro que soy técnico</label>
 <small>Pedlar Cell guarda estos datos para saber quién accede y poder contactarte. <a href="privacidad.html">Política de privacidad</a>.</small>
 <button class="btn" type="submit">Entrar</button><button class="btn linea" type="button" id="tNo">No soy técnico, volver atrás</button><p id="tMsg" role="status"></p></form></dialog>
-<dialog id="cerrado" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Market Place cerrado</h3><p>Por el momento no está disponible. Probá más adelante.</p></dialog>
+<dialog id="cerrado" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>🛠️ En mantenimiento</h3><p>Estamos trabajando. Volvé pronto.</p></dialog>
 <dialog id="reportar" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Reportar un problema</h3><p>Contanos qué pasó y lo revisamos.</p>
 <form id="repForm" class="alta"><label>¿Qué querés reportar?<select id="rTipo"><option value="error">Algo no funciona o da error</option><option value="queja">Una queja</option><option value="sugerencia">Una sugerencia</option></select></label><label>Contanos qué pasó<textarea id="rTexto" rows="4" minlength="5" maxlength="1000" required placeholder="Ej.: toqué «Enviar para revisión» y no pasó nada"></textarea></label><label>Tu nombre (opcional)<input id="rNombre" maxlength="80"></label><label>WhatsApp, si querés que te respondamos (opcional)<input id="rTel" type="tel" maxlength="30"></label><p><small>No escribas claves ni datos de tarjetas. Ver <a href="privacidad.html" target="_blank">Política de privacidad</a>.</small></p><button class="btn" id="rEnviar">Enviar reporte</button><p id="rMsg" role="status"></p></form></dialog>
 <dialog id="compartido"><button type="button" data-x>✕ Cerrar</button><div id="verCont"></div></dialog>
@@ -289,8 +289,8 @@ body.sin-market #market,body.sin-market a[href="#market"]:not([data-compartir]),
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
   <div id="fichas"></div></div>
-  <div data-pane="config" hidden><div id="inicioCfg"><h3>Market Place</h3><p><label><input type="checkbox" id="marketAbierto" checked> <b>Market Place abierto</b></label><br><small>Si lo desmarcás, nadie puede entrar ni publicar. Las publicaciones no se borran.</small></p>
-  <h3>Botones del inicio</h3><p><small>Usá las flechas para ordenarlos y la casilla para mostrarlos u ocultarlos.</small></p><div id="ordenBotones"></div></div><p><label>¿De dónde se toma el dólar? <select id="fuente"><option value="">InfoDolar (automático)</option><option value="api">DolarApi, blue nacional (automático)</option><option value="manual">Lo cargo yo a mano</option></select></label></p>
+  <div data-pane="config" hidden><div id="inicioCfg"><h3>Botones del inicio</h3><p><small>Con las flechas los ordenás. Si desmarcás <b>Activo</b>, el botón queda en su lugar pero muestra «En mantenimiento» y no se puede entrar. No se borra nada.</small></p><div id="ordenBotones"></div></div>
+  <p><label>¿De dónde se toma el dólar? <select id="fuente"><option value="">InfoDolar (automático)</option><option value="api">DolarApi, blue nacional (automático)</option><option value="manual">Lo cargo yo a mano</option></select></label></p>
   <p id="fuenteUrlCaja"><label>Página de InfoDolar (podés pegar la de otra ciudad) <input id="fuenteUrl" type="url" style="width:100%"></label></p>
   <p>Dólar blue venta: <input id="dolar" type="number" style="max-width:160px"> <button class="btn linea" type="button" id="auto">Actualizar ahora</button> <span id="estado" role="status"></span></p>
   <details><summary class="btn linea">✏️ Editar textos, botones, logo y música</summary><div id="editor"></div></details>
@@ -802,52 +802,59 @@ $("deshacer").onclick = () => {
   const [l, ed] = JSON.parse(historial.pop());
   listas.forEach((x,n) => { if (l[n].length == D[x.clave].length) l[n].forEach((t,i) => { const o = originales.get(D[x.clave][i]); if (o) originales.set(t, o); }); });
   listas.forEach((x,n) => D[x.clave] = l[n]);
-  Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; delete D.ed.botones; delete D.ed.marketCerrado; Object.assign(D.ed, ed);
+  Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; delete D.ed.orden; delete D.ed.apagados; Object.assign(D.ed, ed);
   textos.forEach((el,i) => { el.innerText = base[i].x; }); logo.src = original[0]; muneco.src = original[1];
   carrito.clear(); verCarrito(); aplicar(); ultimo = foto_(); catalogo(); panel(); editor(); opciones();
   botonDeshacer(); marcarSucio(); $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
 };
 // cambios del catálogo o la página que todavía no se guardaron
 let sucio = false;
-// botones del inicio (orden y visibilidad) y Market Place abierto o cerrado; se guarda con el resto
-const marketCerrado = () => !!D.ed.marketCerrado;
+// botones del inicio: orden y si están activos (uno inactivo queda en su lugar y avisa que está en mantenimiento)
+const apagado = id => !!D.ed.apagados?.includes(id);
+const marketCerrado = () => apagado("market");
 function botonesInicio(){
-  const todos = [...document.querySelectorAll(".hero [data-boton]")].map(b => b.dataset.boton), guardado = (D.ed.botones?.orden || []).filter(i => todos.includes(i));
+  const todos = [...document.querySelectorAll(".hero [data-boton]")].map(b => b.dataset.boton), guardado = (D.ed.orden || []).filter(i => todos.includes(i));
   return [...guardado, ...todos.filter(i => !guardado.includes(i))];
 }
 function aplicarInicio(){
-  const orden_ = botonesInicio(), ocultos = D.ed.botones?.ocultos || [];
-  orden_.forEach((id,n) => { const b = document.querySelector(`.hero [data-boton="${id}"]`); b.style.order = n; b.classList.toggle("oculto", ocultos.includes(id)); });
-  document.body.classList.toggle("sin-market", marketCerrado());
-  $("marketAbierto").checked = !marketCerrado();
+  const orden_ = botonesInicio();
+  orden_.forEach((id,n) => { document.querySelector(`.hero [data-boton="${id}"]`).style.order = n; document.body.classList.toggle("sin-" + id, apagado(id)); });
   $("ordenBotones").innerHTML = orden_.map((id,n) => { const t = document.querySelector(`.hero [data-boton="${id}"]`).textContent.trim();
-    return `<div class="fila-boton"><button type="button" class="btn linea" data-sube="${id}" aria-label="Subir ${esc(t)}" ${n ? "" : "disabled"}>↑</button><button type="button" class="btn linea" data-baja="${id}" aria-label="Bajar ${esc(t)}" ${n < orden_.length - 1 ? "" : "disabled"}>↓</button><span>${esc(t)}${id == "market" && marketCerrado() ? " (cerrado)" : ""}</span><label><input type="checkbox" data-ver="${id}" ${ocultos.includes(id) ? "" : "checked"}> Visible</label></div>`; }).join("");
-  cierreMarket();
+    return `<div class="fila-boton"><button type="button" class="btn linea" data-sube="${id}" aria-label="Subir ${esc(t)}" ${n ? "" : "disabled"}>↑</button><button type="button" class="btn linea" data-baja="${id}" aria-label="Bajar ${esc(t)}" ${n < orden_.length - 1 ? "" : "disabled"}>↓</button><span>${esc(t)}${apagado(id) ? " 🛠️" : ""}</span><label><input type="checkbox" data-activo="${id}" ${apagado(id) ? "" : "checked"}> Activo</label></div>`; }).join("");
+  cierreSeccion();
 }
-function cierreMarket(){
-  if (!marketCerrado() || location.hash != "#market") return;
-  history.replaceState(history.state, "", "#bienvenida"); scrollTo(0, 0);
-  if (!$("cerrado").open) $("cerrado").showModal();
+// a qué sección lleva un enlace o botón
+const seccionDe = h => /^#(cat-|marca-|productos$)/.test(h) ? "productos" : /^#(market|repuestos|servicio)$/.test(h) ? h.slice(1) : "";
+const enMantenimiento = () => { if (!$("cerrado").open) $("cerrado").showModal(); };
+function cierreSeccion(){
+  const id = seccionDe(location.hash); if (!id || !apagado(id)) return;
+  history.replaceState(history.state, "", "#bienvenida"); scrollTo(0, 0); enMantenimiento();
 }
+document.addEventListener("click", e => {
+  if (e.target.closest("#dentro, [data-compartir]")) return;
+  const a = e.target.closest('a[href^="#"]');
+  const id = e.target.closest(".hero [data-boton]")?.dataset.boton || (e.target.closest("#abrirPublicar") ? "market" : e.target.closest("#abrirRepuesto") ? "repuestos" : a ? seccionDe(a.getAttribute("href")) : "");
+  if (!id || !apagado(id)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); enMantenimiento();
+}, true);
 function cambiarInicio(){ aplicarInicio(); anotar(); marcarSucio(); }
 function marcarSucio(){
   if (!clave) return;
   sucio = true; $("barraGuardar").hidden = false;
   $("aviso").textContent = "⚠️ Tenés cambios sin guardar. Tocá Guardar cambios.";
 }
-addEventListener("hashchange", cierreMarket);
+addEventListener("hashchange", cierreSeccion);
 document.querySelector("#cerrado [data-x]").onclick = () => $("cerrado").close();
-$("marketAbierto").onchange = e => { D.ed.marketCerrado = !e.target.checked; cambiarInicio(); };
 $("ordenBotones").onclick = e => {
   const b = e.target.closest("[data-sube], [data-baja]"); if (!b) return;
   const o = botonesInicio(), i = o.indexOf(b.dataset.sube || b.dataset.baja), j = i + (b.dataset.sube ? -1 : 1);
-  [o[i], o[j]] = [o[j], o[i]]; D.ed.botones = {orden:o, ocultos:D.ed.botones?.ocultos || []}; cambiarInicio();
+  [o[i], o[j]] = [o[j], o[i]]; D.ed.orden = o; cambiarInicio();
 };
 $("ordenBotones").onchange = e => {
-  const id = e.target.dataset.ver; if (!id) return;
-  const ocultos = (D.ed.botones?.ocultos || []).filter(x => x != id);
-  if (!e.target.checked) ocultos.push(id);
-  D.ed.botones = {orden:botonesInicio(), ocultos}; cambiarInicio();
+  const id = e.target.dataset.activo; if (!id) return;
+  D.ed.apagados = (D.ed.apagados || []).filter(x => x != id);
+  if (!e.target.checked) D.ed.apagados.push(id);
+  cambiarInicio();
 };
 for (const c of [$("fichas"), document.querySelector('#dentro [data-pane="config"]')]) c.addEventListener("change", () => setTimeout(marcarSucio));
 $("fichas").addEventListener("click", e => { if (e.target.matches("[data-quitar], [data-borrar]")) marcarSucio(); }, true);
@@ -865,7 +872,7 @@ const RESPUESTAS = [
 ];
 function responder(q){
   const r = RESPUESTAS.find(x => x[0] == q || x[1].test(q.toLowerCase()));
-  const texto = r && r[0] == "Publicar mi equipo" && marketCerrado() ? "Por ahora el Market Place está cerrado." : r ? r[2] : "Esa consulta la responde una persona.";
+  const texto = r && r[0] == "Publicar mi equipo" && marketCerrado() ? "El Market Place está en mantenimiento, estamos trabajando." : r ? r[2] : "Esa consulta la responde una persona.";
   $("charla").insertAdjacentHTML("beforeend", `<p class="yo">${esc(q)}</p><p>${texto} <a target="_blank" rel="noopener" href="${wa("Hola, quiero consultar: " + q)}">Seguir por WhatsApp</a></p>`);
   $("chat").scrollTop = 1e6;
 }
@@ -1584,7 +1591,7 @@ function novedades(){
   if (clave) return [...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:"🛠 Reporte: " + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = !!localStorage.getItem("pedlarAccesoTec"); } catch {}
-  const market = vigentes().filter(x => (x.tipo == "Repuesto" ? tecnico : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
+  const market = vigentes().filter(x => (x.tipo == "Repuesto" ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Market Place: ") + x.titulo, href:x.tipo == "Repuesto" ? "#repuestos" : "#market"}));
   return [...chatPend, ...misPend, ...local_, ...market];
 }
 function contar(){
@@ -1743,7 +1750,7 @@ function modoPublicar(rep){
   $("pTipo").value = rep ? "Repuesto" : "Celular"; $("pTipo").closest("label").hidden = rep; ajustarTipo();
 }
 const abrirEquipo = $("abrirPublicar").onclick;
-$("abrirPublicar").onclick = () => { if (marketCerrado()) return $("cerrado").showModal(); if ($("pTipo").value == "Repuesto") modoPublicar(false); abrirEquipo(); };
+$("abrirPublicar").onclick = () => { if (marketCerrado()) return enMantenimiento(); if ($("pTipo").value == "Repuesto") modoPublicar(false); abrirEquipo(); };
 $("abrirRepuesto").onclick = () => { abrirEquipo(); modoPublicar(true); };
 modoPublicar(false);
 // la primera vez se piden los datos; después entra directo en ese navegador
@@ -1769,7 +1776,7 @@ document.querySelector("#accesoTec [data-x]").onclick = () => $("accesoTec").clo
 $("accesoTec").addEventListener("close", () => { if (!esTecnico() && location.hash == "#repuestos") history.replaceState(null, "", "#bienvenida"); });
 function verRepuestos(){
   if (location.hash == "#market") $("repuestos").hidden = true;
-  if (location.hash != "#repuestos") return;
+  if (location.hash != "#repuestos" || apagado("repuestos")) return;
   if (!esTecnico()) { $("repuestos").hidden = true; if (!$("accesoTec").open) $("accesoTec").showModal(); return; }
   $("repuestos").hidden = false; $("repuestos").scrollIntoView();
 }
@@ -1882,7 +1889,7 @@ const SITIO = "https://pedlarcell-afk.github.io/PedlarCell/";
 const productos = () => listas.flatMap(({clave:c, campos}) => D[c].map((t,i) => ({t, c, i, campos}))).filter(x => enCatalogo(x.t));
 function buscarRef(ref){
   const tipo = ref.slice(0, 2), id = ref.slice(2);
-  if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id && (x.tipo == "Repuesto" || !marketCerrado())); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item prod ficha">${cuerpo(x)}${ofertasDe(x)}${contactoDe(x)}${qaDe(x)}<button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`}; }
+  if (tipo == "m-") { const x = vigentes().find(x => String(x.id) == id && !apagado(x.tipo == "Repuesto" ? "repuestos" : "market")); return x && {nombre:x.titulo + (x.localidad ? " (" + x.localidad + ")" : ""), html:`<article class="item prod ficha">${cuerpo(x)}${ofertasDe(x)}${contactoDe(x)}${qaDe(x)}<button type="button" class="btn linea" data-vendido="${x.id}">Soy el vendedor: ya se vendió</button><button type="button" class="compartir" aria-label="Compartir" title="Compartir" data-compartir="m-${x.id}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></article>`}; }
   let llave = ""; try { llave = decodeURIComponent(id); } catch {}
   const p = productos().find(x => llaveDe(x.t) == llave);
   return p && {nombre:p.t.modelo + (ars(p.t) ? " - " + pesos(ars(p.t)) : ""), html:ficha(p.t, p.c, p.i, p.campos)};
