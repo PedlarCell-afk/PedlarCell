@@ -51,13 +51,13 @@ h1{margin:4px 0}main{padding-top:4px}
 <main>
 <section id="p0"><p class="c" id="estado" role="status">Cargando el catálogo…</p></section>
 <section id="p1" hidden><h1>¿Cómo querés <em>comprar</em>?</h1><details id="promosJuego" class="c" style="margin-top:12px" hidden><summary style="cursor:pointer">🔥 Ver promociones</summary><div id="verPromos"></div></details><div class="modos"><button id="directo">🛒 Comprar directo<small>Elegí y mandá tu pedido, sin vueltas.</small></button><button id="jugar" class="rojo">🎮 Jugar y armar mi pedido<small>Elegí tu personaje, vestilo y sumá premios.</small></button></div></section>
-<section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div id="visor"><button type="button" id="antes" aria-label="Personaje anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Personaje siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button></p>
+<section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div id="visor"><button type="button" id="antes" aria-label="Personaje anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Personaje siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button> <button type="button" class="bajar">📥 Descargar avatar</button></p>
 <div id="editor" hidden><p class="c"><button type="button" id="azar">🎲 Sorprendeme</button> <button type="button" id="original">↺ Como estaba</button> <button type="button" class="rojo" id="listo">✓ Listo</button></p><div id="opciones"></div></div><div id="lista"></div>
 <div class="campos"><label>Nombre y apellido<input id="nombre" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox" hidden>Dirección y localidad<input id="dir" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos"></div><label id="detBox" hidden>¿Cuánto con cada uno? (opcional)<input id="det" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div>
 <p class="c"><button class="rojo" id="seguir">Seguir →</button> <button id="sin">Seguir sin personaje</button></p></section>
 <section id="p3" hidden><div class="tienda"><aside class="panel" id="panel"><div id="grande"></div><b id="quien"></b><p id="dice"></p><small id="tiempo" style="color:#bbb"></small>
 <div id="vestidor"><div class="fila" id="climas"></div><div class="fila" id="remeras"></div><div class="fila" id="pantalones"></div></div>
-<div class="fila"><button id="verRopa" aria-expanded="false">👕 Cambiar ropa</button><button id="cambiar">👤 Cambiar personaje</button></div></aside>
+<div class="fila"><button id="verRopa" aria-expanded="false">👕 Cambiar ropa</button><button id="cambiar">👤 Cambiar personaje</button><button type="button" class="bajar">📥 Descargar avatar</button></div></aside>
 <div><div id="cats"></div><div class="prods" id="prods"></div></div></div></section>
 <section id="p4" hidden><h1>Tu <em>pedido</em></h1><p class="c"><button id="volver2">← Seguir comprando o modificar</button></p><div id="fin" class="c"></div><div id="lineas"></div><p id="qrTxt" style="margin-top:12px"></p><div class="total" id="total"></div>
 <div class="campos"><label>Nombre y apellido<input id="nombre2" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega2"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox2" hidden>Dirección y localidad<input id="dir2" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos2"></div><label id="detBox2" hidden>¿Cuánto con cada uno? (opcional)<input id="det2" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div><p id="falta" role="status" style="color:#ffd23f"></p><p style="font-size:.85rem">El costo y la zona de envío se confirman por WhatsApp.</p>
@@ -415,7 +415,7 @@ function pintar(){
     $("grande").hidden=$("quien").hidden=!conAv; $("panel").hidden=!conAv&&!conJuego;
     if(conAv){$("grande").innerHTML=figura(av,puestos(),false,conJuego); $("quien").textContent=apodo();}
     $("tiempo").textContent=conJuego&&hoyClima?`Hoy en Venado Tuerto: máx. ${hoyClima.max}°${hoyClima.lluvia?", con lluvia":""} · Datos: MET Norway`:"";
-    $("dice").textContent=conJuego?frase():""; $("vestidor").hidden=!conJuego||!conAv; $("verRopa").hidden=!conJuego||!conAv; $("cambiar").textContent=conAv?"👤 Cambiar personaje":"👤 Elegir personaje";
+    $("dice").textContent=conJuego?frase():""; $("vestidor").hidden=!conJuego||!conAv; $("verRopa").hidden=!conJuego||!conAv; document.querySelector("#panel .bajar").hidden=!conAv; $("cambiar").textContent=conAv?"👤 Cambiar personaje":"👤 Elegir personaje";
     $("climas").innerHTML=Object.entries(CLIMAS).map(([c,[t]])=>`<button data-clima="${c}" aria-pressed="${c==clima}">${t}</button>`).join("");
     $("remeras").innerHTML="Ropa: "+["#c8101e","#f2f2f2","#17171c","#facc15","#1f4f8f","#2f8f57","#d63b8a"].map(c=>`<i data-top="${c}" style="background:${c}" role="button" aria-label="Cambiar remera"></i>`).join("");
     $("pantalones").innerHTML="Pantalón: "+["#6f7684","#7fa9dc","#1f1f27","#9a8663","#2f3e5c"].map(c=>`<i data-pant="${c}" style="background:${c}" role="button" aria-label="Cambiar pantalón"></i>`).join("");
@@ -462,6 +462,14 @@ $("jugar").onclick=()=>{modo="jugar"; conAv=true; ir("p2");};
 $("seguir").onclick=()=>{conAv=true; ir("p3");};
 $("sin").onclick=()=>{conAv=false; ir("p3");};
 $("cambiar").onclick=()=>ir("p2");
+// descargar la imagen del personaje sin llegar al final del pedido
+for(const b of document.querySelectorAll(".bajar"))b.onclick=async()=>{
+  const antes=conAv; conAv=true; b.disabled=true; b.textContent="Preparando…";
+  try{ archivo=null; await tarjeta(); if(!archivo)throw 0;
+    const a=document.createElement("a"); a.href=$("tarjImg").src; a.download=archivo.name; document.body.append(a); a.click(); a.remove(); b.textContent="✓ Imagen descargada";
+  }catch(e){ b.textContent="No se pudo, probá de nuevo"; }
+  conAv=antes; setTimeout(()=>{b.textContent="📥 Descargar avatar"; b.disabled=false;},2500);
+};
 $("verRopa").onclick=()=>$("verRopa").setAttribute("aria-expanded",$("panel").classList.toggle("ropa"));
 $("reiniciar").onclick=()=>{if(carro.size&&!confirm("Se va a borrar tu pedido. ¿Empezar de nuevo?"))return; carro=new Map(); ropaMia={}; clima="auto"; ir("p1");};
 $("ver").onclick=()=>{copiar("","2"); $("falta").textContent=""; ir("p4");};
