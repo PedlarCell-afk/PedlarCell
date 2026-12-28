@@ -557,7 +557,7 @@ function catalogo(){
     return l ? `<div id="${id}">${desc ? `<details class="franja"${$(id)?.querySelector("details[open]") ? " open" : ""}><summary><h3>${titulo}</h3></summary><p>${desc}</p></details>` : `<h3>${titulo}</h3>`}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
   $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Tu Celular Ya", "retiro", "retiro", "Celulares disponibles para retiro inmediato del local");
-  if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
+  if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Tu Celular Ya · Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
   anotar();
   vista();
   filtrar();
