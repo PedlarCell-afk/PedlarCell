@@ -453,7 +453,13 @@ const wa = txt => `https://wa.me/${window.WSP || "5493462575559"}?text=${encodeU
 const TONOS = {white:"#e8e8e8",silver:"#cfd2d6",black:"#222226",blue:"#3b6ea8",green:"#4e7a5a",pink:"#e8a9b8",glacier:"#cfe3ea",natural:"#a8a196",gris:"#667",blanco:"#e8e8e8",negro:"#222226",azul:"#3b6ea8",celeste:"#8fc3e8"};
 const dibujo = t => {
   const c = TONOS[(t.color || "").split(" ")[0].toLowerCase()] || "#888";
-  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" fill="#fff"/><rect x="55" y="15" width="90" height="190" rx="18" fill="${c}" stroke="#555" stroke-width="3"/><rect x="66" y="27" width="32" height="36" rx="9" fill="#444"/><circle cx="76" cy="37" r="6"/><circle cx="88" cy="53" r="6"/><text x="100" y="232" font-family="Arial" font-size="15" text-anchor="middle">${esc(t.modelo)}</text><text x="100" y="250" font-family="Arial" font-size="11" fill="#777" text-anchor="middle">Imagen ilustrativa</text></svg>`);
+  // los nombres largos van en dos renglones para que no salgan cortados
+  const palabras = String(t.modelo).split(" "), l = [palabras.shift()];
+  while (palabras.length && (l[0] + " " + palabras[0]).length <= 24) l[0] += " " + palabras.shift();
+  if (palabras.length) l.push(palabras.join(" "));
+  const letra = x => `font-family="Arial" font-size="${l.length > 1 ? 13 : 15}" text-anchor="middle"` + (x.length > 26 ? ` textLength="190" lengthAdjust="spacingAndGlyphs"` : "");
+  const nombre = l.map((x, n) => `<text x="100" y="${l.length > 1 ? 222 + n * 15 : 232}" ${letra(x)}>${esc(x)}</text>`).join("");
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260"><rect width="200" height="260" fill="#fff"/><rect x="55" y="15" width="90" height="190" rx="18" fill="${c}" stroke="#555" stroke-width="3"/><rect x="66" y="27" width="32" height="36" rx="9" fill="#444"/><circle cx="76" cy="37" r="6"/><circle cx="88" cy="53" r="6"/>${nombre}<text x="100" y="253" font-family="Arial" font-size="11" fill="#777" text-anchor="middle">Imagen ilustrativa</text></svg>`);
 };
 const llaveDe = t => [t.modelo, t.memoria, t.color, t.bateria].join("|");
 // los ejemplos se ven solo en el Market, nunca en el catálogo
