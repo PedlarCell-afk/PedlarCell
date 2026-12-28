@@ -229,6 +229,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 #gTrabajos{border:1px solid #555;border-radius:10px;padding:8px 12px;display:grid;gap:8px}
 #gTrabajos label{display:flex;flex-direction:row;align-items:center;gap:10px}#gTrabajos input[type=checkbox]{width:20px;height:20px;flex:none;margin:0}#gTrabajos .gOtro{width:100%;box-sizing:border-box;margin:0}
 .estrellas{color:#facc15;letter-spacing:1px}.resenas{margin-top:14px;display:grid;gap:8px}.nota{font-size:.85rem}
+#gremioList .item,.resenas{overflow-wrap:anywhere}
 .nota span.estrellas,.preg span.estrellas{display:inline;font-size:1rem;line-height:1.2;margin:0;padding:0}.resenas .preg span.resp{display:block;font-size:.95rem;font-weight:400;line-height:1.4;margin:2px 0 0}
 .franja{margin:26px 0 16px!important;text-align:center}
 .franja summary{display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 20px;border:2px solid var(--rojo);border-radius:999px;background:var(--panel);cursor:pointer;list-style:none}
@@ -269,7 +270,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 <dialog id="cerrado" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>🛠️ En mantenimiento</h3><p>Estamos trabajando. Volvé pronto.</p></dialog>
 <dialog id="gremioDlg" data-fijo><button type="button" data-x>✕ Cerrar</button><h3>Ofrecer mis trabajos al gremio</h3>
 <form id="gremioForm" class="alta"><label>Tu nombre o nombre del taller<input id="gNombre" minlength="2" maxlength="60" required></label>
-<fieldset id="gTrabajos"><legend>¿Qué trabajos hacés?</legend><label><input type="checkbox" value="Placa"> Reparación de placa</label><label><input type="checkbox" value="Soldadura"> Soldadura / microsoldadura</label><label><input type="checkbox" value="Imagen"> Problemas de imagen</label><label><input type="checkbox" value="Módulo"> Cambio de módulo</label><label><input type="checkbox" value="Pin de carga"> Cambio de pin de carga</label><input class="gOtro" maxlength="60" placeholder="Otro trabajo que hacés (escribilo)" aria-label="Otro trabajo 1"><input class="gOtro" maxlength="60" placeholder="Otro trabajo que hacés (escribilo)" aria-label="Otro trabajo 2"></fieldset>
+<fieldset id="gTrabajos"><legend>¿Qué trabajos hacés?</legend><label><input type="checkbox" value="Placa"> Reparación de placa</label><label><input type="checkbox" value="Soldadura"> Soldadura / microsoldadura</label><label><input type="checkbox" value="Imagen"> Problemas de imagen</label><label><input type="checkbox" value="Módulo"> Cambio de módulo</label><label><input type="checkbox" value="Pin de carga"> Cambio de pin de carga</label><input class="gOtro" maxlength="60" placeholder="Otro trabajo que hacés (escribilo)" aria-label="Otro trabajo 1"><input class="gOtro" maxlength="60" placeholder="Otro trabajo que hacés (escribilo)" aria-label="Otro trabajo 2"><button type="button" class="btn linea" id="gMas">➕ Agregar otro trabajo</button></fieldset>
 <label>Detalle de tus reparaciones<textarea id="gDetalle" rows="4" minlength="10" maxlength="1000" required placeholder="Ej.: modelos con los que trabajás, demora, garantía, si recibís equipos por encomienda"></textarea></label>
 <label>Localidad<input id="gLocalidad" list="pueblos" maxlength="60" required placeholder="Ej.: Venado Tuerto"></label>
 <label>Tu WhatsApp (con característica)<input id="gContacto" type="tel" maxlength="30" required placeholder="Ej.: 3462 575559"></label>
@@ -1825,6 +1826,14 @@ $("abrirGremio").onclick = () => {
   $("gremioDlg").showModal();
 };
 document.querySelector("#gremioDlg [data-x]").onclick = () => $("gremioDlg").close();
+// Hasta 8 trabajos escritos a mano; al limpiar el formulario vuelven a ser 2
+$("gMas").onclick = () => {
+  const c = $("gTrabajos").querySelector(".gOtro").cloneNode();
+  c.value = ""; c.classList.add("extra"); c.setAttribute("aria-label", "Otro trabajo");
+  $("gMas").before(c); c.focus();
+  $("gMas").hidden = $("gTrabajos").querySelectorAll(".gOtro").length >= 8;
+};
+$("gremioForm").addEventListener("reset", () => { $("gTrabajos").querySelectorAll(".extra").forEach(c => c.remove()); $("gMas").hidden = false; });
 $("gremioForm").onsubmit = async e => {
   e.preventDefault();
   const trabajos = [...[...$("gTrabajos").querySelectorAll("input:checked")].map(c => c.value), ...[...$("gTrabajos").querySelectorAll(".gOtro")].map(c => c.value.trim()).filter(Boolean)].join(", ");
