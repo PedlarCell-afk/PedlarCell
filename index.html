@@ -614,7 +614,7 @@ function catalogo(){
   const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
     const partes = l.split("</article>").slice(0, -1), tope_ = verTodo[id] ? partes.length : 8;
-    return l ? `<div id="${id}">${desc ? `<details class="franja"${$(id)?.querySelector("details[open]") ? " open" : ""}><summary><h3>${titulo}</h3></summary><p>${desc}</p></details>` : `<h3>${titulo}</h3>`}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
+    return l ? `<div id="${id}">${desc ? `<details class="franja"${$(id)?.querySelector("details[open]") ? " open" : ""}><summary><h3>${titulo}</h3></summary><p>${desc}</p></details>` : `<h3>${titulo}</h3>`}${id == "retiro" ? `<p><button type="button" class="btn" data-compartir="retiro">📤 Compartir este catálogo</button></p>` : ""}<div class="grilla">${partes.slice(0, tope_).join("</article>")}</article></div>${partes.length > 8 ? `<p><button type="button" class="btn linea ancho" data-todo="${id}">${verTodo[id] ? "Ver menos" : "Ver todos (" + partes.length + ")"}</button></p>` : ""}</div>` : "";
   };
   $("inicio").innerHTML = destacados("🔥 Ofertas", "oferta", "ofertas") + destacados("Tu Celular Ya", "retiro", "retiro", "Celulares disponibles para retiro inmediato del local");
   if ($("inicio").innerHTML) $("marcas").insertAdjacentHTML("afterbegin", '<a href="#retiro">Tu Celular Ya · Retiro inmediato</a>' + ($("ofertas") ? '<a href="#ofertas">🔥 Ofertas</a>' : ""));
@@ -2226,6 +2226,14 @@ function abrirCompartido(){
   if (!$("compartido").open) $("compartido").showModal();
 }
 $("verCont").onclick = e => { if (!e.target.closest("[data-compartir]")) $("catalogo").onclick(e); };
+// lista de "Tu Celular Ya": la que comparten los revendedores
+function textoRetiro(){
+  const l = listas.flatMap(({clave}) => D[clave].filter(t => enCatalogo(t) && t.retiro && hayStock(t)));
+  return "📲 Tu Celular Ya · Retiro inmediato\nPedlar Cell (Venado Tuerto)\n\n" + l.map(t => `• ${t.modelo}${detalle(t) ? " (" + detalle(t) + ")" : ""}: ${ars(t) ? pesos(ars(t)) : "consultar precio"}`).join("\n") + "\n\nFotos y detalles:";
+}
+// el enlace compartido baja hasta la sección cuando ya se cargaron los productos
+const irARetiro = () => { if (location.hash == "#retiro") $("retiro")?.scrollIntoView(); };
+addEventListener("hashchange", irARetiro);
 // lista de lo disponible en una categoría, para mandar por WhatsApp u otras apps
 function textoCatalogo({clave, titulo}){
   const l = D[clave].filter(t => enCatalogo(t) && hayStock(t)), cel = clave == "telefonos";
@@ -2244,6 +2252,7 @@ document.addEventListener("click", async e => {
   const fijos = {sitio:["", "Pedlar Cell: celulares, accesorios y servicio técnico en Venado Tuerto"], market:["#market", "Comunidad Market Place de Pedlar Cell: comprá y vendé equipos en Venado Tuerto"]};
   const cat = listas.find(l => ref == "cat-" + l.clave);
   if (cat) fijos[ref] = ["#" + ref, textoCatalogo(cat)];
+  if (ref == "retiro") fijos.retiro = ["#retiro", textoRetiro()];
   const r = fijos[ref] ? null : buscarRef(ref);
   if (!r && !fijos[ref]) return;
   const url = SITIO + (fijos[ref] ? fijos[ref][0] : "#ver-" + ref), texto = fijos[ref] ? fijos[ref][1] : "Mirá esto en Pedlar Cell: " + r.nombre;
@@ -2251,7 +2260,7 @@ document.addEventListener("click", async e => {
   window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
 });
 addEventListener("hashchange", abrirCompartido);
-Promise.all([window.listo, cargarItems()]).then(abrirCompartido);
+Promise.all([window.listo, cargarItems()]).then(abrirCompartido).then(() => setTimeout(irARetiro, 100));
 // Cotizar mi equipo
 $("abrirCotizar").onclick = () => $("cotizar").showModal();
 document.querySelector("#cotizar [data-x]").onclick = () => $("cotizar").close();
