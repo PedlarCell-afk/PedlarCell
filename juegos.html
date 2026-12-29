@@ -505,7 +505,7 @@ const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloq
 function ajustar(){
   const e = $("escala");
   if (!document.body.classList.contains("lleno")) return e.style.transform = "";
-  const k = Math.max(.3, Math.min(2.6, innerWidth / e.offsetWidth, (innerHeight - 54) / e.offsetHeight));
+  const k = Math.max(.2, Math.min(2.6, innerWidth / e.offsetWidth, (innerHeight - 54) / e.offsetHeight));
   e.style.transform = `translateX(-50%) scale(${k})`;
 }
 function pantalla(si){
