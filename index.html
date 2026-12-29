@@ -2,6 +2,7 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
+<script defer src="visitas.js"></script>
 <script>
 // al refrescar se vuelve al inicio (salvo en el panel)
 try { if (performance.getEntriesByType("navigation")[0]?.type == "reload" && location.hash != "#admin") {
@@ -303,7 +304,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
 .muneco-caja.gamer #caraGamer,.muneco-caja.gamer #estrellas{opacity:1}.muneco-caja.gamer #estrellas i{animation-play-state:running}
 @media(prefers-reduced-motion:reduce){#estrellas{display:none}}
 #juegoMas{position:absolute;left:32.4%;top:55.1%;width:13.4%;height:10.1%;display:block}
-#juegoMas[hidden]{display:none}
+.muneco-caja.propio #juegoMas{left:auto;top:auto;right:10px;bottom:10px;width:52px;height:52px}.muneco-caja.propio #juegoMas svg{opacity:1}
 #juegoMas::before{content:"";position:absolute;inset:-35%}
 #juegoMas svg{display:block;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .2s,filter .2s,transform .2s}
 #juegoMas:hover svg,#juegoMas:focus-visible svg{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 4px #fa7e1e) drop-shadow(0 0 9px #d62976) drop-shadow(0 0 16px #962fbf)}
@@ -439,7 +440,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <div data-pane="repuestos" hidden><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
-  <div data-pane="juegos" hidden><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
+  <div data-pane="juegos" hidden><div id="juegosOn"><h3>🕹️ Juegos activos</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios.</small></p><div id="listaJuegosOn"></div></div><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
   <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <button class="btn linea" type="button" id="nVolver" style="justify-self:start;align-self:flex-start">← Volver</button>
@@ -1054,8 +1055,19 @@ function aplicarInicio(){
   document.querySelector(".hero .sorteoLink")?.style.setProperty("order", orden_.indexOf("promos"));
   $("ordenBotones").innerHTML = orden_.map((id,n) => { const t = document.querySelector(`.hero [data-boton="${id}"]`).textContent.trim();
     return `<div class="fila-boton"><button type="button" class="btn linea" data-sube="${id}" aria-label="Subir ${esc(t)}" ${n ? "" : "disabled"}>↑</button><button type="button" class="btn linea" data-baja="${id}" aria-label="Bajar ${esc(t)}" ${n < orden_.length - 1 ? "" : "disabled"}>↓</button><span>${esc(t)}${apagado(id) ? " 🛠️" : ""}</span><label><input type="checkbox" data-activo="${id}" ${apagado(id) ? "" : "checked"}> Activo</label></div>`; }).join("");
-  cierreSeccion(); pintarJuego(); pintarPromos();
+  cierreSeccion(); pintarJuego(); pintarPromos(); pintarJuegosOn();
 }
+const JUEGOS_WEB = [["viborita","Viborita"],["bloques","Bloques que caen"],["sopa","Sopa de letras"],["encaje","Encaje de cuadrados"],["diamantes","Diamantes"],["dulces","Dulces"],["penales","Penales"],["truco","Truco"],["ciudad","Reparto en la ciudad"]];
+function pintarJuegosOn(){
+  const fila = (id, n) => `<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-jon="${id}" ${apagado(id) ? "" : "checked"}> ${n}</label>`;
+  $("listaJuegosOn").innerHTML = fila("juegos", "<b>Toda la sección de juegos</b>") + JUEGOS_WEB.map(([id, n]) => fila("juego-" + id, n)).join("");
+}
+$("listaJuegosOn").onchange = e => {
+  const id = e.target.dataset.jon; if (!id) return;
+  D.ed.apagados = (D.ed.apagados || []).filter(x => x != id);
+  if (!e.target.checked) D.ed.apagados.push(id);
+  cambiarInicio();
+};
 // premios de Armá tu pedido (los lee armar.html)
 const juego = () => ({n:[[40000,5],[70000,10],[150000,15]], vidrio:true, desde:"", hasta:"", qr:{on:true,pct:10,tope:10000,sinIphone:true}, condiciones:"Los descuentos se calculan sobre el total en accesorios. El vidrio de regalo es con la compra de un celular, según stock para el modelo. Precios y disponibilidad se confirman por WhatsApp. No se acumula con otras ofertas ni con precios mayoristas.", ...D.ed.juego});
 function pintarJuego(){
@@ -1334,7 +1346,7 @@ function aplicar(){
   document.documentElement.style.setProperty("--rojo", E.color);
   if (E.logo) logo.src = E.logo;
   if (E.logo) for (const l of document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]')) l.href = E.logo;
-  if (E.muneco) muneco.src = E.muneco; document.getElementById("juegoMas").hidden = !!E.muneco;
+  if (E.muneco) muneco.src = E.muneco; muneco.parentElement.classList.toggle("propio", !!E.muneco);
   $("cinta").textContent = E.cinta.repeat(8);
   $("pagos").querySelector("ul").innerHTML = E.pagos.map(p => `<li>${esc(p)}</li>`).join("");
   
@@ -1866,6 +1878,11 @@ $("listaContactos").onclick = e => {
 };
 $("buscarContacto").oninput = contactos;
 // contadores por día (solo números, sin datos de las personas)
+function porPagina(suma){
+  const tabla = (titulo, filas) => `<h3>${titulo}</h3><table><tr><th></th><th>Hoy</th><th>7 días</th><th>30 días</th></tr>${filas.map(([e, n]) => `<tr><td>${n}</td><td>${suma(1,e)}</td><td>${suma(7,e)}</td><td>${suma(30,e)}</td></tr>`).join("")}</table>`;
+  return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_legales","Términos y privacidad"]])
+    + tabla("Partidas abiertas por juego", JUEGOS_WEB.map(([id, n]) => ["j_" + id, n]));
+}
 const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});
 async function estadisticas(){
   const r = await api("estadisticas?select=dia,evento,total&dia=gte." + diaAR(29) + "&order=dia.desc"), caja = $("estadisticas");
@@ -1876,6 +1893,7 @@ async function estadisticas(){
   const tarjetas = (titulo, dias) => `<h3>${titulo}</h3><div class="cifras">${tipos.map(([e,n]) => `<div><b>${suma(dias,e)}</b><small>${n}</small></div>`).join("")}</div>`;
   const dias = [...new Set(filas.map(f => f.dia))];
   caja.innerHTML = tarjetas("Hoy", 1) + tarjetas("Últimos 7 días", 7) + tarjetas("Últimos 30 días", 30)
+    + porPagina(suma)
     + `<h3>Visitas de la semana</h3><div class="barras">${semana.map(d => `<div><b>${val(d,"visita")}</b><i style="height:${Math.round(val(d,"visita")/max*80)}px"></i><small>${fecha(d)}</small></div>`).join("")}</div>`
     + `<h3>Día por día</h3><table><tr><th>Día</th><th>Visitas</th><th>Publicaron</th><th>WhatsApp</th></tr>${dias.map(d => `<tr><td>${fecha(d)}</td>${tipos.map(([e]) => `<td>${val(d,e)}</td>`).join("")}</tr>`).join("")}</table>${dias.length ? "" : "<p>Todavía no hay datos. Empiezan a sumarse desde que se sube esta versión.</p>"}<p><small>Visitas: una por celular o PC por día, sin contar los tuyos. WhatsApp: veces que tocaron un botón para escribir (no confirma que hayan enviado el mensaje).</small></p>`;
 }
@@ -1883,6 +1901,8 @@ async function estadisticas(){
 let reportes = [];
 const NOMBRE_REP = {error:"⚠️ Error", queja:"😕 Queja", sugerencia:"💡 Sugerencia", automatico:"🤖 Error detectado solo"};
 const esJuego = r => r.tipo == "sugerencia" && r.pagina == "juegos";
+const esArrep = r => r.pagina == "arrepentimiento";
+const nombreRep = r => esArrep(r) ? "↩️ Arrepentimiento" : NOMBRE_REP[r.tipo] || "Reporte";
 const pendientesRep = () => reportes.filter(r => !r.resuelto && !esJuego(r));
 const pendientesJuego = () => reportes.filter(r => !r.resuelto && esJuego(r));
 async function cargarReportes(){
@@ -1892,7 +1912,7 @@ async function cargarReportes(){
 const fechaHora = f => new Date(f).toLocaleString("es-AR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
 function pintarReportes(){
   $("copiarReportes").hidden = !pendientesRep().length;
-  const tarjetaRep = r => `<div class="reporte${r.resuelto ? " hecho" : ""}"><b>${NOMBRE_REP[r.tipo] || "Reporte"}${r.resuelto ? " · ✅ Resuelto" : ""}</b><small>${fechaHora(r.created_at)} · ${esc(r.pagina || "inicio")} · ${esc(r.equipo || "")}${r.veces > 1 ? ` · pasó ${r.veces} veces` : ""}</small><p>${esc(r.texto)}</p>${r.nombre || r.telefono ? `<small>${esc([r.nombre, r.telefono].filter(Boolean).join(" · "))}</small>` : ""}<div class="acc"><button type="button" class="btn" data-hecho="${r.id}">${r.resuelto ? "Reabrir" : "✅ Resuelto"}</button><button type="button" class="btn linea" data-copiar="${r.id}">📋 Copiar</button>${String(r.telefono || "").replace(/\D/g,"").length >= 8 ? `<a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(r.telefono)}?text=${encodeURIComponent("Hola, te escribo de Pedlar Cell por el problema que nos reportaste en la página.")}">WhatsApp</a>` : ""}<button type="button" class="btn linea" data-quita="${r.id}">Eliminar</button></div></div>`;
+  const tarjetaRep = r => `<div class="reporte${r.resuelto ? " hecho" : ""}"><b>${nombreRep(r)}${r.resuelto ? " · ✅ Resuelto" : ""}</b><small>${fechaHora(r.created_at)} · ${esc(r.pagina || "inicio")} · ${esc(r.equipo || "")}${r.veces > 1 ? ` · pasó ${r.veces} veces` : ""}</small><p>${esc(r.texto)}</p>${r.nombre || r.telefono ? `<small>${esc([r.nombre, r.telefono].filter(Boolean).join(" · "))}</small>` : ""}<div class="acc"><button type="button" class="btn" data-hecho="${r.id}">${r.resuelto ? "Reabrir" : "✅ Resuelto"}</button><button type="button" class="btn linea" data-copiar="${r.id}">📋 Copiar</button>${String(r.telefono || "").replace(/\D/g,"").length >= 8 ? `<a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numeroWsp(r.telefono)}?text=${encodeURIComponent("Hola, te escribo de Pedlar Cell por el problema que nos reportaste en la página.")}">WhatsApp</a>` : ""}<button type="button" class="btn linea" data-quita="${r.id}">Eliminar</button></div></div>`;
   $("listaReportes").innerHTML = reportes.filter(r => !esJuego(r)).map(tarjetaRep).join("") || "<p>No hay reportes. 👍</p>";
   $("listaSugerencias").innerHTML = reportes.filter(esJuego).map(tarjetaRep).join("") || "<p>Todavía no llegó ninguna sugerencia.</p>";
 }
@@ -1908,7 +1928,7 @@ async function marcarHecho(id, resuelto){
   if (!r.error) await cargarItems();
   return !r.error;
 }
-$("copiarReportes").onclick = () => copiarReportes(pendientesRep());
+$("copiarReportes").onclick = () => copiarReportes(pendientesRep().filter(r => !esArrep(r)));
 $("listaReportes").onclick = async e => {
   const {hecho, copiar, quita} = e.target.dataset, x = reportes.find(r => r.id == (hecho || copiar || quita));
   if (!x) return;
@@ -1971,12 +1991,13 @@ function resumen(){
   const fila = (etiqueta, x, acciones) => `<div class="pendiente">${fotosDe(x)[0] ? `<img src="${esc(fotosDe(x)[0])}" alt="">` : `<i></i>`}<div><b>${etiqueta}</b> ${esc(x.titulo)}<div class="acc">${acciones}</div></div></div>`;
   const ir = x => boton("data-tab", tabDe(x), "Ver", 1) + (tieneTel(x) ? enlaceWsp(x, "WhatsApp") : "");
   const atender = [
+    ...pendientesRep().filter(esArrep).map(r => fila("↩️ Arrepentimiento (responder en 24 h)", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1))),
     ...pend.map(x => fila("Aprobar", x, boton("data-ok", x.id, "✅ Aprobar") + boton("data-id", x.id, "Rechazar", 1) + ir(x))),
     ...vendidos.map(x => fila("Vendido", x, boton("data-id", x.id, "Dar de baja") + boton("data-descartar", x.id, "Descartar aviso", 1) + (tieneTel(x) ? enlaceWsp(x, "WhatsApp") : ""))),
     ...vencen.map(x => fila("Por vencer", x, boton("data-renovar", x.id, "Renovar 10 días") + ir(x))),
     ...sinResp.map(x => fila("Pregunta", x, ir(x))),
     ...locales.filter(l => !l.aprobado).map(l => fila("Validar local", {titulo:l.nombre}, boton("data-tab", "verificar", "Ver", 1))),
-    ...pendientesRep().map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1))),
+    ...pendientesRep().filter(r => !esArrep(r)).map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1))),
     ...pendientesJuego().map(r => fila("Juego sugerido", {titulo:r.texto.slice(0,80)}, boton("data-tab", "juegos", "Ver", 1)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
   contactos(); estadisticas(); pintarReportes(); pintarBloqueados();
@@ -1989,7 +2010,7 @@ try { desde = Number(localStorage.getItem("pedlarVistoT")) || 0; } catch {}
 const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedlarVistoT", desde); } catch {} };
 if (!desde) marcarVisto();
 function novedades(){
-  if (clave) return [...locales.filter(l => !l.aprobado).map(l => ({k:"loc" + l.id, t:"🏪 Local para validar: " + l.nombre, href:"#admin"})), ...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:(esJuego(r) ? "🎮 Juego sugerido: " : "🛠 Reporte: ") + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
+  if (clave) return [...locales.filter(l => !l.aprobado).map(l => ({k:"loc" + l.id, t:"🏪 Local para validar: " + l.nombre, href:"#admin"})), ...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:(esJuego(r) ? "🎮 Juego sugerido: " : esArrep(r) ? "↩️ Arrepentimiento: " : "🛠 Reporte: ") + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = localStorage.getItem("pedlarTecEstado") == "ok"; } catch {}
   const market = vigentes().filter(x => (deTecnicos(x) ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Trabajo" ? "🛠️ Nuevo técnico al gremio: " : x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Comunidad Market Place: ") + x.titulo, href:deTecnicos(x) ? "#repuestos" : "#market"}));
@@ -2452,7 +2473,6 @@ $("cotForm").onsubmit = e => {
   $("cotizar").close();
 };
 document.addEventListener("click", e => { if (e.target.closest('a[href^="https://wa.me/5"], [data-wsp]')) registrar("whatsapp"); }, true);
-setTimeout(() => { try { const hoy = new Date().toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"}); if (localStorage.getItem("visitaDia") != hoy && !equipoPropio() && location.hash != "#admin") { localStorage.setItem("visitaDia", hoy); registrar("visita"); } } catch {} }, 1500);
 const equipoCorto = () => { const u = navigator.userAgent; return [/iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac/.test(u) ? "Mac" : "Otro", /Instagram/.test(u) ? "Instagram" : /FBAN|FBAV/.test(u) ? "Facebook" : /Edg/.test(u) ? "Edge" : /Firefox/.test(u) ? "Firefox" : /SamsungBrowser/.test(u) ? "Samsung" : /Chrome|CriOS/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "navegador", innerWidth + "px"].join(" · "); };
 let seccionReporte = "";
 const enviarReporte = (tipo, texto, nombre, tel, pagina) => api("rpc/reportar", {method:"POST", body:JSON.stringify({p_tipo:tipo, p_texto:texto, p_nombre:nombre || null, p_telefono:tel || null, p_pagina:pagina || location.hash || "inicio", p_equipo:equipoCorto()})});
@@ -2554,7 +2574,7 @@ function mgEntradas(tab){
     .concat(listas.map(l => ({t:`📂 ${l.titulo} (${D[l.clave].length})`, d:"Productos cargados", ir:() => mgCategoria(l.clave)})));
   if (tab == "contactos") return [fija("🔍 Buscar contacto", "#buscarContacto")].concat(titulos("#listaContactos", "Contactos"));
   if (tab == "estadisticas") return [fija("📊 Ver visitas", "#estadisticas")].concat(titulos("#estadisticas", "Visitas"));
-  if (tab == "juegos") return [fija("💡 Sugerencias de juegos", "#sugerenciasCaja")];
+  if (tab == "juegos") return [fija("🕹️ Activar o desactivar juegos", "#juegosOn"), fija("💡 Sugerencias de juegos", "#sugerenciasCaja")];
   if (tab == "reportes") return [fija("📋 Copiar pendientes para Claude", "#copiarReportes"), fija("⚠️ Lista de reportes", "#listaReportes")];
   if (tab == "config") return [fija("🔘 Botones del inicio (ordenar y activar)", "#inicioCfg", "", "mantenimiento desactivar market tecnicos"), fija("🔥 Promociones", "#promosCfg", "", "promo oferta amigos qr mercado pago"), fija("🎮 Armá tu pedido: premios y descuentos", "#juegoCfg", "", "juego avatar promo vidrio regalo"),
     fija("💵 Dólar: de dónde se toma", "#fuente", "", "cotizacion precio"),

@@ -60,6 +60,7 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
   <p style="text-align:center"><button class="b r" id="otra">Jugar de nuevo</button></p>
 </div>
 </main>
+<script src="visitas.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const azar = n => Math.floor(Math.random() * n);
@@ -446,13 +447,26 @@ function mostrar(){
   $("campo").innerHTML = ""; $("aviso").textContent = ""; $("puntos").textContent = ""; $("record").textContent = "";
   scrollTo(0, 0);
   $("sugerir").hidden = !!j;
-  if (j) j[3]($("campo"));
+  if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
+  $("otra").hidden = false;
+  if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]); }
+  else pintarMenu();
 }
+// lo que el dueño apagó en el panel
+let apagados = [];
+const cerrado = id => apagados.includes("juegos") || apagados.includes("juego-" + id);
 const CATEGORIAS = [["Clásicos", ["viborita","bloques"]], ["Ingenio", ["sopa","encaje"]], ["Juntar 3", ["diamantes","dulces"]], ["Deportes", ["penales"]], ["Cartas", ["truco"]], ["Ciudad", ["ciudad"]]];
 const FONDO = {viborita:["#1f9d55","#0d4f2b"], bloques:["#7b3fe4","#35186e"], sopa:["#2b7de9","#123a78"], encaje:["#d99a11","#6e4a05"], diamantes:["#14a3c7","#0a4658"], dulces:["#ff4fa8","#7d1c50"], penales:["#38a83c","#155218"], truco:["#c8323a","#5c1015"], ciudad:["#f0702b","#73300d"]};
-$("hub").innerHTML = CATEGORIAS.map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("");
+function pintarMenu(){
+  if (apagados.includes("juegos")) return $("hub").innerHTML = '<p class="aviso">🛠️ Los juegos están en mantenimiento. Volvé pronto.</p>';
+  $("hub").innerHTML = CATEGORIAS.map(([t, ids]) => [t, ids.filter(id => !cerrado(id))]).filter(c => c[1].length).map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("");
+}
 $("otra").onclick = mostrar;
 addEventListener("hashchange", mostrar); mostrar();
+fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/tienda?id=eq.1&select=datos", {headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV"}, cache:"no-store"}).then(r => r.json()).then(([f]) => {
+  apagados = f?.datos?.ed?.apagados || [];
+  if (apagados.some(x => x.startsWith("juego"))) mostrar();
+}).catch(() => {});
 // las sugerencias llegan al panel de administrador, sección Juegos
 const SB = "https://dnflxnpnjixjynlsinyj.supabase.co", KEY = "sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV";
 $("sugerir").onclick = () => { $("sMsg").textContent = ""; $("caja").showModal(); };
