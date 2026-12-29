@@ -432,7 +432,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
     <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="juegos">🎮 Juegos</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
-  <div data-pane="resumen"><div id="avisosCaja" class="alta"><h3>🔔 Avisos en este celular</h3><p><small>Te llega una notificación cuando hay algo para aprobar o responder, y un resumen a las 21.</small></p><p id="avisosEstado" role="status"></p><div class="fila"><button type="button" class="btn" id="avisosOn">Activar avisos</button><button type="button" class="btn linea" id="avisosProbar" hidden>Probar aviso</button><button type="button" class="btn linea" id="avisosOff" hidden>Desactivar</button></div></div><div id="resumen"></div></div>
+  <div data-pane="resumen"><div id="avisosCaja" class="alta"><h3>🔔 Avisos en este celular</h3><p><small>Te llega una notificación cuando hay algo para aprobar o responder, y un resumen a las 21.</small></p><p id="avisosEstado" role="status"></p><div class="fila"><button type="button" class="btn" id="avisosOn">Activar avisos</button><button type="button" class="btn linea" id="avisosProbar" hidden>Probar aviso</button><button type="button" class="btn linea" id="avisosOff" hidden>Desactivar notificaciones</button></div></div><div id="resumen"></div></div>
   <div data-pane="verificar" hidden><div id="adminGremio" class="alta"></div><div id="adminLocales" class="alta"></div><div id="listaTecnicos" class="alta"></div></div>
   <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
@@ -1985,7 +1985,7 @@ const hayAvisos = () => "serviceWorker" in navigator && "PushManager" in window 
 const miSuscripcion = async () => (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()) || null;
 async function pintarAvisos(texto){
   const sub = hayAvisos() ? await miSuscripcion().catch(() => null) : null;
-  $("avisosOn").hidden = !!sub || !hayAvisos(); $("avisosProbar").hidden = $("avisosOff").hidden = !sub;
+  $("avisosOn").hidden = !!sub || !hayAvisos(); $("avisosProbar").hidden = !sub; $("avisosOff").hidden = !hayAvisos();
   $("avisosEstado").textContent = texto ?? (!hayAvisos() ? "Este navegador no permite avisos. Probá con Chrome en el celular." : sub ? "✅ Activados en este equipo." : "Desactivados en este equipo.");
 }
 $("avisosOn").onclick = async () => {
@@ -2013,7 +2013,7 @@ $("avisosProbar").onclick = async () => {
 $("avisosOff").onclick = async () => {
   const sub = await miSuscripcion();
   if (sub) { await api("avisos_equipos?endpoint=eq." + encodeURIComponent(sub.endpoint), {method:"DELETE"}); await sub.unsubscribe(); }
-  pintarAvisos();
+  pintarAvisos(sub ? "Desactivados en este equipo." : "Ya estaban desactivados en este equipo.");
 };
 $("copiarReportes").onclick = () => copiarReportes(pendientesRep().filter(r => !esArrep(r)));
 $("listaReportes").onclick = async e => {
