@@ -267,3 +267,127 @@ function neon(campo){
   api.puntos(0, s.plata ? `Tu plata: $${s.plata.toLocaleString("es-AR")}` : "");
   creador();
 }
+
+// Las Gemas de Ra: cadena de gemas que avanza hacia la puerta; juntá 3 iguales
+function gemas(campo){
+  const W = 360, H = 580, D = 24, [c, g] = lienzo(campo, W, H), nv = api.nivel();
+  c.style.touchAction = "none";
+  const PUNTOS = [[400,50],[380,51],[300,54],[200,58],[100,65],[45,85],[36,115],[50,145],[85,175],[130,184],[175,168],[215,145],[250,138],[295,158],[322,200],[324,245],[305,285],[260,301],[210,301],[165,295],[120,280],[70,266],[45,285],[38,330],[48,375],[90,408],[130,410],[178,400],[200,394]];
+  // camino suave (Catmull-Rom) medido por distancia recorrida
+  const via = [];
+  for (let i = 1; i < PUNTOS.length - 2; i++) for (let k = 0; k < 16; k++) {
+    const t = k/16, [p0,p1,p2,p3] = [PUNTOS[i-1], PUNTOS[i], PUNTOS[i+1], PUNTOS[i+2]];
+    const q = j => .5*(2*p1[j] + (p2[j]-p0[j])*t + (2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t*t + (3*p1[j]-p0[j]-3*p2[j]+p3[j])*t*t*t);
+    const x = q(0), y = q(1), u = via.at(-1); via.push({x, y, s:u ? u.s + Math.hypot(x - u.x, y - u.y) : 0});
+  }
+  const L = via.at(-1).s;
+  const en = s => { if (s <= 0) return {x:via[0].x - s, y:via[0].y}; let a = 0, b = via.length - 1; while (a < b) { const m = (a + b) >> 1; if (via[m].s < s) a = m + 1; else b = m; } return via[a]; };
+  const GEMA = [["#e3394b","punto"], ["#2a8cf0","triangulo"], ["#27b357","rombo"], ["#f0b31c","penta"], ["#a457e0","cuadro"]];
+  const colores = [3,4,5][nv], TIRO = {x:180, y:505}, clave_ = "pj_gemas_" + nv;
+  let nivel = leer(clave_, 1), vidas = 3, puntos = 0, cadena = [], quedan, actual_, proxima, tiros = [], textos = [], mira = null, combo = 1, pausa = false, fin = false, llenando = true, hundiendo = false, antes_ = null, raf = 0;
+  limpiar.push(() => cancelAnimationFrame(raf));
+  const elegirColor = () => { const hay = [...new Set(cadena.map(b => b.color))]; return hay.length ? hay[azar(hay.length)] : azar(colores); };
+  const nueva = () => { const u = cadena.at(-1), a = u && azar(100) < 45 ? u.color : azar(colores); return {color:a, bomba:azar(100) < 4, s:0}; };
+  const armar = () => { cadena = []; tiros = []; textos = []; quedan = 30 + Math.min(10, nivel - 1)*5; llenando = true; hundiendo = false; combo = 1; actual_ = azar(colores); proxima = azar(colores); };
+  const empujar = () => { for (let i = cadena.length - 2; i >= 0; i--) if (cadena[i].s < cadena[i+1].s + D) cadena[i].s = cadena[i+1].s + D; };
+  const juntas = i => cadena[i].s - cadena[i+1].s <= D + .5;
+  function revisar(i){
+    let a = i, b = i; const col = cadena[i].color;
+    while (a > 0 && cadena[a-1].color == col && juntas(a-1)) a--;
+    while (b < cadena.length - 1 && cadena[b+1].color == col && juntas(b)) b++;
+    if (b - a < 2) return false;
+    if (cadena.slice(a, b + 1).some(x => x.bomba)) { a = Math.max(0, a - 2); b = Math.min(cadena.length - 1, b + 2); }
+    const n = b - a + 1, centro = en(cadena[a + (n >> 1)].s), pts = n*10*combo;
+    puntos += pts; textos.push({x:centro.x, y:centro.y, t:1, txt:"+" + pts + (combo > 1 ? ` ×${combo}` : ""), col:GEMA[col][0]});
+    cadena.splice(a, n); api.puntos(puntos); return true;
+  }
+  function lanzar(x, y){
+    if (fin || pausa || hundiendo || tiros.length) return;
+    const a = Math.atan2(y - TIRO.y, x - TIRO.x);
+    tiros.push({x:TIRO.x, y:TIRO.y, vx:Math.cos(a)*620, vy:Math.sin(a)*620, color:actual_});
+    actual_ = proxima; proxima = elegirColor(); combo = 1; api.aviso("");
+  }
+  const cambiar = () => { [actual_, proxima] = [proxima, actual_]; };
+  function insertar(t, k){
+    const p = en(cadena[k].s), q = en(cadena[k].s + 4), adelante = (t.x - p.x)*(q.x - p.x) + (t.y - p.y)*(q.y - p.y) > 0;
+    const i = adelante ? k : k + 1, bola_ = {color:t.color, bomba:false, s:adelante ? cadena[k].s + D : cadena[k].s};
+    cadena.splice(i, 0, bola_); empujar(); revisar(i);
+  }
+  function mover(dt){
+    for (const t of textos) t.t -= dt; textos = textos.filter(t => t.t > 0);
+    if (fin || pausa) return;
+    if (quedan > 0 && !hundiendo && (!cadena.length || cadena.at(-1).s >= D)) { const b = nueva(); b.s = cadena.length ? cadena.at(-1).s - D : 0; cadena.push(b); quedan--; }
+    if (llenando && cadena.length && cadena[0].s > L*.32) llenando = false;
+    const v = hundiendo ? 700 : llenando ? 150 : ([9,12,15][nv] + Math.min(10, nivel - 1)*.8);
+    if (cadena.length) { cadena.at(-1).s += v*dt; empujar(); }
+    // si a los dos lados del hueco hay el mismo color, la parte de adelante vuelve
+    for (let i = cadena.length - 2; i >= 0 && !hundiendo; i--) {
+      if (juntas(i) || cadena[i].color != cadena[i+1].color) continue;
+      let a = i; while (a > 0 && juntas(a-1)) a--;
+      const paso = Math.min(260*dt, cadena[i].s - cadena[i+1].s - D);
+      for (let k = a; k <= i; k++) cadena[k].s -= paso;
+      if (juntas(i)) { combo++; if (!revisar(i)) combo = 1; break; }
+    }
+    for (const t of tiros) {
+      for (let paso = 0; paso < 4 && !t.usado; paso++) {
+        t.x += t.vx*dt/4; t.y += t.vy*dt/4;
+        const k = cadena.findIndex(b => { if (b.s < 0) return false; const p = en(b.s); return Math.hypot(p.x - t.x, p.y - t.y) < D - 2; });
+        if (k >= 0) { t.usado = true; insertar(t, k); }
+      }
+    }
+    tiros = tiros.filter(t => !t.usado && t.x > -20 && t.x < W + 20 && t.y > -20 && t.y < H + 20);
+    if (hundiendo) { cadena = cadena.filter(b => b.s < L); if (!cadena.length) { if (--vidas <= 0) { fin = true; api.aviso(`La cadena llegó a la puerta. Hiciste ${puntos} puntos`); api.fin(); } else { armar(); api.aviso(`¡Cuidado! Te quedan ${vidas} vidas`); } } return; }
+    if (cadena.length && cadena[0].s >= L) { hundiendo = true; tiros = []; return; }
+    if (!quedan && !cadena.length) { puntos += 500; api.puntos(puntos); nivel++; guardar(clave_, nivel); armar(); api.aviso(`¡Nivel completado! +500. Vamos al ${nivel}`); api.fin(); }
+  }
+  const circulo = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const poligono = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };
+  function gema(x, y, col, bomba, r = D/2){
+    const [color, marca] = GEMA[col], gr = g.createRadialGradient(x - r*.35, y - r*.4, 1, x, y, r);
+    gr.addColorStop(0, "#fff"); gr.addColorStop(.25, color); gr.addColorStop(1, "#140a14"); circulo(x, y, r, gr);
+    const m = r*.42;
+    if (bomba) return poligono(Array.from({length:20}, (_, i) => { const a = i*Math.PI/10, d = i % 2 ? m*.6 : m*1.5; return [x + Math.cos(a)*d, y + Math.sin(a)*d]; }), "#fff");
+    const lados = {triangulo:3, rombo:4, penta:5, cuadro:4}[marca];
+    if (!lados) return circulo(x, y, m*.55, "#0009");
+    const giro = marca == "cuadro" ? Math.PI/4 : -Math.PI/2;
+    poligono(Array.from({length:lados}, (_, i) => { const a = giro + i*2*Math.PI/lados; return [x + Math.cos(a)*m, y + Math.sin(a)*m]; }), "#0009");
+  }
+  function dibujar(){
+    const cielo = g.createLinearGradient(0, 0, 0, H); cielo.addColorStop(0, "#3d1c5c"); cielo.addColorStop(1, "#d07a40"); g.fillStyle = cielo; g.fillRect(0, 0, W, H);
+    circulo(52, 24, 17, "#dcc090");
+    for (const [x, y, a] of [[85,490,88],[180,505,75],[308,473,110]]) poligono([[x - a, H], [x, y], [x + a, H]], "#0000003d");
+    g.lineCap = g.lineJoin = "round";
+    for (const [ancho, col] of [[33,"#e3b866"],[29,"#4a2f1a"]]) { g.strokeStyle = col; g.lineWidth = ancho; g.beginPath(); via.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); }
+    const peligro = cadena.length && cadena[0].s > L*.78;
+    const fx = via.at(-1).x, fy = via.at(-1).y;
+    g.fillStyle = peligro && Date.now() % 500 < 250 ? "#e3202b" : "#e3b866"; g.beginPath(); g.roundRect(fx - 19, fy - 24, 38, 40, [19,19,0,0]); g.fill();
+    g.fillStyle = "#0d0712"; g.beginPath(); g.roundRect(fx - 12, fy - 17, 24, 33, [12,12,0,0]); g.fill();
+    for (const b of cadena) if (b.s >= 0 && b.s < L) { const p = en(b.s); gema(p.x, p.y, b.color, b.bomba); }
+    if (mira && !pausa && !fin) { const a = Math.atan2(mira[1] - TIRO.y, mira[0] - TIRO.x); for (let i = 2; i < 14; i++) circulo(TIRO.x + Math.cos(a)*i*22, TIRO.y + Math.sin(a)*i*22, 2, "#ffffff99"); }
+    // flor de loto lanzadora
+    for (const [a, col] of [[-2.6,"#f49ac0"],[-.55,"#f49ac0"],[3.05,"#f49ac0"],[.1,"#f49ac0"],[2.3,"#1f7a6c"],[.85,"#1f7a6c"]]) { g.save(); g.translate(TIRO.x, TIRO.y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.ellipse(22, 0, 16, 8, 0, 0, 7); g.fill(); g.restore(); }
+    circulo(TIRO.x, TIRO.y, 20, "#ffd36b"); gema(TIRO.x, TIRO.y - 8, actual_, false, 12); gema(TIRO.x, TIRO.y + 16, proxima, false, 8);
+    for (const t of tiros) gema(t.x, t.y, t.color, false);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 19px serif";
+    for (const t of textos) { g.lineWidth = 3; g.strokeStyle = "#000"; g.strokeText(t.txt, t.x, t.y - (1 - t.t)*26); g.fillStyle = "#fff"; g.fillText(t.txt, t.x, t.y - (1 - t.t)*26); }
+    g.fillStyle = "#1b1030cc"; g.fillRect(0, H - 34, W, 34); g.fillStyle = "#ffe9b0"; g.font = "bold 15px serif";
+    g.textAlign = "left"; g.fillText(`Nivel ${nivel}  ${"☥".repeat(Math.max(0, vidas))}`, 10, H - 17); g.textAlign = "center"; g.fillText(`quedan ${quedan + cadena.length}`, 215, H - 17);
+    g.textAlign = "right"; g.fillText(pausa ? "▶" : "❚❚", W - 14, H - 17);
+    if (pausa) { g.fillStyle = "#000a"; g.fillRect(0, 0, W, H - 34); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "bold 28px serif"; g.fillText("Pausa", W/2, H/2); }
+  }
+  const punto = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left)/r.width*W, (e.clientY - r.top)/r.height*H]; };
+  api.on(c, "pointerdown", e => {
+    e.preventDefault(); const [x, y] = punto(e);
+    if (pausa || (y > H - 40 && x > W - 60)) { pausa = !pausa; return; }
+    if (Math.hypot(x - TIRO.x, y - TIRO.y) < 36) return cambiar();
+    mira = [x, y]; try { c.setPointerCapture(e.pointerId); } catch {}
+  });
+  api.on(c, "pointermove", e => { if (mira) mira = punto(e); });
+  api.on(c, "pointerup", e => { if (!mira) return; const [x, y] = punto(e); mira = null; lanzar(x, y); });
+  api.on(c, "pointercancel", () => mira = null);
+  api.on(window, "blur", () => { if (!fin) pausa = true; });
+  const cuadro = t => { const dt = Math.min(.05, (t - (antes_ ?? t))/1000); antes_ = t; mover(dt); dibujar(); raf = requestAnimationFrame(cuadro); };
+  armar(); api.puntos(0); ayuda(campo, "Apuntá con el dedo y soltá para lanzar. Juntá 3 del mismo color. Tocá la flor para cambiar de gema. La estrella explota.");
+  api.aviso("¡Que no lleguen a la puerta!"); raf = requestAnimationFrame(cuadro);
+  window.gemasPrueba = {get cadena(){ return cadena; }, get actual(){ return actual_; }, get proxima(){ return proxima; }, get estado(){ return {nivel, vidas, puntos, quedan, fin, n:cadena.length, tiros:tiros.length}; }, en, L, lanzar, cambiar, mover};
+}
