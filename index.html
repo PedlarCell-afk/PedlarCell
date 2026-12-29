@@ -432,7 +432,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
     <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="juegos">🎮 Juegos</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
-  <div data-pane="resumen"><div id="resumen"></div></div>
+  <div data-pane="resumen"><div id="avisosCaja" class="alta"><h3>🔔 Avisos en este celular</h3><p><small>Te llega una notificación cuando hay algo para aprobar o responder, y un resumen a las 21.</small></p><p id="avisosEstado" role="status"></p><div class="fila"><button type="button" class="btn" id="avisosOn">Activar avisos</button><button type="button" class="btn linea" id="avisosProbar" hidden>Probar aviso</button><button type="button" class="btn linea" id="avisosOff" hidden>Desactivar</button></div></div><div id="resumen"></div></div>
   <div data-pane="verificar" hidden><div id="adminGremio" class="alta"></div><div id="adminLocales" class="alta"></div><div id="listaTecnicos" class="alta"></div></div>
   <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
@@ -1939,6 +1939,42 @@ async function marcarHecho(id, resuelto){
   if (!r.error) await cargarItems();
   return !r.error;
 }
+// avisos al celular (notificaciones del navegador)
+const URL_AVISOS = SB + "/functions/v1/avisos";
+const hayAvisos = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const miSuscripcion = async () => (await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()) || null;
+async function pintarAvisos(texto){
+  const sub = hayAvisos() ? await miSuscripcion().catch(() => null) : null;
+  $("avisosOn").hidden = !!sub || !hayAvisos(); $("avisosProbar").hidden = $("avisosOff").hidden = !sub;
+  $("avisosEstado").textContent = texto ?? (!hayAvisos() ? "Este navegador no permite avisos. Probá con Chrome en el celular." : sub ? "✅ Activados en este equipo." : "Desactivados en este equipo.");
+}
+$("avisosOn").onclick = async () => {
+  try {
+    if (await Notification.requestPermission() != "granted") return pintarAvisos("Falta el permiso: habilitá las notificaciones de este sitio en el navegador.");
+    $("avisosEstado").textContent = "Activando…";
+    await navigator.serviceWorker.register("sw.js");
+    const reg = await navigator.serviceWorker.ready;
+    const {clave:publica} = await (await fetch(URL_AVISOS)).json();
+    const bytes = Uint8Array.from(atob(publica.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:bytes});
+    const r = await fetch(SB + "/rest/v1/avisos_equipos", {method:"POST", headers:cab({"Content-Type":"application/json", Prefer:"resolution=merge-duplicates,return=minimal"}), body:JSON.stringify({endpoint:sub.endpoint, sub:sub.toJSON()})});
+    if (!r.ok) { await sub.unsubscribe(); return pintarAvisos("❌ No se pudo guardar. Salí del panel, volvé a ingresar y probá de nuevo."); }
+    pintarAvisos();
+  } catch { pintarAvisos("❌ No se pudieron activar. Probá con Chrome."); }
+};
+$("avisosProbar").onclick = async () => {
+  $("avisosEstado").textContent = "Enviando…";
+  try {
+    const r = await fetch(URL_AVISOS, {method:"POST", headers:cab({"Content-Type":"application/json"}), body:"{}"});
+    const d = await r.json();
+    pintarAvisos(r.ok && d.enviados ? "Enviado: en unos segundos te llega." : "❌ No se pudo enviar. Desactivá y volvé a activar.");
+  } catch { pintarAvisos("❌ No se pudo enviar."); }
+};
+$("avisosOff").onclick = async () => {
+  const sub = await miSuscripcion();
+  if (sub) { await api("avisos_equipos?endpoint=eq." + encodeURIComponent(sub.endpoint), {method:"DELETE"}); await sub.unsubscribe(); }
+  pintarAvisos();
+};
 $("copiarReportes").onclick = () => copiarReportes(pendientesRep().filter(r => !esArrep(r)));
 $("listaReportes").onclick = async e => {
   const {hecho, copiar, quita} = e.target.dataset, x = reportes.find(r => r.id == (hecho || copiar || quita));
@@ -2011,7 +2047,7 @@ function resumen(){
     ...pendientesRep().filter(r => !esArrep(r)).map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1))),
     ...pendientesJuego().map(r => fila("Juego sugerido", {titulo:r.texto.slice(0,80)}, boton("data-tab", "juegos", "Ver", 1)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
-  contactos(); estadisticas(); votosJuegos(); pintarReportes(); pintarBloqueados();
+  contactos(); estadisticas(); votosJuegos(); pintarAvisos(); pintarReportes(); pintarBloqueados();
   marcar({verificar:porTab("verificar") + locales.filter(l => !l.aprobado).length, reportes:pendientesRep().length, juegos:pendientesJuego().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(x => x.tipo == "Repuesto").length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(pend.filter(x => x.tipo == "Trabajo").length, "Técnicos para publicar", "verificar", 1)}${tarjeta(locales.filter(l => !l.aprobado).length, "Locales para validar", "verificar", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(x => x.tipo == "Repuesto").length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
