@@ -83,7 +83,7 @@ section[hidden],.grilla[hidden]{display:none}.rubro{text-decoration:none;border:
 #chat{width:min(92vw,360px);max-height:80vh;overflow:auto}#charla p{background:#26262d;border-radius:10px;padding:8px 12px;margin:8px 0}#charla p.yo{background:var(--rojo);color:#fff;margin-left:40px}
 #rapidas{display:flex;flex-wrap:wrap;gap:6px}#rapidas button{padding:7px 10px;border-radius:20px;cursor:pointer}#pregunta{width:100%;padding:10px;font:inherit}
 .previas{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.previas span{display:grid;gap:4px}.previas img{width:80px;height:80px;object-fit:cover;border-radius:8px}
-.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.fila .caja{flex:1;min-width:240px;margin:0}.fila>button{padding:15px 20px}#porMarca{padding:9px;font:inherit}[hidden]#porMarca,.alta label[hidden]{display:none}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}.fila .caja{flex:1;min-width:240px;margin:0}.fila>button{padding:15px 20px}#porMarca{padding:9px;font:inherit}[hidden]#porMarca,.alta label[hidden]{display:none}.botonesAlta{display:grid;grid-template-columns:1fr 1fr;gap:10px}.botonesAlta .btn{padding:16px 10px}#altaCaja>summary,#altaCaja:not([open]){display:none}[data-pane="productos"].cargando #listado{display:none}
 .contacto{display:grid;gap:14px;min-width:0;padding:12px;border-radius:10px}.contacto legend{padding:0 6px}
 .contacto > label{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.contacto > label input{flex:none;width:20px;height:20px;margin:0}
 .contacto > div{display:grid;gap:10px}.contacto > div[hidden]{display:none}.contacto > small{opacity:.8;line-height:1.4}
@@ -442,7 +442,10 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
   <div data-pane="juegos" hidden><div id="juegosOn"><h3>🕹️ Juegos activos</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios.</small></p><div id="listaJuegosOn"></div></div><div id="votosCaja"><h3>👍 Qué juegos gustan</h3><p><small>Un voto por juego en cada celular o PC. Arriba quedan los que tienen más «no me gusta».</small></p><div id="votosJuegos"></div></div><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
-  <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
+  <div data-pane="productos" hidden>
+  <div class="botonesAlta"><button class="btn" id="abrirAlta" type="button" aria-controls="altaCaja">➕ Agregar producto</button><button class="btn linea" id="escanear" type="button">📷 Escanear código de barras</button></div>
+  <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
+  <details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <button class="btn linea" type="button" id="nVolver" style="justify-self:start;align-self:flex-start">← Volver</button>
     <label>Categoría<select id="nCat"></select></label>
     <label>✏️ Nombre del producto (escribilo)<input id="nNombre" placeholder="Ej.: Samsung A15 o Funda silicona"></label>
@@ -466,12 +469,11 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
     <label><input type="checkbox" id="nMarket" checked> Mostrar también en Comunidad Market Place (solo celulares)</label>
     <label><input type="checkbox" id="nRetiro"> Retiro inmediato en el local</label>
     <label><input type="checkbox" id="nOferta"> Oferta</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" type="button" id="nuevo">Guardar producto</button><button class="btn linea" type="button" id="nCancelar">Cancelar</button></div><p id="nMsg" role="status"></p></div></details><button class="btn" id="escanear" type="button">📷 Escanear código de barras</button></div>
-  <div id="lector" style="max-width:420px"></div><div id="hallado" role="status"></div>
-  
+    <div style="display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1"><button class="btn" type="button" id="nuevo">Guardar producto</button><button class="btn linea" type="button" id="nCancelar">Cancelar</button></div><p id="nMsg" role="status"></p></div></details>
+  <div id="listado">  
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
-  <div id="fichas"></div></div>
+  <div id="fichas"></div></div></div>
   <div data-pane="config" hidden><div id="inicioCfg"><h3>Botones del inicio</h3><p><small>Con las flechas los ordenás. Si desmarcás <b>Activo</b>, el botón queda en su lugar pero muestra «En mantenimiento» y no se puede entrar. No se borra nada.</small></p><div id="ordenBotones"></div></div>
     <div id="promosCfg"><h3>🔥 Promociones</h3><p><small>Se muestran en la web mientras estén activas y en fecha. La de QR se edita abajo, en Armá tu pedido. Después tocá Guardar cambios.</small></p><div id="listaPromos"></div><button type="button" class="btn linea" id="masPromo">➕ Agregar promoción</button></div>
     <div id="juegoCfg"><h3>🎮 Armá tu pedido: premios</h3><p><small>Descuento según cuánto lleve en accesorios. Si dejás un nivel en 0, no se usa. Después tocá Guardar cambios.</small></p>
@@ -928,7 +930,15 @@ $("nuevo").onclick = async () => {
   pend = []; previas(); $("nMayor").value = $("nMayorUsd").value = ""; $("nMayorSi").checked = false; verMayorista();
   marcarSucio(); $("nMsg").textContent = "Agregado. Tocá Guardar cambios para publicarlo.";
 };
-const cerrarAlta = () => { $("altaCaja").open = false; $("altaCaja").scrollIntoView({block:"start"}); };
+const cerrarAlta = () => { $("altaCaja").open = false; $("abrirAlta").scrollIntoView({block:"nearest"}); };
+// mientras se carga o se escanea se ocultan los productos cargados
+const modoCarga = () => {
+  const alta = $("altaCaja").open;
+  $("abrirAlta").textContent = alta ? "✕ Cerrar carga" : "➕ Agregar producto";
+  document.querySelector('#dentro [data-pane="productos"]').classList.toggle("cargando", alta || !!lector);
+};
+$("abrirAlta").onclick = () => { $("altaCaja").open = !$("altaCaja").open; };
+$("altaCaja").addEventListener("toggle", modoCarga);
 $("nVolver").onclick = cerrarAlta;
 $("nCancelar").onclick = async () => {
   const campos = [...$("altaCaja").querySelectorAll("input:not([type=file]), textarea")];
@@ -986,6 +996,7 @@ async function cerrarCamara(){
   const l = lector; lector = null;
   if (l) { try { await l.stop(); l.clear(); } catch {} }
   $("escanear").textContent = "📷 Escanear código de barras";
+  modoCarga();
 }
 function leido(codigo){
   for (const {clave, titulo} of listas) {
@@ -1008,7 +1019,7 @@ $("escanear").onclick = async () => {
   try {
     if (!window.Html5Qrcode) await new Promise((ok, mal) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"; s.onload = ok; s.onerror = mal; document.body.append(s); });
     lector = new Html5Qrcode("lector");
-    $("escanear").textContent = "✕ Cerrar cámara"; $("hallado").textContent = "Apuntá al código de barras.";
+    $("escanear").textContent = "✕ Cerrar cámara"; $("hallado").textContent = "Apuntá al código de barras."; modoCarga();
     await lector.start({facingMode:"environment"}, {fps:10, qrbox:{width:260, height:140}}, async codigo => {
       if (!lector) return;
       pitido(); await cerrarCamara(); leido(codigo);
@@ -2617,7 +2628,7 @@ function mgEntradas(tab){
     .concat(items.filter(x => !deTecnicos(x)).map(mgPublicacion));
   if (tab == "verificar") return [fija("🛠️ Técnicos para publicar", "#adminGremio"), fija("🏪 Locales para validar", "#adminLocales"), fija("🔁 Técnicos registrados", "#listaTecnicos")].concat(items.filter(x => x.tipo == "Trabajo").map(mgPublicacion));
   if (tab == "repuestos") return [fija("🔩 Publicaciones de repuestos", "#adminRep")].concat(items.filter(x => x.tipo == "Repuesto").map(mgPublicacion));
-  if (tab == "productos") return [fija("➕ Agregar producto", "#altaCaja", "", "nuevo cargar"), fija("📷 Escanear código de barras", "#escanear")]
+  if (tab == "productos") return [fija("➕ Agregar producto", "#abrirAlta", "", "nuevo cargar"), fija("📷 Escanear código de barras", "#escanear")]
     .concat(listas.map(l => ({t:`📂 ${l.titulo} (${D[l.clave].length})`, d:"Productos cargados", ir:() => mgCategoria(l.clave)})));
   if (tab == "contactos") return [fija("🔍 Buscar contacto", "#buscarContacto")].concat(titulos("#listaContactos", "Contactos"));
   if (tab == "estadisticas") return [fija("📊 Ver visitas", "#estadisticas")].concat(titulos("#estadisticas", "Visitas"));
