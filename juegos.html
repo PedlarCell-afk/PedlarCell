@@ -45,6 +45,16 @@ canvas{display:block;margin:0 auto;background:#16161d;border-radius:14px;touch-a
 dialog{margin:auto;width:min(92vw,400px);background:#16161d;color:inherit;border:1px solid #2c2c37;border-radius:16px;padding:16px}dialog::backdrop{background:#000b}
 dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b0b0f;color:inherit;border:1px solid #2c2c37;border-radius:10px;padding:10px;font:inherit;user-select:text;-webkit-user-select:text;resize:vertical}
 #sugerir{white-space:nowrap;font-size:.85rem;padding:9px 11px;margin-left:auto}#volver{white-space:nowrap}
+.tablero{display:grid;border:3px solid #78501e;border-radius:6px;overflow:hidden}
+.cas{aspect-ratio:1;border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;min-width:0}.cla{background:#e9d3a8;color:#222}.osc{background:#9a6b3f;color:#fff}.cas.sel{outline:3px solid #35e0ff;outline-offset:-3px}.cas.ult{box-shadow:inset 0 0 0 40px #facc1555}
+.ficha{width:80%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;color:#facc15;border:2px solid #fff8;box-shadow:0 3px 4px #0008}
+.pieza-aj{font-size:min(9.5vw,2.6rem);line-height:1;font-weight:400}.blanca{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000}.negra{color:#111;text-shadow:0 0 2px #fff6}
+.fteclas{display:flex;gap:4px;justify-content:center;margin-top:5px}.tecla{flex:1;max-width:40px;height:46px;border:0;border-radius:7px;background:#2c2c37;font-weight:700;padding:0;touch-action:manipulation}
+.palabra{text-align:center;font-size:1.5rem;font-weight:800;letter-spacing:.04em;margin:10px 0 14px;word-spacing:.1em}
+.opcion{display:block;width:100%;margin-top:8px;text-align:left}
+.sol{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;align-items:start}.columna{display:flex;flex-direction:column;min-width:0}.columna .naipe+.naipe{margin-top:-105%}
+.naipe{width:100%;aspect-ratio:5/7;border-radius:6px;background:#faf6e8;color:#111;border:1px solid #555;font-weight:800;font-size:.85rem;line-height:1.05;padding:2px 3px;display:block;text-align:left}.naipe.roja{color:#c8101c}.naipe.tapada{background:#e3202b;border-color:#fff}.naipe:empty:not(.tapada){background:#ffffff12;border:1px dashed #fff5}.naipe.vuelta::after{content:"↻";color:#fff8;font-size:1.3rem}.naipe.sel{outline:3px solid #35e0ff;outline-offset:-2px}
+.paleta{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}.paleta button{aspect-ratio:1;border-radius:50%;border:2px solid #555}.paleta button.sel{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -61,6 +71,7 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 </div>
 </main>
 <script src="visitas.js"></script>
+<script src="juegos2.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const azar = n => Math.floor(Math.random() * n);
@@ -437,7 +448,7 @@ function ciudad(campo){
   dest = libre(); pintar(); marcador(); api.aviso("Tocá una flecha para arrancar");
 }
 
-const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad]];
+const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear]];
 function mostrar(){
   limpiar.forEach(f => f()); limpiar = [];
   const j = JUEGOS.find(x => x[0] == location.hash.slice(1));
@@ -455,8 +466,8 @@ function mostrar(){
 // lo que el dueño apagó en el panel
 let apagados = [];
 const cerrado = id => apagados.includes("juegos") || apagados.includes("juego-" + id);
-const CATEGORIAS = [["Clásicos", ["viborita","bloques"]], ["Ingenio", ["sopa","encaje"]], ["Juntar 3", ["diamantes","dulces"]], ["Deportes", ["penales"]], ["Cartas", ["truco"]], ["Ciudad", ["ciudad"]]];
-const FONDO = {viborita:["#1f9d55","#0d4f2b"], bloques:["#7b3fe4","#35186e"], sopa:["#2b7de9","#123a78"], encaje:["#d99a11","#6e4a05"], diamantes:["#14a3c7","#0a4658"], dulces:["#ff4fa8","#7d1c50"], penales:["#38a83c","#155218"], truco:["#c8323a","#5c1015"], ciudad:["#f0702b","#73300d"]};
+const CATEGORIAS = [["Clásicos", ["viborita","bloques","2048"]], ["Ingenio", ["sudoku","encaje","memotest"]], ["Palabras y preguntas", ["palabra","sopa","ahorcado","trivia"]], ["Juntar y unir", ["diamantes","dulces","unir"]], ["Reflejos", ["correr","ritmo","penales"]], ["Mesa y cartas", ["truco","ajedrez","damas","solitario"]], ["Ciudad y taller", ["ciudad","taller"]], ["Para colorear", ["colorear"]]];
+const FONDO = {viborita:["#1f9d55","#0d4f2b"], bloques:["#7b3fe4","#35186e"], sopa:["#2b7de9","#123a78"], encaje:["#d99a11","#6e4a05"], diamantes:["#14a3c7","#0a4658"], dulces:["#ff4fa8","#7d1c50"], penales:["#38a83c","#155218"], truco:["#c8323a","#5c1015"], ciudad:["#f0702b","#73300d"], "2048":["#e0a21a","#7a5205"], sudoku:["#3b82f6","#1e3a8a"], unir:["#22b573","#0f5c3a"], palabra:["#4b5563","#1f2937"], ahorcado:["#38bdf8","#0c5a82"], trivia:["#9333ea","#4a1772"], taller:["#64748b","#283244"], correr:["#f59e0b","#7c4a03"], ritmo:["#ec4899","#6b1146"], damas:["#b45309","#532504"], solitario:["#15803d","#063a1c"], memotest:["#06b6d4","#0b4a57"], ajedrez:["#a1887f","#4e342e"], colorear:["#f472b6","#6366f1"]};
 function pintarMenu(){
   if (apagados.includes("juegos")) return $("hub").innerHTML = '<p class="aviso">🛠️ Los juegos están en mantenimiento. Volvé pronto.</p>';
   $("hub").innerHTML = CATEGORIAS.map(([t, ids]) => [t, ids.filter(id => !cerrado(id))]).filter(c => c[1].length).map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("");
