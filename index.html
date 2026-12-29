@@ -440,7 +440,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <div data-pane="repuestos" hidden><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
-  <div data-pane="juegos" hidden><div id="juegosOn"><h3>🕹️ Juegos activos</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios.</small></p><div id="listaJuegosOn"></div></div><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
+  <div data-pane="juegos" hidden><div id="juegosOn"><h3>🕹️ Juegos activos</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios.</small></p><div id="listaJuegosOn"></div></div><div id="votosCaja"><h3>👍 Qué juegos gustan</h3><p><small>Un voto por juego en cada celular o PC. Arriba quedan los que tienen más «no me gusta».</small></p><div id="votosJuegos"></div></div><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
   <div data-pane="productos" hidden><div class="fila"><details class="caja" id="altaCaja"><summary>➕ Agregar producto</summary><div class="alta">
     <button class="btn linea" type="button" id="nVolver" style="justify-self:start;align-self:flex-start">← Volver</button>
@@ -1878,6 +1878,17 @@ $("listaContactos").onclick = e => {
 };
 $("buscarContacto").oninput = contactos;
 // contadores por día (solo números, sin datos de las personas)
+async function votosJuegos(){
+  const filas = [];
+  for (let desde = 0; ; desde += 1000) {
+    const r = await api("estadisticas?select=evento,total&or=(evento.like.si_*,evento.like.no_*)&order=dia.desc,evento&limit=1000&offset=" + desde);
+    if (r.error) return $("votosJuegos").innerHTML = "<p>No se pudieron cargar los votos.</p>";
+    filas.push(...r.data || []); if ((r.data || []).length < 1000) break;
+  }
+  const suma = e => filas.reduce((s, f) => s + (f.evento == e ? f.total : 0), 0);
+  const lista = JUEGOS_WEB.map(([id, n]) => ({n, si:suma("si_" + id), no:suma("no_" + id)})).filter(x => x.si + x.no).sort((a, b) => b.no - a.no || a.si - b.si);
+  $("votosJuegos").innerHTML = lista.length ? `<table><tr><th>Juego</th><th>👍</th><th>👎</th><th>Gusta</th></tr>${lista.map(x => `<tr><td>${x.n}</td><td>${x.si}</td><td>${x.no}</td><td>${Math.round(x.si / (x.si + x.no) * 100)}%</td></tr>`).join("")}</table>` : "<p>Todavía no hay votos.</p>";
+}
 function porPagina(suma){
   const tabla = (titulo, filas) => `<h3>${titulo}</h3><table><tr><th></th><th>Hoy</th><th>7 días</th><th>30 días</th></tr>${filas.map(([e, n]) => `<tr><td>${n}</td><td>${suma(1,e)}</td><td>${suma(7,e)}</td><td>${suma(30,e)}</td></tr>`).join("")}</table>`;
   return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_legales","Términos y privacidad"]])
@@ -1885,7 +1896,7 @@ function porPagina(suma){
 }
 const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});
 async function estadisticas(){
-  const r = await api("estadisticas?select=dia,evento,total&dia=gte." + diaAR(29) + "&order=dia.desc"), caja = $("estadisticas");
+  const r = await api("estadisticas?select=dia,evento,total&evento=not.like.si_*&evento=not.like.no_*&dia=gte." + diaAR(29) + "&order=dia.desc"), caja = $("estadisticas");
   if (r.error) return caja.innerHTML = "<p>No se pudieron cargar las estadísticas.</p>";
   const filas = r.data || [], tipos = [["visita","👥 Visitas"],["publicacion","📢 Publicaron"],["whatsapp","💬 WhatsApp"]];
   const val = (dia, e) => filas.find(f => f.dia == dia && f.evento == e)?.total || 0, suma = (dias, e) => [...Array(dias).keys()].reduce((s,i) => s + val(diaAR(i), e), 0);
@@ -2000,7 +2011,7 @@ function resumen(){
     ...pendientesRep().filter(r => !esArrep(r)).map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1))),
     ...pendientesJuego().map(r => fila("Juego sugerido", {titulo:r.texto.slice(0,80)}, boton("data-tab", "juegos", "Ver", 1)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
-  contactos(); estadisticas(); pintarReportes(); pintarBloqueados();
+  contactos(); estadisticas(); votosJuegos(); pintarReportes(); pintarBloqueados();
   marcar({verificar:porTab("verificar") + locales.filter(l => !l.aprobado).length, reportes:pendientesRep().length, juegos:pendientesJuego().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(x => x.tipo == "Repuesto").length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(pend.filter(x => x.tipo == "Trabajo").length, "Técnicos para publicar", "verificar", 1)}${tarjeta(locales.filter(l => !l.aprobado).length, "Locales para validar", "verificar", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(x => x.tipo == "Repuesto").length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
@@ -2574,7 +2585,7 @@ function mgEntradas(tab){
     .concat(listas.map(l => ({t:`📂 ${l.titulo} (${D[l.clave].length})`, d:"Productos cargados", ir:() => mgCategoria(l.clave)})));
   if (tab == "contactos") return [fija("🔍 Buscar contacto", "#buscarContacto")].concat(titulos("#listaContactos", "Contactos"));
   if (tab == "estadisticas") return [fija("📊 Ver visitas", "#estadisticas")].concat(titulos("#estadisticas", "Visitas"));
-  if (tab == "juegos") return [fija("🕹️ Activar o desactivar juegos", "#juegosOn"), fija("💡 Sugerencias de juegos", "#sugerenciasCaja")];
+  if (tab == "juegos") return [fija("🕹️ Activar o desactivar juegos", "#juegosOn"), fija("👍 Qué juegos gustan", "#votosCaja", "", "votos me gusta"), fija("💡 Sugerencias de juegos", "#sugerenciasCaja")];
   if (tab == "reportes") return [fija("📋 Copiar pendientes para Claude", "#copiarReportes"), fija("⚠️ Lista de reportes", "#listaReportes")];
   if (tab == "config") return [fija("🔘 Botones del inicio (ordenar y activar)", "#inicioCfg", "", "mantenimiento desactivar market tecnicos"), fija("🔥 Promociones", "#promosCfg", "", "promo oferta amigos qr mercado pago"), fija("🎮 Armá tu pedido: premios y descuentos", "#juegoCfg", "", "juego avatar promo vidrio regalo"),
     fija("💵 Dólar: de dónde se toma", "#fuente", "", "cotizacion precio"),

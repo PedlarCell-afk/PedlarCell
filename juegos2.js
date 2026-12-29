@@ -20,8 +20,8 @@ function dosmil(campo){
     for (const l of lineas(d)) { const [r, p] = juntar(l); n += p; l.forEach((i, k) => { if (m[i] != r[k]) cambio = true; m[i] = r[k]; }); }
     if (!cambio) return;
     nueva(); pintar(); api.puntos(n);
-    if (!gano && m.includes(2048)) { gano = true; api.aviso("¡Llegaste a 2048! 🎉"); }
-    else if (!sePuede()) api.aviso("No quedan movimientos");
+    if (!gano && m.includes(2048)) { gano = true; api.aviso("¡Llegaste a 2048! 🎉"); api.fin(); }
+    else if (!sePuede()) { api.aviso("No quedan movimientos"); api.fin(); }
   });
   campo.append(g); ayuda(campo, "Deslizá para juntar los números iguales.");
   nueva(); nueva(); pintar(); api.puntos(0);
@@ -50,7 +50,7 @@ function sudoku(campo){
   for (let v = 1; v <= 9; v++) nums.append(boton(v, () => poner(v)));
   nums.append(boton("Borrar", () => poner(0)));
   const poner = v => { if (sel == null || fijo[sel] || m[sel] == sol[sel]) return; m[sel] = v; if (v && v != sol[sel]) errores++; pintar();
-    api.puntos(0, `Errores: ${errores}`); if (m.every((x, i) => x == sol[i])) api.aviso("¡Sudoku resuelto! 🎉"); };
+    api.puntos(0, `Errores: ${errores}`); if (m.every((x, i) => x == sol[i])) { api.aviso("¡Sudoku resuelto! 🎉"); api.fin(); } };
   campo.append(g, nums); ayuda(campo, "Tocá una casilla y después un número."); pintar(); api.puntos(0, "Errores: 0");
 }
 
@@ -59,7 +59,7 @@ function unir(campo){
   const celdas = m.map((_, i) => { const e = nodo("button", "c"); e.style.cssText = "border:0;font-size:2rem"; e.onclick = () => tocar(i); g.append(e); return e; });
   const pintar = () => celdas.forEach((e, i) => { e.textContent = F[m[i]]; e.classList.toggle("sel", i == sel); });
   const hayPar = () => m.some((v, i) => v && v < 10 && m.indexOf(v) != i);
-  const revisar = () => { if (!m.includes(0) && !hayPar()) api.aviso("¡Se llenó el tablero!"); };
+  const revisar = () => { if (!m.includes(0) && !hayPar()) { api.aviso("¡Se llenó el tablero!"); api.fin(); } };
   const agregar = () => { const l = m.flatMap((v, i) => v ? [] : [i]); if (!l.length) return api.aviso("No hay lugar: uní dos iguales"); m[l[azar(l.length)]] = Math.random() < .85 ? 1 : 2; pintar(); revisar(); };
   const tocar = i => {
     if (sel == null || sel == i) { sel = sel == i || !m[i] ? null : i; return pintar(); }
@@ -98,6 +98,7 @@ function palabra(campo){
       celdas[fila*5+i].style.background = col; const k = teclas[c]; if (k.dataset.v != "#22a04f") { k.style.background = col; k.dataset.v = col; } });
     fin = letra == sec || fila == 5;
     api.aviso(letra == sec ? "¡La adivinaste! 🎉" : fin ? "Era " + sec : "");
+    if (fin) api.fin();
     if (fin && hoy) guardar("pj_palabraDia", dia);
     fila++; letra = "";
   }, ["OK","⌫"]);
@@ -115,6 +116,7 @@ function ahorcado(campo){
     usadas.add(l); const si = sec.includes(l); if (!si) vidas--;
     teclas[l].style.background = si ? "#22a04f" : "#3a3a46"; teclas[l].style.opacity = .5; pintar();
     if ([...sec].every(c => usadas.has(c))) api.aviso("¡Ganaste! 🎉"); else if (!vidas) api.aviso("Se acabaron los globos");
+    if (!vidas || [...sec].every(c => usadas.has(c))) api.fin();
   });
   campo.append(globos, pal, t); pintar(); api.puntos(0, "Tema: " + tema); ayuda(campo, "Adiviná la palabra antes de quedarte sin globos.");
 }
@@ -152,7 +154,7 @@ function trivia(campo){
       if (ops.dataset.listo) return; ops.dataset.listo = 1;
       if (t == correcta) ok++;
       [...ops.children].forEach(b => { if (b.textContent == correcta) b.style.background = "#22a04f"; }); if (t != correcta) e.currentTarget.style.background = "#e3202b";
-      api.after(1100, () => { delete ops.dataset.listo; if (++i < 10) return mostrarP(); ops.innerHTML = ""; q.textContent = `Acertaste ${ok} de 10`; api.puntos(ok*10); });
+      api.after(1100, () => { delete ops.dataset.listo; if (++i < 10) return mostrarP(); ops.innerHTML = ""; q.textContent = `Acertaste ${ok} de 10`; api.puntos(ok*10); api.fin(); });
     }, "opcion"));
   };
   campo.append(q, ops); mostrarP();
@@ -184,7 +186,7 @@ function correr(campo){
     y = Math.max(0, y + vy); vy = y ? vy - .55 : 0; vel += .0016; d += vel / 40;
     if (--prox <= 0) { obs.push({x:380, t:24 + azar(16)}); prox = 55 + azar(50); }
     obs.forEach(o => o.x -= vel); obs = obs.filter(o => o.x > -30);
-    if (obs.some(o => Math.abs(o.x - 55) < o.t * .55 && y < o.t * .75)) { fin = true; api.aviso("¡Chocaste!"); }
+    if (obs.some(o => Math.abs(o.x - 55) < o.t * .55 && y < o.t * .75)) { fin = true; api.aviso("¡Chocaste!"); api.fin(); }
     api.puntos(Math.floor(d)); pintar(); });
   api.on(c, "pointerdown", saltar); api.on(window, "keydown", e => { if (e.key == " " || e.key == "ArrowUp") { e.preventDefault(); saltar(); } });
   const acc = nodo("div", "acciones"), b = boton("⬆ Saltar", null, "r"); b.onpointerdown = e => { e.preventDefault(); saltar(); }; b.style.cssText = "width:100%;height:60px;touch-action:manipulation"; acc.append(b);
@@ -203,7 +205,7 @@ function ritmo(campo){
     sonar(NOTA[l]); notas.splice(i, 1); racha++; api.puntos(n += 10 + Math.min(racha, 20)); api.aviso(racha > 4 ? `Racha x${racha}` : ""); };
   api.every(16, () => { if (!andando) return; if (total < 48 && ++t % 34 == 0) { notas.push({l:azar(4), y:-20}); total++; }
     notas.forEach(o => o.y += 3.2); if (notas.some(o => o.y > 390)) racha = 0; notas = notas.filter(o => o.y <= 390); pintar();
-    if (total == 48 && !notas.length) { andando = false; total = 99; api.aviso(`¡Fin de la canción! ${n} puntos`); } });
+    if (total == 48 && !notas.length) { andando = false; total = 99; api.aviso(`¡Fin de la canción! ${n} puntos`); api.fin(); } });
   api.on(c, "pointerdown", e => { if (total == 99) return; const r = c.getBoundingClientRect(); tocar(Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4))); });
   api.on(window, "keydown", e => { const i = "asdf".indexOf(e.key.toLowerCase()); if (i >= 0 && total != 99) tocar(i); });
   pintar(); api.aviso("Tocá para empezar"); ayuda(campo, "Tocá cada columna cuando la nota llegue a la marca.");
@@ -217,7 +219,7 @@ function memotest(campo){
     if (abiertas.length < 2) return;
     api.puntos(0, `Intentos: ${++turnos}`);
     const [a, b] = abiertas;
-    if (a.textContent == b.textContent) { a.style.background = b.style.background = "#22a04f"; abiertas = []; if (++halladas == 8) api.aviso(`¡Completado en ${turnos} intentos! 🎉`); }
+    if (a.textContent == b.textContent) { a.style.background = b.style.background = "#22a04f"; abiertas = []; if (++halladas == 8) { api.aviso(`¡Completado en ${turnos} intentos! 🎉`); api.fin(); } }
     else api.after(700, () => { a.textContent = b.textContent = "❔"; abiertas = []; });
   }; g.append(e); });
   campo.append(g); ayuda(campo, "Encontrá las parejas."); api.puntos(0, "Intentos: 0");
@@ -247,7 +249,7 @@ function damas(campo){
       e.innerHTML = p ? `<i class="ficha" style="background:${p.j ? "#222" : "#e3202b"}">${p.d ? "♛" : ""}</i>` : sel != null && l.some(x => x.de == sel && x.a == i) ? "•" : "";
       e.classList.toggle("sel", i == sel); });
     api.puntos(0, `Vos ${m.filter(p => p?.j == 0).length} · Compu ${m.filter(p => p?.j == 1).length}`); };
-  const revisar = () => { if (!jugadas(m, turno).length) { fin = true; api.aviso(turno ? "¡Ganaste! 🎉" : "Ganó la compu"); } };
+  const revisar = () => { if (!jugadas(m, turno).length) { fin = true; api.aviso(turno ? "¡Ganaste! 🎉" : "Ganó la compu"); api.fin(); } };
   const mover = mv => { const otra = aplicar(m, mv);
     if (otra) { sigue = mv.a; sel = turno ? null : mv.a; } else { sigue = null; sel = null; turno = 1 - turno; revisar(); }
     pintar(); if (!fin && turno == 1) api.after(550, compu); };
@@ -324,7 +326,8 @@ function ajedrez(campo){
   const estado = () => { const l = AJ.legales(e), j = AJ.jaque(e, e.turno);
     if (!l.length) { fin = true; api.aviso(j ? (e.turno ? "¡Jaque mate, ganaste! 🎉" : "Jaque mate: ganó la compu") : "Tablas por ahogado"); }
     else if (e.medio >= 100 || e.m.filter(Boolean).length == 2) { fin = true; api.aviso("Tablas"); }
-    else api.aviso(j ? "¡Jaque!" : e.turno ? "Pensando…" : ""); };
+    else api.aviso(j ? "¡Jaque!" : e.turno ? "Pensando…" : "");
+    if (fin) api.fin(); };
   const mover = mv => { e = AJ.aplicar(e, mv); ult = mv; sel = null; estado(); pintar(); if (!fin && e.turno == 1) api.after(350, () => mover(AJ.elegir(e, 3))); };
   const tocar = i => { if (fin || e.turno) return; const mv = AJ.legales(e).find(x => x.de == sel && x.a == i); if (mv) return mover(mv); sel = e.m[i]?.j == 0 ? i : null; pintar(); };
   campo.append(g); ayuda(campo, "Vos jugás con las blancas. La compu juega a nivel principiante."); pintar(); api.puntos(0, "Contra la compu");
@@ -341,7 +344,7 @@ function solitario(campo){
   const sacar = () => { if (sel.z == "col") { col[sel.i].splice(sel.k); const u = col[sel.i].at(-1); if (u) u.v = true; } else (sel.z == "vistas" ? vistas : casas[sel.i]).pop(); };
   const aCasa = i => { const l = origen(), c = l[0], u = casas[i].at(-1); if (l.length != 1 || sel.z == "casa" || c.p != i || c.n != (u ? u.n + 1 : 1)) return false; sacar(); casas[i].push(c); return true; };
   const aCol = i => { const l = origen(), c = l[0], u = col[i].at(-1); if (sel.z == "col" && sel.i == i) return false; if (u ? !(u.v && rojo(u) != rojo(c) && u.n == c.n + 1) : c.n != 13) return false; sacar(); col[i].push(...l); return true; };
-  const hecho = ok => { if (ok) mov++; sel = null; pintar(); if (casas.every(c => c.length == 13)) api.aviso("¡Ganaste el solitario! 🎉"); };
+  const hecho = ok => { if (ok) mov++; sel = null; pintar(); if (casas.every(c => c.length == 13)) { api.aviso("¡Ganaste el solitario! 🎉"); api.fin(); } };
   const elegir = s => { if (sel && sel.z == s.z && sel.i == s.i && sel.k == s.k) { const c = origen(); if (c.length == 1 && aCasa(c[0].p)) return hecho(true); sel = null; } else sel = s; pintar(); };
   const pintar = () => {
     arriba.innerHTML = ""; abajo.innerHTML = "";

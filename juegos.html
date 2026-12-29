@@ -55,6 +55,7 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 .sol{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;align-items:start}.columna{display:flex;flex-direction:column;min-width:0}.columna .naipe+.naipe{margin-top:-105%}
 .naipe{width:100%;aspect-ratio:5/7;border-radius:6px;background:#faf6e8;color:#111;border:1px solid #555;font-weight:800;font-size:.85rem;line-height:1.05;padding:2px 3px;display:block;text-align:left}.naipe.roja{color:#c8101c}.naipe.tapada{background:#e3202b;border-color:#fff}.naipe:empty:not(.tapada){background:#ffffff12;border:1px dashed #fff5}.naipe.vuelta::after{content:"↻";color:#fff8;font-size:1.3rem}.naipe.sel{outline:3px solid #35e0ff;outline-offset:-2px}
 .paleta{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}.paleta button{aspect-ratio:1;border-radius:50%;border:2px solid #555}.paleta button.sel{outline:3px solid #fff;outline-offset:2px}
+.voto{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 12px;font-size:.9rem;color:#aaaab5}.voto .b{font-size:1.4rem;padding:6px 16px}.voto .b.elegido{background:#22a04f;border-color:#22a04f}.voto .b:disabled{cursor:default}.voto .b:disabled:not(.elegido){opacity:.35}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -67,6 +68,7 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
   <div class="marcador"><span id="puntos"></span><span id="record"></span></div>
   <div id="campo"></div>
   <div class="aviso" id="aviso" aria-live="polite"></div>
+  <div class="voto" id="voto"><span id="votoTexto">¿Te gusta este juego?</span><button type="button" class="b" data-voto="si" aria-label="Me gusta">👍</button><button type="button" class="b" data-voto="no" aria-label="No me gusta">👎</button></div>
   <p style="text-align:center"><button class="b r" id="otra">Jugar de nuevo</button></p>
 </div>
 </main>
@@ -89,7 +91,9 @@ const api = {
     let r = 0; try { r = Number(localStorage.getItem("pj_" + actual)) || 0; if (n > r) localStorage.setItem("pj_" + actual, r = n); } catch {}
     $("record").textContent = "Récord: " + Math.max(r, n);
   },
-  aviso(t){ $("aviso").textContent = t; }
+  aviso(t){ $("aviso").textContent = t; },
+  // terminó la partida: se pregunta si gustó
+  fin(){ let v = null; try { v = localStorage.getItem("pj_voto_" + actual); } catch {} if (v || !$("voto").hidden) return; pintarVoto(); $("voto").hidden = false; $("voto").scrollIntoView({block:"nearest", behavior:"smooth"}); }
 };
 // deslizar el dedo o usar las flechas
 function direcciones(el, f){
@@ -126,7 +130,7 @@ function viborita(campo){
     if (fin || !andando) return;
     d = prox; const x = v[0][0] + d[0], y = v[0][1] + d[1];
     const come = x == comida[0] && y == comida[1];
-    if (x < 0 || y < 0 || x >= W || y >= H || v.slice(0, come ? v.length : -1).some(s => s[0] == x && s[1] == y)) { fin = true; return api.aviso("¡Chocaste!"); }
+    if (x < 0 || y < 0 || x >= W || y >= H || v.slice(0, come ? v.length : -1).some(s => s[0] == x && s[1] == y)) { fin = true; api.fin(); return api.aviso("¡Chocaste!"); }
     v.unshift([x, y]);
     if (come) { api.puntos(n += 10); nueva(); } else v.pop();
     pintar();
@@ -141,7 +145,7 @@ function bloques(campo){
   const m = Array.from({length:H}, () => Array(W).fill(null));
   let p, n = 0, fin = false, lineas = 0, cuenta = 0;
   const choca = (f, x, y) => f.some((fila, j) => fila.some((v, i) => v && (x+i < 0 || x+i >= W || y+j >= H || m[y+j]?.[x+i])));
-  const sale = () => { const k = azar(F.length); p = {f:F[k], x:k == 1 ? 4 : 3, y:0, c:COL[k % 6]}; if (choca(p.f, p.x, p.y)) { fin = true; api.aviso("¡Se llenó!"); } };
+  const sale = () => { const k = azar(F.length); p = {f:F[k], x:k == 1 ? 4 : 3, y:0, c:COL[k % 6]}; if (choca(p.f, p.x, p.y)) { fin = true; api.aviso("¡Se llenó!"); api.fin(); } };
   const celda = (x, y, col) => { caja(g, x*T + 1, y*T + 1, T - 2, T - 2, col); g.fillStyle = "#fff6"; g.fillRect(x*T + 5, y*T + 4, T - 10, 3); };
   const pintar = () => { g.clearRect(0, 0, c.width, c.height);
     m.forEach((f, y) => f.forEach((col, x) => col && celda(x, y, col)));
@@ -190,7 +194,7 @@ function sopa(campo){
     if (!w) return;
     tira.forEach(e => e.style.background = COL[halladas.size % 6]); halladas.add(w); pintarLista();
     api.puntos(0, `Encontradas: ${halladas.size} de ${puestas.length}`);
-    if (halladas.size == puestas.length) api.aviso("¡Completaste la sopa! 🎉");
+    if (halladas.size == puestas.length) { api.aviso("¡Completaste la sopa! 🎉"); api.fin(); }
   };
   // se puede arrastrar el dedo, o tocar la primera letra y después la última
   const en = e => document.elementFromPoint(e.clientX, e.clientY)?.closest(".c");
@@ -218,7 +222,7 @@ function iguales(clase){ return campo => {
   const marcador = () => { api.puntos(n); $("puntos").textContent += ` · Jugadas: ${jugadas}`; };
   const cascada = vez => {
     const s = grupos();
-    if (!s.length) { ocupado = false; if (!jugadas) api.aviso("¡Se terminaron las jugadas!"); else { api.aviso(""); if (!hayJugada()) { llenar(); pintar(); api.aviso("Sin jugadas: mezclamos"); } } return; }
+    if (!s.length) { ocupado = false; if (!jugadas) { api.aviso("¡Se terminaron las jugadas!"); api.fin(); } else { api.aviso(""); if (!hayJugada()) { llenar(); pintar(); api.aviso("Sin jugadas: mezclamos"); } } return; }
     n += s.length * 10 * vez; marcador(); if (vez > 1) api.aviso("¡COMBO x" + vez + "!");
     s.forEach(i => celdas[i].style.background = "#fff");
     api.after(220, () => {
@@ -275,7 +279,7 @@ function encaje(campo){
     const l = filas.length + cols.length; if (l) n += l * l * 100;
     if (!piezas.length) repartir();
     const libre = piezas.findIndex(cabe); if (libre >= 0 && !cabe(piezas[sel])) sel = libre;
-    api.puntos(n); api.aviso(libre < 0 ? "¡No hay más lugar!" : l ? "¡Línea completa!" : ""); pintar();
+    if (libre < 0) api.fin(); api.puntos(n); api.aviso(libre < 0 ? "¡No hay más lugar!" : l ? "¡Línea completa!" : ""); pintar();
   };
   campo.append(g, abajo, nodo("p", "ayuda", "Elegí una pieza y tocá el tablero. Completá filas o columnas."));
   repartir(); pintar(); api.puntos(0);
@@ -298,7 +302,7 @@ function penales(campo){
     api.after(450, () => {
       if (!afuera && !ataja) goles++;
       api.aviso(afuera ? "¡Afuera!" : ataja ? "¡Atajó el arquero!" : "¡GOOOL! 🎉"); marcador();
-      api.after(1100, () => { pelota.style.cssText = ""; arquero.style.cssText = ""; ocupado = false;
+      api.after(1100, () => { pelota.style.cssText = ""; arquero.style.cssText = ""; ocupado = false; if (tiros >= 5) api.fin();
         api.aviso(tiros >= 5 ? `Terminaste: ${goles} de 5` : ""); });
     });
   });
@@ -318,7 +322,7 @@ function truco(campo){
   let yo = 0, pc = 0, mano = 1, H, idH = 0;
   const marcador = () => api.puntos(0, `Vos ${yo} · Compu ${pc}`);
   const espera = (ms, f) => { const id = idH; api.after(ms, () => { if (id == idH) f(); }); };
-  const sumar = (quien, k) => { quien ? pc += k : yo += k; marcador(); if (yo >= 15 || pc >= 15) { H.fin = true; dice.textContent = yo >= 15 ? "¡Ganaste el partido! 🏆" : "Ganó la compu"; acc.innerHTML = ""; return true; } return false; };
+  const sumar = (quien, k) => { quien ? pc += k : yo += k; marcador(); if (yo >= 15 || pc >= 15) { H.fin = true; dice.textContent = yo >= 15 ? "¡Ganaste el partido! 🏆" : "Ganó la compu"; acc.innerHTML = ""; api.fin(); return true; } return false; };
   const repartir = () => {
     idH++; mano = 1 - mano;
     const mazo = []; for (let p = 0; p < 4; p++) for (const n of [1,2,3,4,5,6,7,10,11,12]) mazo.push({p, n});
@@ -442,7 +446,7 @@ function ciudad(campo){
     if (andando && turno++ % 2) for (const o of otros) o.x = (o.x + o.dx + W) % W;
     if (otros.some(o => o.x == auto.x && o.y == auto.y)) { t = Math.max(0, t - 5); api.aviso("¡Cuidado! −5 segundos"); auto = {x:auto.x - auto.x % 4, y:auto.y - auto.y % 4}; d = prox = null; marcador(); }
     pintar(); });
-  api.every(1000, () => { if (fin || !andando) return; if (--t <= 0) { t = 0; fin = true; api.aviso(`¡Tiempo! Hiciste ${n} entregas`); } marcador(); });
+  api.every(1000, () => { if (fin || !andando) return; if (--t <= 0) { t = 0; fin = true; api.aviso(`¡Tiempo! Hiciste ${n} entregas`); api.fin(); } marcador(); });
   direcciones(c, manejar); botonera(campo, [["izq","◀"],["arr","▲"],["aba","▼"],["der","▶"]], manejar);
   campo.append(nodo("p", "ayuda", "Manejá el auto rojo y llevá el celular a la marca amarilla."));
   dest = libre(); pintar(); marcador(); api.aviso("Tocá una flecha para arrancar");
@@ -458,11 +462,26 @@ function mostrar(){
   $("campo").innerHTML = ""; $("aviso").textContent = ""; $("puntos").textContent = ""; $("record").textContent = "";
   scrollTo(0, 0);
   $("sugerir").hidden = !!j;
+  $("voto").hidden = true;
   if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
   $("otra").hidden = false;
-  if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]); }
+  if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]);
+    if (["taller","colorear","solitario","2048","unir"].includes(j[0])) api.after(60000, api.fin); }  // estos casi no terminan: se pregunta al minuto
   else pintarMenu();
 }
+// me gusta / no me gusta: un voto por juego en cada equipo
+function pintarVoto(){
+  let v = null; try { v = localStorage.getItem("pj_voto_" + actual); } catch {}
+  $("votoTexto").textContent = v ? "¡Gracias por tu opinión!" : "¿Te gusta este juego?";
+  for (const b of $("voto").querySelectorAll("button")) { b.disabled = !!v; b.classList.toggle("elegido", b.dataset.voto == v); }
+}
+$("voto").onclick = e => {
+  const v = e.target.dataset.voto; if (!v) return;
+  try { localStorage.setItem("pj_voto_" + actual, v); } catch {}
+  // los votos cuentan también desde los equipos del dueño, para poder probarlo
+  fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/rpc/contar", {method:"POST", keepalive:true, headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV", "Content-Type":"application/json"}, body:JSON.stringify({p_evento:v + "_" + actual})}).catch(() => {});
+  pintarVoto(); $("votoTexto").textContent = "¡Gracias por tu opinión!";
+};
 // lo que el dueño apagó en el panel
 let apagados = [];
 const cerrado = id => apagados.includes("juegos") || apagados.includes("juego-" + id);
