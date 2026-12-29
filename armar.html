@@ -589,7 +589,7 @@ $("atras").onclick=()=>{
   if(paso=="p2"&&!$("editor").hidden)return $("listo").click();
   if(paso=="p3"&&$("panel").classList.contains("ropa"))return $("verRopa").click();
   if(paso=="p3"&&!$("adentro").hidden){$("adentro").hidden=true; return;}
-  const antes={p4:"p3",p3:"p2",p2:"p1"}[paso]; if(antes){history.replaceState({p:antes},""); ir(antes,true);}
+  const antes={p4:"p3",p3:modo=="directo"&&!conAv?"p1":"p2",p2:"p1"}[paso]; if(antes){history.replaceState({p:antes},""); ir(antes,true);}
 };
 for(const c of CAMPOS) for(const x of ["","2"]) $(c+x).addEventListener("input",()=>{copiar(x,x?"":"2"); guardar();});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-clima],[data-top],[data-pant],[data-cat],[data-add],[data-q]"); if(!t)return; const d=t.dataset;
