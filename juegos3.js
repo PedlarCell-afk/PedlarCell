@@ -108,27 +108,44 @@ function laberinto(campo){
 
 // buscando a Pedro, a Lara o al técnico: personajes propios entre mucha gente parecida
 const ROPA = ["#e3202b","#2563eb","#22a04f","#facc15","#ff7a00","#ec4899","#7c3aed","#14b8a6"], PIEL = ["#f4c7a1","#d89b6c","#a86f47","#7a4a2b"];
-// lo que lleva en la mano
-const COSAS = {cel:'<rect x="6" y="1" width="7" height="12" rx="1.5" fill="#111" stroke="#35e0ff" stroke-width="1.2"/>',
-  pelota:'<circle cx="10" cy="9" r="5.5" fill="#fff" stroke="#111" stroke-width="1"/><path d="M10 6.5L12.4 8.3L11.5 11H8.5L7.6 8.3Z" fill="#111"/>',
-  globo:'<path d="M8 6Q13 0 11 -8" stroke="#fff" stroke-width=".8" fill="none"/><ellipse cx="11" cy="-15" rx="5" ry="7" fill="#e3202b" stroke="#fff" stroke-width=".8"/>', nada:""};
+// lo que lleva en la mano (la mano derecha queda en 11,9)
+const COSAS = {cel:'<rect x="8.5" y="2" width="7" height="12" rx="1.6" fill="#15151c" stroke="#35e0ff" stroke-width="1.1"/><path d="M10 4L14 4L10 10Z" fill="#fff5"/>',
+  pelota:'<circle cx="13" cy="12" r="5.6" fill="#fff" stroke="#222" stroke-width=".8"/><path d="M13 9.4L15.4 11.2L14.5 13.9H11.5L10.6 11.2Z" fill="#222"/><path d="M13 9.4V6.6M15.4 11.2L18 10.3M14.5 13.9L16 16.4M11.5 13.9L10 16.4M10.6 11.2L8 10.3" stroke="#222" stroke-width=".7"/>',
+  globo:'<path d="M11 9Q16 2 12 -8" stroke="#eee" stroke-width=".7" fill="none"/><ellipse cx="12" cy="-15.5" rx="5.4" ry="7" fill="#e3202b"/><path d="M12 -8.8L10.6 -6.8H13.4Z" fill="#b3121c"/><ellipse cx="10" cy="-18" rx="1.5" ry="2.6" fill="#fff8" transform="rotate(25 10 -18)"/>', nada:""};
+const PELO = "#3b2416", BRILLO = "#6b452c";
+const corto = `<path d="M-7.8 -9Q-9.6 -19.5 0 -18.6Q9.6 -19.5 7.8 -9Q7 -13.6 3.4 -14.2Q-1 -12.4 -5.6 -14Q-7.2 -12.6 -7.8 -9Z" fill="${PELO}"/><path d="M-4 -16.6Q0 -18 3.6 -16.4" stroke="${BRILLO}" stroke-width="1" fill="none" stroke-linecap="round"/>`;
 const cabeza = p => p.colitas
-  ? '<circle cx="-9.5" cy="-7" r="4.5" fill="#3b2416"/><circle cx="9.5" cy="-7" r="4.5" fill="#3b2416"/><path d="M-8 -9Q-9 -19 0 -18Q9 -19 8 -9Q4 -15 -8 -9Z" fill="#3b2416"/><circle cx="-8" cy="-12" r="2.4" fill="#ff3ea5"/><circle cx="8" cy="-12" r="2.4" fill="#ff3ea5"/>'
-  : p.g ? `<path d="M-8 -11Q-8 -20 0 -20Q8 -20 8 -11Z" fill="${p.g}"/><rect x="3" y="-13" width="9" height="3" rx="1.5" fill="${p.g}"/>` : '<path d="M-8 -9Q-9 -19 0 -18Q9 -19 8 -9Q4 -15 -8 -9Z" fill="#3b2416"/>';
-const persona = p => `<ellipse cx="0" cy="25" rx="9" ry="2.5" fill="#0004"/><path d="M-4 14V25M4 14V25" stroke="#27303f" stroke-width="4"/><rect x="-8" y="-2" width="16" height="18" rx="5" fill="${p.r}"/><circle cy="-9" r="7.5" fill="${p.p}"/><circle cx="-2.6" cy="-9" r="1" fill="#111"/><circle cx="2.6" cy="-9" r="1" fill="#111"/>${cabeza(p)}${COSAS[p.a]}`;
+  ? `<path d="M-6 -13Q-15 -14 -13 -4Q-12 2 -8.6 0Q-11 -5 -7 -9ZM6 -13Q15 -14 13 -4Q12 2 8.6 0Q11 -5 7 -9Z" fill="${PELO}"/>${corto}<path d="M-9 -12.4l-2.8 -2v4zM-9 -12.4l2.8 -2v4zM9 -12.4l-2.8 -2v4zM9 -12.4l2.8 -2v4z" fill="#ff3ea5"/>`
+  : p.g ? `<path d="M-7.6 -10Q-9 -13 -7 -14.6L-7 -8.6ZM7.6 -10Q9 -13 7 -14.6L7 -8.6Z" fill="${PELO}"/><path d="M-8 -12.4Q-8.2 -20.6 0 -20.6Q8.2 -20.6 8 -12.4Q0 -15 -8 -12.4Z" fill="${p.g}"/><path d="M1 -14.4Q9 -15.6 13 -12Q7 -11.4 1 -12.6Z" fill="${p.g}"/><path d="M1 -14.4Q9 -15.6 13 -12Q7 -11.4 1 -12.6Z" fill="#0004"/><path d="M-5 -18.4Q-1 -20 3 -19" stroke="#fff7" stroke-width="1" fill="none" stroke-linecap="round"/>` : corto;
+// cuerpo entero: piernas, zapatillas, brazos, manos, cara y sombras
+const persona = p => `<ellipse cx="1" cy="25.5" rx="11" ry="2.8" fill="#0005"/>
+<path d="M-6.2 13H-.6L-1.2 23.5H-5.6ZM.6 13H6.2L5.6 23.5H1.2Z" fill="#2f3e5c"/><path d="M-6.4 23.2h5.2v2.8h-6.6q0-2.4 1.4-2.8zM1.2 23.2h5.2q1.4.4 1.4 2.8h-6.6z" fill="#e9e9ee"/>
+<path d="M-7 1Q-11.5 4 -11 10M7 1Q11.5 4 11 10" stroke="${p.r}" stroke-width="4.2" fill="none" stroke-linecap="round"/><circle cx="-11" cy="10.6" r="2.3" fill="${p.p}"/>
+<path d="M-8 2Q-8 -2.6 -3 -2.6H3Q8 -2.6 8 2L7 15.5H-7Z" fill="${p.r}"/><path d="M2 -2.6H3Q8 -2.6 8 2L7 15.5H2.5Z" fill="#0003"/><path d="M-3 -2.6Q0 1 3 -2.6" stroke="#0005" stroke-width="1" fill="none"/>
+<rect x="-2.2" y="-4.5" width="4.4" height="3.4" fill="${p.p}"/><circle cx="-7.4" cy="-8.6" r="1.7" fill="${p.p}"/><circle cx="7.4" cy="-8.6" r="1.7" fill="${p.p}"/><circle cy="-9.4" r="7.6" fill="${p.p}"/><path d="M3.5 -15.8Q8.6 -11 6.6 -5.6Q4.6 -2.4 1.5 -2Q6 -7 3.5 -15.8Z" fill="#0002"/>
+<ellipse cx="-2.7" cy="-9.2" rx="1.5" ry="1.7" fill="#fff"/><ellipse cx="2.7" cy="-9.2" rx="1.5" ry="1.7" fill="#fff"/><circle cx="-2.5" cy="-9" r="1" fill="#231710"/><circle cx="2.9" cy="-9" r="1" fill="#231710"/><path d="M-4.2 -11.6Q-2.7 -12.6 -1.2 -11.8M1.2 -11.8Q2.7 -12.6 4.2 -11.6" stroke="#3b2416" stroke-width=".6" fill="none"/><path d="M0 -8.4L-.7 -6.6H.6" stroke="#0005" stroke-width=".6" fill="none"/><path d="M-2.6 -5Q0 -3 2.6 -5" stroke="#8a2f2f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="-4.8" cy="-6.4" r="1.3" fill="#e5484833"/><circle cx="4.8" cy="-6.4" r="1.3" fill="#e5484833"/>
+${cabeza(p)}<circle cx="11" cy="10.6" r="2.3" fill="${p.p}"/>${COSAS[p.a]}`;
 const BUSCADOS = [
   {nombre:"Pedro", r:"#facc15", g:"#2563eb", colitas:false, a:"pelota", pista:"gorra azul, remera amarilla y una pelota"},
   {nombre:"Lara", r:"#14b8a6", g:"", colitas:true, a:"globo", pista:"dos colitas con moños rosas, remera turquesa y un globo rojo"},
   {nombre:"el técnico", r:"#7c3aed", g:"#a3e635", colitas:false, a:"cel", pista:"gorra verde, remera violeta y un celular en la mano"}];
 const igualA = (p, q) => p.r == q.r && p.g == q.g && p.colitas == q.colitas && p.a == q.a;
 const alguno = l => l[azar(l.length)];
+// fondos: plaza, playa y ciudad
+const HORIZONTE = 84;
+const nube = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fffd"><ellipse rx="20" ry="8"/><circle cx="-6" cy="-5" r="9"/><circle cx="7" cy="-4" r="7"/></g>`;
+const arbol = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="1" rx="14" ry="3" fill="#0004"/><path d="M-3 0L-2 -18H2L3 0Z" fill="#6b4423"/><circle cx="-8" cy="-24" r="11" fill="#2f7d32"/><circle cx="8" cy="-24" r="11" fill="#276b2b"/><circle cy="-33" r="13" fill="#388e3c"/><circle cx="-4" cy="-36" r="5" fill="#5cb860"/></g>`;
+const PAISAJES = [
+  (w, h) => `<rect y="${HORIZONTE}" width="${w}" height="${h - HORIZONTE}" fill="#5a9e4b"/><path d="M${w*.35} ${HORIZONTE}L${w*.5} ${HORIZONTE}L${w*.8} ${h}L${w*.15} ${h}Z" fill="#cdb892"/>` + Array.from({length:w*h/900 | 0}, () => `<path d="M${azar(w)} ${HORIZONTE + 8 + azar(h - HORIZONTE)}l2 -4l1 4l2 -3l0 3" stroke="#3f7d36" stroke-width="1" fill="none"/>`).join("") + [.04,.17,.3,.68,.82,.96].map((k, i) => arbol(w*k, HORIZONTE + 3, 1 + i % 2 * .25)).join(""),
+  (w, h) => `<rect y="${HORIZONTE - 14}" width="${w}" height="30" fill="#1f8fc4"/><path d="M0 ${HORIZONTE + 14}${Array.from({length:12}, () => `q${w/24} -7 ${w/12} 0`).join("")}V${h}H0Z" fill="#e8ce92"/><path d="M0 ${HORIZONTE + 13}${Array.from({length:12}, () => `q${w/24} -7 ${w/12} 0`).join("")}" stroke="#fff" stroke-width="2.5" fill="none"/>` + Array.from({length:w*h/500 | 0}, () => `<circle cx="${azar(w)}" cy="${HORIZONTE + 20 + azar(h - HORIZONTE)}" r="1" fill="#c9a86a"/>`).join("") + [.1,.45,.86].map((k, i) => `<g transform="translate(${w*k} ${HORIZONTE + 14})"><path d="M0 0V-32" stroke="#7a5a35" stroke-width="2"/><path d="M-22 -28Q0 -54 22 -28Z" fill="${["#e3202b","#2563eb","#ff7a00"][i]}"/><path d="M-7 -28Q0 -54 7 -28Z" fill="#fff"/></g>`).join(""),
+  (w, h) => `<rect y="${HORIZONTE}" width="${w}" height="${h - HORIZONTE}" fill="#8d9099"/>` + Array.from({length:(h - HORIZONTE)/30 | 0}, (_, i) => `<path d="M0 ${HORIZONTE + 30*(i + 1)}H${w}" stroke="#7b7e87" stroke-width="1"/>`).join("") + Array.from({length:Math.ceil(w/44)}, (_, i) => { const alto = 34 + azar(34), x = i*44; return `<rect x="${x + 2}" y="${HORIZONTE - alto}" width="40" height="${alto}" fill="${["#b5654a","#5f7395","#c9a25c","#77886a","#8c6f8f"][azar(5)]}"/>` + Array.from({length:alto/16 | 0}, (_, f) => [8,24].map(dx => `<rect x="${x + 2 + dx}" y="${HORIZONTE - alto + 6 + f*16}" width="9" height="9" fill="#ffe9a6"/>`).join("")).join(""); }).join("") + `<rect y="${HORIZONTE - 2}" width="${w}" height="5" fill="#5b5e66"/>`];
 function buscar(campo){
-  const [cols, filas] = [[6,7],[8,10],[10,13]][api.nivel()], ancho = cols * 30, alto = filas * 46;
+  const [cols, filas] = [[6,7],[8,10],[10,13]][api.nivel()], ancho = cols * 30, alto = HORIZONTE + filas * 46 + 6;
   const quien = BUSCADOS[api.tema()] || BUSCADOS[0], piel = alguno(PIEL), buscado = {...quien, p:piel};
   let seg = 0, fin = false, errores = 0;
   const donde = azar(cols * filas), gente = [];
   for (let i = 0; i < cols * filas; i++) {
-    const x = i % cols * 30 + 12 + azar(7), y = (i / cols | 0) * 46 + 22 + azar(7);
+    const fila = i / cols | 0, x = i % cols * 30 + 12 + azar(7), y = HORIZONTE + fila * 46 + 12 + azar(7), k = (.86 + .24 * fila / (filas - 1)).toFixed(2); // los de adelante se ven más grandes
     let p;
     if (i == donde) p = buscado;
     else {
@@ -145,11 +162,11 @@ function buscar(campo){
       // que no salga por azar otro igual al buscado
       if (igualA(p, quien)) p.a = quien.a == "nada" ? "cel" : "nada";
     }
-    gente.push(`<g transform="translate(${x} ${y})" data-i="${i}">${persona(p)}<rect x="-13" y="-22" width="26" height="46" fill="transparent"/></g>`);
+    gente.push(`<g transform="translate(${x} ${y}) scale(${k})" data-i="${i}">${persona(p)}<rect x="-13" y="-22" width="26" height="46" fill="transparent"/></g>`);
   }
-  const muestra = nodo("div", "aviso", `Buscá a ${quien.nombre}: <svg viewBox="-16 -23 32 50" width="44" height="66" style="vertical-align:middle">${persona(buscado)}</svg><br><small>${quien.pista}</small>`);
+  const muestra = nodo("div", "aviso", `Buscá a ${quien.nombre}: <svg viewBox="-18 -24 38 53" width="58" height="81" style="vertical-align:middle">${persona(buscado)}</svg><br><small>${quien.pista}</small>`);
   const escena = nodo("div");
-  escena.innerHTML = `<svg viewBox="0 0 ${ancho} ${alto}" style="width:100%;border-radius:14px;background:${alguno(["#3f7d46","#b59a5e","#4b5563"])};touch-action:manipulation">${gente.join("")}</svg>`;
+  escena.innerHTML = `<svg viewBox="0 0 ${ancho} ${alto}" style="width:100%;border-radius:14px;touch-action:manipulation"><defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f9be8"/><stop offset="1" stop-color="#cfeaff"/></linearGradient></defs><rect width="${ancho}" height="${HORIZONTE}" fill="url(#cielo)"/><circle cx="${ancho - 24}" cy="20" r="11" fill="#ffe14d"/>${nube(ancho*.2, 22)}${nube(ancho*.62, 32, .75)}${alguno(PAISAJES)(ancho, alto)}${gente.join("")}</svg>`;
   const marcador = () => api.puntos(0, `Tiempo: ${seg}s · Errores: ${errores}`);
   escena.onclick = e => {
     const q = e.target.closest("[data-i]"); if (!q || fin) return;
