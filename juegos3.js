@@ -453,3 +453,139 @@ function pinball(campo){
     pintar(); });
   ayuda(campo, "Tocá la izquierda o la derecha para mover cada paleta. Prendé las 5 luces para sumar 1000."); marcador(); pintar(); api.aviso("Tocá para lanzar la bola");
 }
+
+// ordenar colores en tubos: líquidos, líquidos tapados (misterio) o bolitas
+const TINTAS = ["#e3202b","#ff7a00","#facc15","#22c55e","#35e0ff","#2563eb","#8b5cf6","#ff4fa8","#8b5a2b","#9ca3af"];
+const tope_tubo = t => t[t.length - 1];
+const tanda = t => { let n = 0; while (n < t.length && t[t.length - 1 - n] == tope_tubo(t)) n++; return n; };
+const puedeVolcar = (a, b) => a.length && b.length < 4 && (!b.length || tope_tubo(b) == tope_tubo(a)) && !(b.length == 0 && tanda(a) == a.length);
+const volcar = (a, b) => { const k = Math.min(tanda(a), 4 - b.length); for (let i = 0; i < k; i++) b.push(a.pop()); return k; };
+const ordenado = tubos => tubos.every(t => !t.length || (t.length == 4 && tanda(t) == 4));
+// devuelve la lista de jugadas que lo resuelve, o null: así nunca sale un nivel imposible
+function resolver(inicio, limite = 40000){
+  const vistos = new Set(), camino = []; let pasos = 0;
+  const buscar_ = tubos => {
+    if (ordenado(tubos)) return true;
+    const clave = tubos.map(t => t.join(".")).sort().join("|");
+    if (vistos.has(clave) || ++pasos > limite) return false;
+    vistos.add(clave);
+    const jugadas = [];
+    for (let i = 0; i < tubos.length; i++) for (let j = 0; j < tubos.length; j++) if (i != j && puedeVolcar(tubos[i], tubos[j])) jugadas.push([i, j, tubos[j].length]);
+    jugadas.sort((a, b) => b[2] - a[2]); // primero las que juntan colores
+    for (const [i, j] of jugadas) { const s = tubos.map(t => t.slice()); volcar(s[i], s[j]); camino.push([i, j]); if (buscar_(s)) return true; camino.pop(); }
+    return false;
+  };
+  return buscar_(inicio) ? camino : null;
+}
+function repartir_tubos(colores){
+  for (let intento = 0; intento < 60; intento++) {
+    const bolsa = mezclar([...Array(colores).keys()].flatMap(c => [c,c,c,c]));
+    const tubos = [...Array(colores).keys()].map(i => bolsa.slice(i*4, i*4 + 4)).concat([[], []]);
+    if (!ordenado(tubos) && resolver(tubos)) return tubos;
+  }
+  return repartir_tubos(colores - 1);
+}
+function tubos(campo){
+  const tipo = api.tema(), nv = api.nivel(), clave_ = `pj_tubos_${tipo}_${nv}`;
+  let nivel = leer(clave_, 1);
+  const colores = Math.min([3,6,8][nv] + Math.floor((nivel - 1) / 3), [6,8,10][nv]);
+  let t = repartir_tubos(colores), sel = null, fin = false, historia = [], deshacer = 5, extra = 1;
+  // en misterio solo se ve lo que ya estuvo arriba
+  const visto = tipo == 1 ? t.map(x => x.map((_, i) => i == x.length - 1)) : null;
+  const caja_ = nodo("div"); caja_.style.cssText = "display:flex;flex-wrap:wrap;justify-content:center;gap:14px 9px;margin:16px 0 6px";
+  const tubo = (x, i) => {
+    const capas = x.map((c, k) => {
+      const oculta = visto && !visto[i][k], y = 132 - (k + 1) * 30;
+      if (tipo == 2) return `<circle cx="22" cy="${y + 16}" r="15" fill="${TINTAS[c]}"/><circle cx="17" cy="${y + 11}" r="4" fill="#fff8"/>`;
+      return `<rect x="7" y="${y}" width="30" height="${k ? 30 : 36}" ${k ? "" : 'rx="14"'} fill="${oculta ? "#14141c" : TINTAS[c]}"/>` + (oculta ? `<text x="22" y="${y + 21}" text-anchor="middle" font-size="17" font-weight="800" fill="#8b8ba7">?</text>` : `<rect x="11" y="${y}" width="5" height="30" fill="#fff4"/>`);
+    }).join("");
+    return `<svg viewBox="0 0 44 142" width="44" height="142" style="display:block;transform:translateY(${i == sel ? -10 : 0}px);transition:transform .15s">${capas}<path d="M5 8V118Q5 136 22 136Q39 136 39 118V8" fill="none" stroke="${i == sel ? "#facc15" : "#cfd8ff"}" stroke-width="2.5"/><rect x="2" y="3" width="40" height="7" rx="3.5" fill="#c4b5fd"/></svg>`;
+  };
+  const marcador = () => api.puntos(0, `Nivel ${nivel} · ${colores} colores`);
+  const acc = nodo("div", "acciones");
+  const bDes = boton("", () => { if (fin || !deshacer || !historia.length) return; t = historia.pop(); deshacer--; sel = null; api.aviso(""); pintar(); });
+  const bTubo = boton("", () => { if (fin || !extra) return; extra--; t.push([]); visto?.push([false,false,false,false]); pintar(); });
+  acc.append(bDes, bTubo);
+  const pintar = () => {
+    visto?.forEach((v, i) => { if (t[i]?.length) v[t[i].length - 1] = true; });
+    caja_.innerHTML = "";
+    t.forEach((x, i) => { const b = nodo("button", "", tubo(x, i)); b.type = "button"; b.style.cssText = "background:none;border:0;padding:0"; b.setAttribute("aria-label", "Tubo " + (i + 1)); b.onclick = () => tocar(i); caja_.append(b); });
+    bDes.textContent = `↩ Deshacer (${deshacer})`; bTubo.textContent = `➕ Tubo (${extra})`; marcador();
+  };
+  const tocar = i => {
+    if (fin) return;
+    if (sel == null) { if (t[i].length) sel = i; return pintar(); }
+    if (sel == i) { sel = null; return pintar(); }
+    const a = t[sel], b = t[i];
+    if (!a.length || b.length >= 4 || (b.length && tope_tubo(b) != tope_tubo(a))) { sel = t[i].length ? i : null; return pintar(); }
+    historia.push(t.map(x => x.slice())); volcar(a, b); sel = null; api.aviso("");
+    pintar();
+    if (ordenado(t)) { fin = true; guardar(clave_, nivel + 1); api.aviso(`¡Nivel ${nivel} completado! 🎉 Tocá «Jugar de nuevo» para el siguiente`); api.fin(); }
+    else if (!extra && !resolver(t, 4000) && !t.some((x, p) => t.some((y, q) => p != q && puedeVolcar(x, y)))) api.aviso("Sin movimientos: probá Deshacer");
+  };
+  campo.append(caja_, acc); ayuda(campo, "Tocá un tubo y después otro para pasar el color. Juntá cada color en un solo tubo."); pintar();
+}
+
+// mi mascota: darle de comer, bañarla, pasearla y cuidarla
+const CUIDADOS = [["comida","🍖","Hambre"], ["agua","💧","Sed"], ["limpio","🛁","Higiene"], ["alegria","🎾","Alegría"], ["energia","😴","Energía"]];
+function mascota(campo){
+  const gato = api.tema() == 1, clave_ = "pj_mascota" + (gato ? "Gato" : "Perro");
+  const e = leer(clave_, {comida:60, agua:60, limpio:60, alegria:60, energia:80, nombre:"", cuando:Date.now()});
+  // mientras no jugás también le da hambre, pero nunca llega a cero: acá nadie sufre
+  const horas = Math.min(48, (Date.now() - e.cuando) / 36e5);
+  for (const [k] of CUIDADOS) e[k] = Math.max(20, e[k] - horas * (k == "energia" ? -10 : 8)), e[k] = Math.min(100, e[k]);
+  let gesto = "", dormido = false, burbujas = [], tGesto = 0;
+  const escena = nodo("div"), barras = nodo("div"), acc = nodo("div", "acciones"), nombre = nodo("input");
+  nombre.value = e.nombre; nombre.maxLength = 14; nombre.placeholder = `Ponele nombre a tu ${gato ? "gatito" : "perrito"}`; nombre.setAttribute("aria-label", "Nombre de la mascota");
+  nombre.style.cssText = "display:block;width:100%;text-align:center;background:#000;color:#fff;border:1px solid #3a3a46;border-radius:999px;padding:8px;font:inherit;font-weight:800;margin-bottom:8px;user-select:text;-webkit-user-select:text";
+  nombre.oninput = () => { e.nombre = nombre.value; salvar(); };
+  const salvar = () => { e.cuando = Date.now(); guardar(clave_, e); };
+  const animal = () => {
+    const pelo = gato ? "#8d8f99" : "#c98a4b", claro = gato ? "#d9dbe2" : "#f1d3a7", oscuro = gato ? "#5c5e68" : "#8a5a2b";
+    const feliz = gesto || CUIDADOS.every(([k]) => e[k] > 55), triste = !gesto && CUIDADOS.some(([k]) => e[k] < 35);
+    const orejas = gato ? `<path d="M92 88L84 34L130 66ZM208 88L216 34L170 66Z" fill="${pelo}"/><path d="M96 76L92 48L118 66ZM204 76L208 48L182 66Z" fill="#f7a8b8"/>` : `<path d="M100 66Q52 60 58 128Q62 152 92 132ZM200 66Q248 60 242 128Q238 152 208 132Z" fill="${oscuro}"/>`;
+    const cola = gato ? `<path d="M205 232Q262 232 250 172" stroke="${pelo}" stroke-width="17" fill="none" stroke-linecap="round"/>` : `<path d="M204 224Q250 222 252 180" stroke="${pelo}" stroke-width="19" fill="none" stroke-linecap="round"/>`;
+    const ojos = dormido ? '<path d="M112 108q11 9 22 0M166 108q11 9 22 0" stroke="#222" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      : feliz ? '<path d="M112 112q11 -13 22 0M166 112q11 -13 22 0" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      : `<ellipse cx="123" cy="108" rx="9" ry="11" fill="${gato ? "#a3e635" : "#3a2416"}"/><ellipse cx="177" cy="108" rx="9" ry="11" fill="${gato ? "#a3e635" : "#3a2416"}"/><ellipse cx="123" cy="108" rx="${gato ? 3 : 6}" ry="9" fill="#111"/><ellipse cx="177" cy="108" rx="${gato ? 3 : 6}" ry="9" fill="#111"/><circle cx="126" cy="103" r="3" fill="#fff"/><circle cx="180" cy="103" r="3" fill="#fff"/>`;
+    const boca = triste ? "M132 160q18 -14 36 0" : "M132 148q9 12 18 0q9 12 18 0";
+    const extra = gesto == "comida" ? '<ellipse cx="150" cy="268" rx="48" ry="13" fill="#e3202b"/><ellipse cx="150" cy="262" rx="36" ry="8" fill="#8a5a2b"/>'
+      : gesto == "agua" ? '<ellipse cx="150" cy="268" rx="48" ry="13" fill="#2563eb"/><ellipse cx="150" cy="264" rx="36" ry="8" fill="#9be7ff"/>'
+      : gesto == "alegria" ? '<circle cx="244" cy="250" r="22" fill="#c6f135"/><path d="M226 238q20 12 40 0M226 262q20 -12 40 0" stroke="#fff" stroke-width="3" fill="none"/>'
+      : gesto == "limpio" ? '<path d="M40 40h60v16H76v22H64V56H40Z" fill="#9aa3b2"/><g stroke="#35e0ff" stroke-width="4" stroke-linecap="round"><path d="M66 86v12M80 92v12M94 86v12M72 112v12M88 116v12"/></g>' : "";
+    return `<svg viewBox="0 0 300 290" style="display:block;width:100%;max-width:300px;margin:0 auto;border-radius:18px;background:${dormido ? "#141a35" : "#bfe6ff"}">
+<rect y="230" width="300" height="60" fill="${dormido ? "#2a2440" : "#d8a86b"}"/>${dormido ? '<circle cx="254" cy="40" r="18" fill="#f5f3d0"/><text x="214" y="86" font-size="24" fill="#fff">z z</text>' : '<circle cx="256" cy="40" r="20" fill="#ffe14d"/>'}
+<ellipse cx="150" cy="262" rx="80" ry="12" fill="#0003"/>${cola}<ellipse cx="150" cy="214" rx="66" ry="54" fill="${pelo}"/><ellipse cx="150" cy="226" rx="38" ry="38" fill="${claro}"/>
+<ellipse cx="118" cy="258" rx="23" ry="14" fill="${claro}"/><ellipse cx="182" cy="258" rx="23" ry="14" fill="${claro}"/>${orejas}<circle cx="150" cy="116" r="66" fill="${pelo}"/><ellipse cx="150" cy="142" rx="38" ry="29" fill="${claro}"/>${ojos}
+<path d="M139 128Q150 123 161 128Q156 140 150 140Q144 140 139 128Z" fill="${gato ? "#f7839c" : "#222"}"/><path d="${boca}" stroke="#222" stroke-width="3.5" fill="none" stroke-linecap="round"/>${gesto && !triste ? '<path d="M143 156q7 16 14 0Z" fill="#f7839c"/>' : ""}
+${gato ? '<path d="M110 138L68 130M110 148L70 154M190 138L232 130M190 148L230 154" stroke="#fff" stroke-width="2"/>' : ""}${e.limpio < 40 && gesto != "limpio" ? '<g fill="#6b4a2a99"><circle cx="106" cy="200" r="9"/><circle cx="196" cy="232" r="11"/><circle cx="174" cy="78" r="7"/></g>' : ""}${burbujas.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff9" stroke="#fff"/>`).join("")}${extra}</svg>`;
+  };
+  const pintar = () => {
+    escena.innerHTML = animal();
+    barras.innerHTML = CUIDADOS.map(([k, i, n]) => `<div style="display:flex;align-items:center;gap:8px;font-size:.8rem;margin-top:5px"><span style="width:82px">${i} ${n == "Hambre" ? "Comida" : n == "Sed" ? "Agua" : n}</span><span style="flex:1;height:10px;background:#2c2c37;border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(e[k])}%;background:${e[k] < 35 ? "#e3202b" : e[k] < 65 ? "#facc15" : "#22c55e"}"></i></span></div>`).join("");
+    const bien = Math.round(CUIDADOS.reduce((s, [k]) => s + e[k], 0) / CUIDADOS.length);
+    api.puntos(0, `Bienestar: ${bien}%`);
+  };
+  const hacer = (k, msg, consejo) => {
+    if (dormido && k != "energia") { dormido = false; }
+    if (k == "energia") { dormido = !dormido; gesto = ""; burbujas = []; api.aviso(dormido ? "Shhh… está durmiendo" : "¡Se despertó!"); return pintar(); }
+    if (e[k] > 97) return api.aviso(k == "comida" ? "Está lleno, ¡no le des más!" : "Ya está perfecto");
+    gesto = k; tGesto = 14; e[k] = Math.min(100, e[k] + 18);
+    if (k == "limpio") burbujas = Array.from({length:14}, () => [85 + azar(130), 70 + azar(180), 5 + azar(11)]);
+    if (k == "alegria") e.energia = Math.max(20, e.energia - 8);
+    api.aviso(msg + " " + consejo); salvar(); pintar();
+    if (CUIDADOS.every(([c]) => e[c] > 90)) { api.aviso(`¡${e.nombre || (gato ? "Tu gatito" : "Tu perrito")} está feliz y bien cuidado! 💖`); api.fin(); }
+  };
+  const consejos = gato
+    ? {comida:"Los gatos necesitan alimento para gatos.", agua:"Siempre con agua fresca.", limpio:"Se limpian solos: bañalos solo si hace falta.", alegria:"Jugar todos los días les hace bien."}
+    : {comida:"Nada de chocolate: les hace mal.", agua:"Siempre con agua fresca.", limpio:"Usá champú para perros.", alegria:"Un paseo diario lo pone feliz."};
+  for (const [k, txt, msg] of [["comida","🍖 Comer","¡Ñam ñam!"], ["agua","💧 Agua","¡Glu glu!"], ["limpio","🛁 Bañar","¡Qué limpio!"], ["alegria", gato ? "🧶 Jugar" : "🎾 Jugar","¡Qué divertido!"], ["energia","😴 Dormir",""]]) acc.append(boton(txt, () => hacer(k, msg, consejos[k] || "")));
+  api.every(100, () => {
+    if (tGesto && !--tGesto) { gesto = ""; burbujas = []; pintar(); }
+  });
+  api.every(2000, () => {
+    for (const [k] of CUIDADOS) e[k] = Math.max(20, Math.min(100, e[k] + (k == "energia" ? (dormido ? 9 : -.5) : -.8)));
+    salvar(); pintar();
+  });
+  campo.append(nombre, escena, barras, acc); ayuda(campo, "Cuidala para que las barras estén en verde. Se guarda en este equipo."); pintar();
+}
