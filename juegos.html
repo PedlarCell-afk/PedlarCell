@@ -42,12 +42,16 @@ canvas{display:block;margin:0 auto;background:#16161d;border-radius:14px;touch-a
 .carta small{font-size:.62rem;text-transform:uppercase}.carta.dorso{background:#e3202b;color:#fff;border-color:#fff}
 .carta.vacia{background:transparent;border:2px dashed #fff4}
 .acciones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;min-height:46px}
+dialog{margin:auto;width:min(92vw,400px);background:#16161d;color:inherit;border:1px solid #2c2c37;border-radius:16px;padding:16px}dialog::backdrop{background:#000b}
+dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b0b0f;color:inherit;border:1px solid #2c2c37;border-radius:10px;padding:10px;font:inherit;user-select:text;-webkit-user-select:text;resize:vertical}
+#sugerir{white-space:nowrap;font-size:.85rem;padding:9px 11px;margin-left:auto}#volver{white-space:nowrap}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><a class="b" id="volver" href="./">← Volver</a><h1 id="titulo">Juegos</h1></header>
+<header><a class="b" id="volver" href="./">← Volver</a><h1 id="titulo">Juegos</h1><button type="button" class="b r" id="sugerir">💡 Sugerir juegos</button></header>
+<dialog id="caja"><form id="sForm"><h2>Sugerir un juego</h2><textarea id="sTexto" rows="4" maxlength="500" required placeholder="¿Qué juego te gustaría que agreguemos?" aria-label="Tu sugerencia"></textarea><p class="aviso" id="sMsg" role="status"></p><div class="acciones"><button type="button" class="b" id="sCerrar">Cerrar</button><button class="b r" id="sEnviar">Enviar</button></div></form></dialog>
 <div id="hub"></div>
 <div id="juego" hidden>
   <div class="marcador"><span id="puntos"></span><span id="record"></span></div>
@@ -441,6 +445,7 @@ function mostrar(){
   $("volver").textContent = j ? "← Juegos" : "← Volver"; $("volver").href = j ? "#" : "./";
   $("campo").innerHTML = ""; $("aviso").textContent = ""; $("puntos").textContent = ""; $("record").textContent = "";
   scrollTo(0, 0);
+  $("sugerir").hidden = !!j;
   if (j) j[3]($("campo"));
 }
 const CATEGORIAS = [["Clásicos", ["viborita","bloques"]], ["Ingenio", ["sopa","encaje"]], ["Juntar 3", ["diamantes","dulces"]], ["Deportes", ["penales"]], ["Cartas", ["truco"]], ["Ciudad", ["ciudad"]]];
@@ -448,6 +453,24 @@ const FONDO = {viborita:["#1f9d55","#0d4f2b"], bloques:["#7b3fe4","#35186e"], so
 $("hub").innerHTML = CATEGORIAS.map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("");
 $("otra").onclick = mostrar;
 addEventListener("hashchange", mostrar); mostrar();
+// las sugerencias llegan al panel de administrador, sección Juegos
+const SB = "https://dnflxnpnjixjynlsinyj.supabase.co", KEY = "sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV";
+$("sugerir").onclick = () => { $("sMsg").textContent = ""; $("caja").showModal(); };
+$("sCerrar").onclick = () => $("caja").close();
+$("sForm").onsubmit = async e => {
+  e.preventDefault();
+  const texto = $("sTexto").value.trim();
+  if (texto.length < 5) return $("sMsg").textContent = "Escribí un poco más.";
+  $("sEnviar").disabled = true; $("sMsg").textContent = "Enviando…";
+  let ok = false;
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/reportar", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({p_tipo:"sugerencia", p_texto:texto, p_pagina:"juegos", p_equipo:/Android|iPhone|iPad/.test(navigator.userAgent) ? "Celular" : "Computadora"})});
+    ok = r.ok && await r.json() === true;
+  } catch {}
+  $("sEnviar").disabled = false;
+  if (ok) $("sTexto").value = "";
+  $("sMsg").textContent = ok ? "¡Gracias! Recibimos tu sugerencia." : "No se pudo enviar. Probá más tarde.";
+};
 </script>
 </body>
 </html>
