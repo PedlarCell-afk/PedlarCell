@@ -20,7 +20,7 @@ a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
 .tarj{display:block;text-align:center;font-size:.8rem;font-weight:700;line-height:1.2}
 .tarj span{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:22px;font-size:3rem;margin-bottom:6px;background:linear-gradient(145deg,var(--c1),var(--c2))}
 .tarj:active span{transform:scale(.95)}
-.marcador{display:flex;justify-content:space-between;font-weight:800;color:#facc15;margin-bottom:8px;min-height:1.3em}
+#cMsg:empty,#cMsgTodo:empty{display:none}.marcador{display:flex;justify-content:space-between;font-weight:800;color:#facc15;margin-bottom:8px;min-height:1.3em}
 .aviso{text-align:center;min-height:1.5em;margin:8px 0;font-weight:700}
 .ayuda{color:#aaaab5;font-size:.85rem;text-align:center;margin-top:8px}
 canvas{display:block;margin:0 auto;background:#16161d;border-radius:14px;touch-action:none;max-width:100%}
@@ -65,13 +65,16 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 <main>
 <header><a class="b" id="volver" href="./">← Volver</a><h1 id="titulo">Juegos</h1><div class="voto" id="voto" hidden><button type="button" class="b" data-voto="si" aria-label="Me gusta" title="Me gusta">👍</button><button type="button" class="b" data-voto="no" aria-label="No me gusta" title="No me gusta">👎</button></div><button type="button" class="b r" id="sugerir">💡 Sugerir juegos</button></header>
 <dialog id="caja"><form id="sForm"><h2>Sugerir un juego</h2><textarea id="sTexto" rows="4" maxlength="500" required placeholder="¿Qué juego te gustaría que agreguemos?" aria-label="Tu sugerencia"></textarea><p class="aviso" id="sMsg" role="status"></p><div class="acciones"><button type="button" class="b" id="sCerrar">Cerrar</button><button class="b r" id="sEnviar">Enviar</button></div></form></dialog>
+<p style="text-align:center"><button type="button" class="b" id="compartirTodo">📤 Compartir los juegos</button></p>
+<p class="aviso" id="cMsgTodo" role="status"></p>
 <div id="hub"></div>
 <div id="juego" hidden>
   <div id="opciones"></div>
   <div class="marcador"><span id="puntos"></span><span id="record"></span></div>
   <div id="campo"></div>
   <div class="aviso" id="aviso" aria-live="polite"></div>
-  <p style="text-align:center"><button class="b r" id="otra">Jugar de nuevo</button></p>
+  <p style="text-align:center"><button class="b r" id="otra">Jugar de nuevo</button> <button type="button" class="b" id="compartir">📤 Compartir</button></p>
+  <p class="aviso" id="cMsg" role="status"></p>
 </div>
 </main>
 <script src="visitas.js"></script>
@@ -494,6 +497,7 @@ function mostrar(){
   $("campo").innerHTML = ""; $("aviso").textContent = ""; $("puntos").textContent = ""; $("record").textContent = "";
   scrollTo(0, 0);
   $("sugerir").hidden = !!j;
+  $("compartirTodo").parentElement.hidden = !!j; $("cMsg").textContent = $("cMsgTodo").textContent = ""; $("cMsgTodo").hidden = !!j;
   $("voto").hidden = !j || cerrado(j[0]); $("voto").classList.remove("pide");
   if (j) pintarVoto();
   if (j) pintarOpciones(); else $("opciones").innerHTML = "";
@@ -524,6 +528,16 @@ function pintarMenu(){
   $("hub").innerHTML = CATEGORIAS.map(([t, ids]) => [t, ids.filter(id => !cerrado(id))]).filter(c => c[1].length).map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("");
 }
 $("otra").onclick = mostrar;
+// compartir: la lista completa o el juego que se está jugando (enlace directo)
+async function compartir(msg){
+  const j = JUEGOS.find(x => x[0] == actual);
+  const url = "https://pedlarcell.com.ar/juegos" + (j ? "#" + j[0] : ""), text = j ? `Jugá ${j[1]} ${j[2]} conmigo` : "🎮 Mirá estos juegos gratis";
+  if (navigator.share) { try { await navigator.share({title:j ? j[2] : "Juegos", text, url}); } catch {} return; }
+  try { await navigator.clipboard.writeText(url); msg.textContent = "✅ Enlace copiado. Pegalo donde quieras."; }
+  catch { msg.textContent = url; }
+}
+$("compartir").onclick = () => compartir($("cMsg"));
+$("compartirTodo").onclick = () => compartir($("cMsgTodo"));
 addEventListener("hashchange", mostrar); mostrar();
 fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/tienda?id=eq.1&select=datos", {headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV"}, cache:"no-store"}).then(r => r.json()).then(([f]) => {
   apagados = f?.datos?.ed?.apagados || [];
