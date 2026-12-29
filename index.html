@@ -1239,22 +1239,51 @@ $("login").onsubmit = async e => {
   try {
     const r = await fetch(SB + "/auth/v1/token?grant_type=password", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({email:$("usuario").value.trim(), password:$("contra").value})});
     if (!r.ok) return $("msg").textContent = "Email o contraseña incorrectos.";
-    abrirSesion(await r.json()); $("msg").textContent = ""; $("contra").value = ""; pantalla(); $("login").dispatchEvent(new Event("pedlar-ingreso"));
+    abrirSesion(await r.json()); anotarUso(); $("msg").textContent = ""; $("contra").value = ""; pantalla(); $("login").dispatchEvent(new Event("pedlar-ingreso"));
   } catch { $("msg").textContent = "No se pudo conectar. Revisá tu internet."; }
 };
 let renovar_ = null;
+// la sesión del panel queda guardada en este equipo (nunca la contraseña) hasta tocar «Salir»
+const GUARDADA = "pedlarPanel";
+const sesionGuardada = () => { try { return localStorage.getItem(GUARDADA); } catch { return null; } };
+const olvidarSesion = () => { try { localStorage.removeItem(GUARDADA); localStorage.removeItem(GUARDADA + "Uso"); } catch {} };
+// se cierra sola después de este rato sin tocar nada
+const ESPERA = 30 * 60e3;
+const anotarUso = () => { try { localStorage.setItem(GUARDADA + "Uso", Date.now()); } catch {} };
+const vencida = () => { try { return Date.now() - Number(localStorage.getItem(GUARDADA + "Uso") || 0) > ESPERA; } catch { return false; } };
+const revisarUso = () => { if (clave && sesionGuardada() && vencida() && !sucio) { olvidarSesion(); cerrarSesion("Se cerró por falta de uso. Volvé a ingresar."); } };
+for (const ev of ["pointerdown","keydown"]) addEventListener(ev, () => { if (clave) { revisarUso(); if (clave) anotarUso(); } }, true);
+setInterval(revisarUso, 30e3);
+const renovarSesion = async token => {
+  const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({refresh_token:token})});
+  if ([400, 401, 403].includes(r.status)) olvidarSesion();   // venció o se anuló; sin internet se conserva
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+};
 function abrirSesion(s){
   clave = s.access_token; clearTimeout(renovar_);
+  try { localStorage.setItem(GUARDADA, s.refresh_token); } catch {}
   renovar_ = setTimeout(async () => {
-    try {
-      const r = await fetch(SB + "/auth/v1/token?grant_type=refresh_token", {method:"POST", headers:{apikey:KEY, "Content-Type":"application/json"}, body:JSON.stringify({refresh_token:s.refresh_token})});
-      if (!r.ok) throw new Error(r.status);
-      abrirSesion(await r.json());
-    } catch (e) { cerrarSesion("La sesión venció. Volvé a ingresar."); }
+    try { abrirSesion(await renovarSesion(sesionGuardada() || s.refresh_token)); }
+    catch (e) { cerrarSesion("La sesión venció. Volvé a ingresar."); }
   }, Math.max(60, (s.expires_in || 3600) - 120) * 1000);
 }
+let retomando = false;
+async function retomarSesion(){
+  if (clave || retomando || location.hash != "#admin" || !sesionGuardada()) return;
+  if (vencida()) return olvidarSesion();
+  retomando = true; $("msg").textContent = "Entrando…";
+  try { abrirSesion(await renovarSesion(sesionGuardada())); anotarUso(); $("msg").textContent = ""; pantalla(); $("login").dispatchEvent(new Event("pedlar-ingreso")); }
+  catch { $("msg").textContent = sesionGuardada() ? "No se pudo conectar. Revisá tu internet." : "La sesión venció. Volvé a ingresar."; }
+  retomando = false;
+}
+addEventListener("hashchange", retomarSesion);
 function cerrarSesion(mensaje = ""){ if (!mensaje && sucio && !confirm("Tenés cambios sin guardar. ¿Salir igual?")) return; clave = ""; clearTimeout(renovar_); $("msg").textContent = mensaje; pantalla(); }
-$("salir").onclick = () => cerrarSesion();
+$("salir").onclick = () => {
+  const token = clave; cerrarSesion();
+  if (clave) return;   // canceló porque tenía cambios sin guardar
+  olvidarSesion(); fetch(SB + "/auth/v1/logout?scope=local", {method:"POST", headers:{apikey:KEY, Authorization:"Bearer " + token}}).catch(() => {});
+};
 async function cargar(){
   try {
     const r = await fetch(SB + "/rest/v1/tienda?id=eq.1&select=datos,actualizado", {headers:cab(), cache:"no-store"});
@@ -2520,6 +2549,7 @@ document.addEventListener("click", async e => {
   window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
 });
 addEventListener("hashchange", abrirCompartido);
+document.addEventListener("DOMContentLoaded", () => Promise.resolve(window.listo).then(retomarSesion));   // después de cargar los datos
 Promise.all([window.listo, cargarItems()]).then(abrirCompartido).then(() => setTimeout(irARetiro, 100));
 // Cotizar mi equipo
 $("abrirCotizar").onclick = () => $("cotizar").showModal();
