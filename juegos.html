@@ -55,20 +55,20 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 .sol{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px;align-items:start}.columna{display:flex;flex-direction:column;min-width:0}.columna .naipe+.naipe{margin-top:-105%}
 .naipe{width:100%;aspect-ratio:5/7;border-radius:6px;background:#faf6e8;color:#111;border:1px solid #555;font-weight:800;font-size:.85rem;line-height:1.05;padding:2px 3px;display:block;text-align:left}.naipe.roja{color:#c8101c}.naipe.tapada{background:#e3202b;border-color:#fff}.naipe:empty:not(.tapada){background:#ffffff12;border:1px dashed #fff5}.naipe.vuelta::after{content:"↻";color:#fff8;font-size:1.3rem}.naipe.sel{outline:3px solid #35e0ff;outline-offset:-2px}
 .paleta{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}.paleta button{aspect-ratio:1;border-radius:50%;border:2px solid #555}.paleta button.sel{outline:3px solid #fff;outline-offset:2px}
-.voto{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 12px;font-size:.9rem;color:#aaaab5}.voto .b{font-size:1.4rem;padding:6px 16px}.voto .b.elegido{background:#22a04f;border-color:#22a04f}.voto .b:disabled{cursor:default}.voto .b:disabled:not(.elegido){opacity:.35}
+.voto{display:flex;gap:6px}.voto .b{font-size:1.25rem;padding:6px 10px}.voto .b.elegido{background:#22a04f;border-color:#22a04f}.voto .b:disabled{cursor:default}.voto .b:disabled:not(.elegido){opacity:.35}
+.voto.pide .b{border-color:#facc15;animation:pide .7s ease-in-out 6}@keyframes pide{50%{transform:scale(1.2)}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><a class="b" id="volver" href="./">← Volver</a><h1 id="titulo">Juegos</h1><button type="button" class="b r" id="sugerir">💡 Sugerir juegos</button></header>
+<header><a class="b" id="volver" href="./">← Volver</a><h1 id="titulo">Juegos</h1><div class="voto" id="voto" hidden><button type="button" class="b" data-voto="si" aria-label="Me gusta" title="Me gusta">👍</button><button type="button" class="b" data-voto="no" aria-label="No me gusta" title="No me gusta">👎</button></div><button type="button" class="b r" id="sugerir">💡 Sugerir juegos</button></header>
 <dialog id="caja"><form id="sForm"><h2>Sugerir un juego</h2><textarea id="sTexto" rows="4" maxlength="500" required placeholder="¿Qué juego te gustaría que agreguemos?" aria-label="Tu sugerencia"></textarea><p class="aviso" id="sMsg" role="status"></p><div class="acciones"><button type="button" class="b" id="sCerrar">Cerrar</button><button class="b r" id="sEnviar">Enviar</button></div></form></dialog>
 <div id="hub"></div>
 <div id="juego" hidden>
   <div class="marcador"><span id="puntos"></span><span id="record"></span></div>
   <div id="campo"></div>
   <div class="aviso" id="aviso" aria-live="polite"></div>
-  <div class="voto" id="voto"><span id="votoTexto">¿Te gusta este juego?</span><button type="button" class="b" data-voto="si" aria-label="Me gusta">👍</button><button type="button" class="b" data-voto="no" aria-label="No me gusta">👎</button></div>
   <p style="text-align:center"><button class="b r" id="otra">Jugar de nuevo</button></p>
 </div>
 </main>
@@ -92,8 +92,8 @@ const api = {
     $("record").textContent = "Récord: " + Math.max(r, n);
   },
   aviso(t){ $("aviso").textContent = t; },
-  // terminó la partida: se pregunta si gustó
-  fin(){ let v = null; try { v = localStorage.getItem("pj_voto_" + actual); } catch {} if (v || !$("voto").hidden) return; pintarVoto(); $("voto").hidden = false; $("voto").scrollIntoView({block:"nearest", behavior:"smooth"}); }
+  // terminó la partida: los dedos laten para invitar a votar
+  fin(){ const v = $("voto"); if (v.querySelector(":disabled")) return; v.classList.remove("pide"); void v.offsetWidth; v.classList.add("pide"); }
 };
 // deslizar el dedo o usar las flechas
 function direcciones(el, f){
@@ -462,17 +462,16 @@ function mostrar(){
   $("campo").innerHTML = ""; $("aviso").textContent = ""; $("puntos").textContent = ""; $("record").textContent = "";
   scrollTo(0, 0);
   $("sugerir").hidden = !!j;
-  $("voto").hidden = true;
+  $("voto").hidden = !j || cerrado(j[0]); $("voto").classList.remove("pide");
+  if (j) pintarVoto();
   if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
   $("otra").hidden = false;
-  if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]);
-    if (["taller","colorear","solitario","2048","unir"].includes(j[0])) api.after(60000, api.fin); }  // estos casi no terminan: se pregunta al minuto
+  if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]); }
   else pintarMenu();
 }
 // me gusta / no me gusta: un voto por juego en cada equipo
 function pintarVoto(){
   let v = null; try { v = localStorage.getItem("pj_voto_" + actual); } catch {}
-  $("votoTexto").textContent = v ? "¡Gracias por tu opinión!" : "¿Te gusta este juego?";
   for (const b of $("voto").querySelectorAll("button")) { b.disabled = !!v; b.classList.toggle("elegido", b.dataset.voto == v); }
 }
 $("voto").onclick = e => {
@@ -480,7 +479,7 @@ $("voto").onclick = e => {
   try { localStorage.setItem("pj_voto_" + actual, v); } catch {}
   // los votos cuentan también desde los equipos del dueño, para poder probarlo
   fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/rpc/contar", {method:"POST", keepalive:true, headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV", "Content-Type":"application/json"}, body:JSON.stringify({p_evento:v + "_" + actual})}).catch(() => {});
-  pintarVoto(); $("votoTexto").textContent = "¡Gracias por tu opinión!";
+  $("voto").classList.remove("pide"); pintarVoto(); api.aviso("¡Gracias por tu opinión!");
 };
 // lo que el dueño apagó en el panel
 let apagados = [];
