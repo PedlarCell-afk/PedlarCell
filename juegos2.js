@@ -7,23 +7,24 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 const ayuda = (campo, t) => campo.append(nodo("p", "ayuda", t));
 
 function dosmil(campo){
-  const g = grilla(4), celdas = Array.from({length:16}, () => { const e = nodo("div", "c"); g.append(e); return e; });
-  let m = Array(16).fill(0), n = 0, gano = false;
+  const L = [5,4,3][api.nivel()], meta = L == 3 ? 256 : 2048, ind = [...Array(L).keys()];
+  const g = grilla(L), celdas = Array.from({length:L*L}, () => { const e = nodo("div", "c"); g.append(e); return e; });
+  let m = Array(L*L).fill(0), n = 0, gano = false;
   const fondo = v => v ? `hsl(${50 - Math.log2(v) * 24} 80% ${v < 8 ? 38 : 48}%)` : "";
   const pintar = () => celdas.forEach((e, i) => { e.textContent = m[i] || ""; e.style.background = fondo(m[i]); e.style.fontSize = m[i] > 999 ? "1.1rem" : "1.5rem"; });
   const nueva = () => { const l = m.flatMap((v, i) => v ? [] : [i]); if (l.length) m[l[azar(l.length)]] = Math.random() < .9 ? 2 : 4; };
-  const lineas = d => [0,1,2,3].map(a => [0,1,2,3].map(b => d == "izq" ? a*4+b : d == "der" ? a*4+3-b : d == "arr" ? b*4+a : (3-b)*4+a));
-  const juntar = l => { const v = l.map(i => m[i]).filter(Boolean), r = []; let p = 0; for (let k = 0; k < v.length; k++) { if (v[k] == v[k+1]) { r.push(v[k]*2); p += v[k]*2; k++; } else r.push(v[k]); } return [[0,1,2,3].map(k => r[k] || 0), p]; };
-  const sePuede = () => ["izq","arr"].some(d => lineas(d).some(l => l.some((i, k) => !m[i] || (k < 3 && m[i] == m[l[k+1]]))));
+  const lineas = d => ind.map(a => ind.map(b => d == "izq" ? a*L+b : d == "der" ? a*L+L-1-b : d == "arr" ? b*L+a : (L-1-b)*L+a));
+  const juntar = l => { const v = l.map(i => m[i]).filter(Boolean), r = []; let p = 0; for (let k = 0; k < v.length; k++) { if (v[k] == v[k+1]) { r.push(v[k]*2); p += v[k]*2; k++; } else r.push(v[k]); } return [ind.map(k => r[k] || 0), p]; };
+  const sePuede = () => ["izq","arr"].some(d => lineas(d).some(l => l.some((i, k) => !m[i] || (k < L-1 && m[i] == m[l[k+1]]))));
   direcciones(g, d => {
     if (d == "toque") return; let cambio = false;
     for (const l of lineas(d)) { const [r, p] = juntar(l); n += p; l.forEach((i, k) => { if (m[i] != r[k]) cambio = true; m[i] = r[k]; }); }
     if (!cambio) return;
     nueva(); pintar(); api.puntos(n);
-    if (!gano && m.includes(2048)) { gano = true; api.aviso("¡Llegaste a 2048! 🎉"); api.fin(); }
+    if (!gano && m.some(v => v >= meta)) { gano = true; api.aviso(`¡Llegaste a ${meta}! 🎉`); api.fin(); }
     else if (!sePuede()) { api.aviso("No quedan movimientos"); api.fin(); }
   });
-  campo.append(g); ayuda(campo, "Deslizá para juntar los números iguales.");
+  campo.append(g); ayuda(campo, `Deslizá para juntar los números iguales. Meta: ${meta}.`);
   nueva(); nueva(); pintar(); api.puntos(0);
 }
 
@@ -38,7 +39,7 @@ function sudoku(campo){
   const contarSol = m => { let mejor = -1, op = null; for (let i = 0; i < 81; i++) if (!m[i]) { const p = posibles(m, i); if (!op || p.length < op.length) { mejor = i; op = p; if (p.length < 2) break; } }
     if (mejor < 0) return 1; let t = 0; for (const v of op) { m[mejor] = v; t += contarSol(m); m[mejor] = 0; if (t > 1) break; } return t; };
   const m = [...sol]; let quitadas = 0;
-  for (const i of mezclar([...Array(81).keys()])) { if (quitadas >= 44) break; const v = m[i]; m[i] = 0; if (contarSol([...m]) != 1) m[i] = v; else quitadas++; }
+  for (const i of mezclar([...Array(81).keys()])) { if (quitadas >= [32,44,54][api.nivel()]) break; const v = m[i]; m[i] = 0; if (contarSol([...m]) != 1) m[i] = v; else quitadas++; }
   const fijo = m.map(Boolean); let sel = null, errores = 0;
   const g = grilla(9); g.style.gap = "1px";
   const celdas = m.map((v, i) => { const e = nodo("button", "c"); e.style.cssText = "border:0;border-radius:3px;padding:0;font-size:1.15rem";
@@ -55,7 +56,7 @@ function sudoku(campo){
 }
 
 function unir(campo){
-  const F = ["","🍒","🍓","🍇","🍊","🍎","🍐","🍑","🍍","🥥","🍉"], W = 5, m = Array(30).fill(0), g = grilla(W); let sel = null, n = 0;
+  const F = ["","🍒","🍓","🍇","🍊","🍎","🍐","🍑","🍍","🥥","🍉"], W = [5,5,4][api.nivel()], m = Array([35,30,20][api.nivel()]).fill(0), g = grilla(W); let sel = null, n = 0;
   const celdas = m.map((_, i) => { const e = nodo("button", "c"); e.style.cssText = "border:0;font-size:2rem"; e.onclick = () => tocar(i); g.append(e); return e; });
   const pintar = () => celdas.forEach((e, i) => { e.textContent = F[m[i]]; e.classList.toggle("sel", i == sel); });
   const hayPar = () => m.some((v, i) => v && v < 10 && m.indexOf(v) != i);
@@ -82,10 +83,10 @@ function teclado(f, extra = []){
   return [t, teclas];
 }
 function palabra(campo){
-  const dia = Math.floor((Date.now() - 3*36e5) / 864e5), hoy = leer("pj_palabraDia", 0) != dia;
+  const intentos = [8,6,5][api.nivel()], dia = Math.floor((Date.now() - 3*36e5) / 864e5), hoy = api.nivel() == 1 && leer("pj_palabraDia", 0) != dia;
   const sec = PAL5[hoy ? (dia * 37) % PAL5.length : azar(PAL5.length)];
   const g = grilla(5); g.style.maxWidth = "290px"; g.style.margin = "0 auto 12px";
-  const celdas = Array.from({length:30}, () => { const e = nodo("div", "c"); g.append(e); return e; });
+  const celdas = Array.from({length:intentos*5}, () => { const e = nodo("div", "c"); g.append(e); return e; });
   let fila = 0, letra = "", fin = false;
   const escribir = () => { for (let i = 0; i < 5; i++) celdas[fila*5+i].textContent = letra[i] || ""; };
   const [t, teclas] = teclado(l => {
@@ -96,19 +97,19 @@ function palabra(campo){
     const quedan = [...sec].filter((c, i) => letra[i] != c);
     [...letra].forEach((c, i) => { let col = "#3a3a46"; if (sec[i] == c) col = "#22a04f"; else if (quedan.includes(c)) { col = "#c99a0c"; quedan.splice(quedan.indexOf(c), 1); }
       celdas[fila*5+i].style.background = col; const k = teclas[c]; if (k.dataset.v != "#22a04f") { k.style.background = col; k.dataset.v = col; } });
-    fin = letra == sec || fila == 5;
+    fin = letra == sec || fila == intentos - 1;
     api.aviso(letra == sec ? "¡La adivinaste! 🎉" : fin ? "Era " + sec : "");
     if (fin) api.fin();
     if (fin && hoy) guardar("pj_palabraDia", dia);
     fila++; letra = "";
   }, ["OK","⌫"]);
-  campo.append(g, t); ayuda(campo, "Palabra de 5 letras en 6 intentos. Verde: está en su lugar. Amarillo: está en otro lugar.");
+  campo.append(g, t); ayuda(campo, `Palabra de 5 letras en ${intentos} intentos. Verde: está en su lugar. Amarillo: está en otro lugar.`);
   api.puntos(0, hoy ? "Palabra del día" : "Palabra extra");
 }
 
 function ahorcado(campo){
   const T = {Animales:["ELEFANTE","JIRAFA","COCODRILO","MARIPOSA","CANGURO","PINGUINO","TORTUGA","CARPINCHO"], Comidas:["EMPANADA","MILANESA","CHOCOLATE","ALFAJOR","CHIMICHURRI","HELADO","MANDARINA"], Tecnología:["PANTALLA","TECLADO","AURICULARES","BATERIA","CARGADOR","INTERNET","IMPRESORA"], Objetos:["BICICLETA","PARAGUAS","VENTANA","ESCALERA","MOCHILA","LINTERNA","GUITARRA"]};
-  const temas = Object.keys(T), tema = temas[azar(temas.length)], sec = T[tema][azar(T[tema].length)], usadas = new Set(); let vidas = 6;
+  const temas = Object.keys(T), tema = temas[azar(temas.length)], sec = T[tema][azar(T[tema].length)], usadas = new Set(); let vidas = [8,6,4][api.nivel()];
   const globos = nodo("p", "aviso"), pal = nodo("p", "palabra"); globos.style.fontSize = "2rem";
   const pintar = () => { globos.textContent = "🎈".repeat(vidas) || "💨"; pal.textContent = [...sec].map(c => usadas.has(c) || !vidas ? c : "_").join(" "); };
   const [t, teclas] = teclado(l => {
@@ -144,31 +145,53 @@ const PREGUNTAS = [ // la primera opción es la correcta
  ["¿Quién escribió el Martín Fierro?","José Hernández","Jorge Luis Borges","Domingo F. Sarmiento"],
  ["¿Cuál es la capital de Australia?","Canberra","Sídney","Melbourne"],
  ["¿Cuántas cartas tiene el mazo español del truco?","40","48","52"]];
+const DE_CELULARES = [
+ ["¿Qué significa la sigla IMEI?","Identidad de equipo móvil","Internet móvil externo","Imagen y memoria interna"],
+ ["¿Qué código se marca para ver el IMEI?","*#06#","*123#","#31#"],
+ ["¿Qué pieza guarda la energía del celular?","La batería","El procesador","La antena"],
+ ["¿Qué es la tarjeta SIM?","La que identifica tu línea","La memoria de fotos","El cargador interno"],
+ ["¿Para qué sirve el modo avión?","Corta las señales inalámbricas","Apaga la pantalla","Borra las apps"],
+ ["¿Qué protege el vidrio templado?","La pantalla","La batería","El puerto de carga"],
+ ["¿Qué es el procesador?","El cerebro del equipo","El parlante","La cámara trasera"],
+ ["¿Qué ficha de carga entra de los dos lados?","USB-C","Micro USB","USB-A"],
+ ["¿Qué mide la unidad Hz en una pantalla?","Refrescos por segundo","El brillo","El tamaño"],
+ ["¿Qué conviene usar para limpiar la pantalla?","Paño de microfibra","Lavandina","Esponja de acero"],
+ ["¿Qué sensor gira la pantalla al acostar el equipo?","Acelerómetro","Micrófono","Flash"],
+ ["¿Qué hace un power bank?","Carga el celular sin enchufe","Amplía la memoria","Mejora la señal"]];
 function trivia(campo){
-  const lista = mezclar([...PREGUNTAS]).slice(0, 10); let i = 0, ok = 0;
+  const lista = mezclar([...(api.tema() ? DE_CELULARES : PREGUNTAS)]).slice(0, 10), reloj = api.nivel() == 1; let i = 0, ok = 0, resta = 0;
   const q = nodo("p", "aviso"), ops = nodo("div"); q.style.cssText = "font-size:1.15rem;min-height:3.2em";
+  const seguir = () => { delete ops.dataset.listo; if (++i < 10) return mostrarP(); resta = 0; ops.innerHTML = ""; api.aviso(""); q.textContent = `Acertaste ${ok} de 10`; api.puntos(ok*10); api.fin(); };
   const mostrarP = () => {
     api.puntos(0, `Pregunta ${i+1} de 10 · Aciertos: ${ok}`); q.textContent = lista[i][0]; ops.innerHTML = ""; api.aviso("");
-    const correcta = lista[i][1];
+    const correcta = lista[i][1]; resta = reloj ? 12 : 0; if (reloj) api.aviso("⏱ " + resta);
     for (const t of mezclar(lista[i].slice(1))) ops.append(boton(t, e => {
       if (ops.dataset.listo) return; ops.dataset.listo = 1;
       if (t == correcta) ok++;
       [...ops.children].forEach(b => { if (b.textContent == correcta) b.style.background = "#22a04f"; }); if (t != correcta) e.currentTarget.style.background = "#e3202b";
-      api.after(1100, () => { delete ops.dataset.listo; if (++i < 10) return mostrarP(); ops.innerHTML = ""; q.textContent = `Acertaste ${ok} de 10`; api.puntos(ok*10); api.fin(); });
+      api.after(1100, seguir);
     }, "opcion"));
   };
+  if (reloj) api.every(1000, () => {
+    if (ops.dataset.listo || !resta) return;
+    api.aviso("⏱ " + --resta);
+    if (resta) return;
+    api.aviso("¡Se acabó el tiempo!"); ops.dataset.listo = 1; [...ops.children].forEach(b => { if (b.textContent == lista[i][1]) b.style.background = "#22a04f"; });
+    api.after(1100, seguir);
+  });
   campo.append(q, ops); mostrarP();
 }
 
 function taller(campo){
   const M = [["🪛","Destornillador",15,1,0], ["🔥","Estación de calor",100,0,1], ["🔬","Microscopio",250,5,0], ["🧑‍🔧","Ayudante",600,0,6], ["🏪","Otro puesto de trabajo",3000,0,30]];
-  const e = leer("pj_tallerSave", {p:0, c:[0,0,0,0,0]});
-  const toque = () => 1 + M.reduce((s, m, i) => s + m[3] * e.c[i], 0), solo = () => M.reduce((s, m, i) => s + m[4] * e.c[i], 0), precio = i => Math.round(M[i][2] * 1.18 ** e.c[i]);
+  const guardado = "pj_tallerSave" + (api.nivel() == 1 ? "" : api.nivel()), sube = [1.12,1.18,1.26][api.nivel()];
+  const e = leer(guardado, {p:0, c:[0,0,0,0,0]});
+  const toque = () => 1 + M.reduce((s, m, i) => s + m[3] * e.c[i], 0), solo = () => M.reduce((s, m, i) => s + m[4] * e.c[i], 0), precio = i => Math.round(M[i][2] * sube ** e.c[i]);
   const cuenta = nodo("p", "aviso"), tel = boton("📱", () => { e.p += toque(); pintar(); }), tienda = nodo("div");
   cuenta.style.fontSize = "1.4rem"; tel.style.cssText = "display:block;margin:0 auto 10px;font-size:5rem;width:150px;height:150px;border-radius:50%;touch-action:manipulation";
   const botones = M.map((m, i) => { const b = boton("", () => { const c = precio(i); if (e.p < c) return; e.p -= c; e.c[i]++; pintar(); }, "opcion"); tienda.append(b); return b; });
   const pintar = () => { cuenta.textContent = `$ ${Math.floor(e.p).toLocaleString("es-AR")}`; api.puntos(0, `Por toque: ${toque()} · Solo: ${solo()}/s`);
-    botones.forEach((b, i) => { b.textContent = `${M[i][0]} ${M[i][1]} (${e.c[i]}) — $ ${precio(i).toLocaleString("es-AR")}`; b.style.opacity = e.p >= precio(i) ? 1 : .45; }); guardar("pj_tallerSave", e); };
+    botones.forEach((b, i) => { b.textContent = `${M[i][0]} ${M[i][1]} (${e.c[i]}) — $ ${precio(i).toLocaleString("es-AR")}`; b.style.opacity = e.p >= precio(i) ? 1 : .45; }); guardar(guardado, e); };
   api.every(1000, () => { e.p += solo(); pintar(); });
   campo.append(cuenta, tel, tienda); pintar(); ayuda(campo, "Arreglá celulares tocando el teléfono y comprá herramientas. Tu taller queda guardado en este equipo.");
   const r = nodo("div", "acciones"); r.append(boton("Empezar de cero", () => { if (confirm("¿Borrar tu taller?")) { e.p = 0; e.c = [0,0,0,0,0]; pintar(); } })); campo.append(r);
@@ -176,7 +199,7 @@ function taller(campo){
 
 function correr(campo){
   const [c, g] = lienzo(campo, 360, 220), SUELO = 190;
-  let y = 0, vy = 0, obs = [], vel = 4, d = 0, andando = false, fin = false, prox = 60;
+  let y = 0, vy = 0, obs = [], vel = [3.2,4,5.4][api.nivel()], d = 0, andando = false, fin = false, prox = 60;
   const saltar = () => { if (fin) return; if (!andando) { andando = true; api.aviso(""); } if (y == 0) vy = 11; };
   const pintar = () => { g.clearRect(0, 0, 360, 220); caja(g, 0, SUELO, 360, 4, "#666", 2);
     g.font = "34px serif"; g.textBaseline = "bottom"; g.textAlign = "center";
@@ -203,8 +226,8 @@ function ritmo(campo){
   const tocar = l => { if (!andando) { andando = true; total = 0; return api.aviso(""); }
     const i = notas.findIndex(o => o.l == l && Math.abs(o.y - Y) < 40); if (i < 0) { racha = 0; return; }
     sonar(NOTA[l]); notas.splice(i, 1); racha++; api.puntos(n += 10 + Math.min(racha, 20)); api.aviso(racha > 4 ? `Racha x${racha}` : ""); };
-  api.every(16, () => { if (!andando) return; if (total < 48 && ++t % 34 == 0) { notas.push({l:azar(4), y:-20}); total++; }
-    notas.forEach(o => o.y += 3.2); if (notas.some(o => o.y > 390)) racha = 0; notas = notas.filter(o => o.y <= 390); pintar();
+  api.every(16, () => { if (!andando) return; if (total < 48 && ++t % [46,34,24][api.nivel()] == 0) { notas.push({l:azar(4), y:-20}); total++; }
+    notas.forEach(o => o.y += [2.4,3.2,4.4][api.nivel()]); if (notas.some(o => o.y > 390)) racha = 0; notas = notas.filter(o => o.y <= 390); pintar();
     if (total == 48 && !notas.length) { andando = false; total = 99; api.aviso(`¡Fin de la canción! ${n} puntos`); api.fin(); } });
   api.on(c, "pointerdown", e => { if (total == 99) return; const r = c.getBoundingClientRect(); tocar(Math.min(3, Math.floor((e.clientX - r.left) / r.width * 4))); });
   api.on(window, "keydown", e => { const i = "asdf".indexOf(e.key.toLowerCase()); if (i >= 0 && total != 99) tocar(i); });
@@ -212,14 +235,15 @@ function ritmo(campo){
 }
 
 function memotest(campo){
-  const E = mezclar(["🐶","🐱","🦊","🐼","🐸","🦁","🐵","🦋","🐢","🐙","🦄","🐝"]).slice(0, 8), M = mezclar([...E, ...E]), g = grilla(4);
+  const TEMAS = [["🐶","🐱","🦊","🐼","🐸","🦁","🐵","🦋","🐢","🐙","🦄","🐝"], ["📱","🔋","🔌","🎧","📷","💾","📶","🔊","💻","⌚","🔦","🪛"], ["🍎","🍌","🍇","🍓","🍉","🍍","🥝","🍒","🍋","🍑","🥥","🍊"]];
+  const pares = [6,8,12][api.nivel()], E = mezclar([...TEMAS[api.tema()]]).slice(0, pares), M = mezclar([...E, ...E]), g = grilla(4);
   let abiertas = [], halladas = 0, turnos = 0;
   M.forEach(v => { const e = nodo("button", "c", "❔"); e.style.cssText = "border:0;font-size:2.2rem"; e.onclick = () => {
     if (abiertas.length > 1 || e.textContent != "❔") return; e.textContent = v; abiertas.push(e);
     if (abiertas.length < 2) return;
     api.puntos(0, `Intentos: ${++turnos}`);
     const [a, b] = abiertas;
-    if (a.textContent == b.textContent) { a.style.background = b.style.background = "#22a04f"; abiertas = []; if (++halladas == 8) { api.aviso(`¡Completado en ${turnos} intentos! 🎉`); api.fin(); } }
+    if (a.textContent == b.textContent) { a.style.background = b.style.background = "#22a04f"; abiertas = []; if (++halladas == pares) { api.aviso(`¡Completado en ${turnos} intentos! 🎉`); api.fin(); } }
     else api.after(700, () => { a.textContent = b.textContent = "❔"; abiertas = []; });
   }; g.append(e); });
   campo.append(g); ayuda(campo, "Encontrá las parejas."); api.puntos(0, "Intentos: 0");
@@ -253,7 +277,17 @@ function damas(campo){
   const mover = mv => { const otra = aplicar(m, mv);
     if (otra) { sigue = mv.a; sel = turno ? null : mv.a; } else { sigue = null; sel = null; turno = 1 - turno; revisar(); }
     pintar(); if (!fin && turno == 1) api.after(550, compu); };
+  // difícil: mira varias jugadas adelante
+  const contar = t => t.reduce((v, p, i) => p ? v + (p.j ? 1 : -1) * (p.d ? 25 : 10 + (p.j ? i/8|0 : 7 - (i/8|0)) * .3) : v, 0);
+  const mirar = (t, j, prof, a, b) => {
+    const l = jugadas(t, j); if (!l.length) return j ? -999 - prof : 999 + prof;
+    if (prof <= 0 && l[0].come == null) return contar(t);
+    for (const mv of l) { const s = t.map(p => p && {...p}), otra = aplicar(s, mv), v = mirar(s, otra ? j : 1 - j, prof - 1, a, b);
+      if (j) a = Math.max(a, v); else b = Math.min(b, v); if (a >= b) break; }
+    return j ? a : b; };
   const compu = () => { const l = legales(); let mejor = [], max = -1e9;
+    if (api.nivel() == 0) return mover(l[azar(l.length)]);
+    if (api.nivel() == 2) { for (const mv of l) { const s = m.map(p => p && {...p}), otra = aplicar(s, mv), v = mirar(s, otra ? 1 : 0, 5, -1e9, 1e9); if (v > max) { max = v; mejor = [mv]; } else if (v == max) mejor.push(mv); } return mover(mejor[azar(mejor.length)]); }
     for (const mv of l) { const t = m.map(p => p && {...p}); aplicar(t, mv); const resp = jugadas(t, 0);
       let v = (mv.come != null ? 10 : 0) + (t[mv.a].d && !m[mv.de].d ? 6 : 0) - (resp.some(r => r.come == mv.a) ? 8 : 0) - (resp.some(r => r.come != null) ? 3 : 0) + (mv.a/8|0) * .2;
       if (v > max) { max = v; mejor = [mv]; } else if (v == max) mejor.push(mv); }
@@ -328,9 +362,9 @@ function ajedrez(campo){
     else if (e.medio >= 100 || e.m.filter(Boolean).length == 2) { fin = true; api.aviso("Tablas"); }
     else api.aviso(j ? "¡Jaque!" : e.turno ? "Pensando…" : "");
     if (fin) api.fin(); };
-  const mover = mv => { e = AJ.aplicar(e, mv); ult = mv; sel = null; estado(); pintar(); if (!fin && e.turno == 1) api.after(350, () => mover(AJ.elegir(e, 3))); };
+  const mover = mv => { e = AJ.aplicar(e, mv); ult = mv; sel = null; estado(); pintar(); if (!fin && e.turno == 1) api.after(350, () => mover(api.nivel() == 0 && Math.random() < .4 ? AJ.legales(e)[azar(AJ.legales(e).length)] : AJ.elegir(e, api.nivel() + 1))); };
   const tocar = i => { if (fin || e.turno) return; const mv = AJ.legales(e).find(x => x.de == sel && x.a == i); if (mv) return mover(mv); sel = e.m[i]?.j == 0 ? i : null; pintar(); };
-  campo.append(g); ayuda(campo, "Vos jugás con las blancas. La compu juega a nivel principiante."); pintar(); api.puntos(0, "Contra la compu");
+  campo.append(g); ayuda(campo, "Vos jugás con las blancas. Elegí arriba qué tan fuerte juega la compu."); pintar(); api.puntos(0, "Contra la compu");
 }
 
 function solitario(campo){
@@ -348,7 +382,7 @@ function solitario(campo){
   const elegir = s => { if (sel && sel.z == s.z && sel.i == s.i && sel.k == s.k) { const c = origen(); if (c.length == 1 && aCasa(c[0].p)) return hecho(true); sel = null; } else sel = s; pintar(); };
   const pintar = () => {
     arriba.innerHTML = ""; abajo.innerHTML = "";
-    arriba.append(carta(pila.length ? {v:false} : null, () => { sel = null; if (pila.length) { const c = pila.pop(); c.v = true; vistas.push(c); } else { pila = vistas.reverse(); pila.forEach(c => c.v = false); vistas = []; } pintar(); }, pila.length ? "" : "vuelta"));
+    arriba.append(carta(pila.length ? {v:false} : null, () => { sel = null; if (pila.length) { for (let k = api.nivel() ? 3 : 1; k && pila.length; k--) { const c = pila.pop(); c.v = true; vistas.push(c); } } else { pila = vistas.reverse(); pila.forEach(c => c.v = false); vistas = []; } pintar(); }, pila.length ? "" : "vuelta"));
     arriba.append(carta(vistas.at(-1), () => vistas.length && elegir({z:"vistas"}), sel?.z == "vistas" ? "sel" : ""), nodo("span"));
     casas.forEach((c, i) => { const b = carta(c.at(-1), () => { if (sel) { if (aCasa(i)) return hecho(true); sel = null; pintar(); } else if (c.length) elegir({z:"casa", i}); }, sel?.z == "casa" && sel.i == i ? "sel" : ""); if (!c.length) { b.textContent = P[i]; b.style.cssText = "background:#ffffff12;border:1px dashed #fff5;color:#fff8;text-align:center;font-size:1.3rem"; } arriba.append(b); });
     col.forEach((c, i) => { const d = nodo("div", "columna"); if (!c.length) d.append(carta(null, () => sel && hecho(aCol(i))));

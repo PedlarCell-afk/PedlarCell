@@ -308,7 +308,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
 .muneco-caja.propio #juegoMas{left:auto;top:auto;right:10px;bottom:10px;width:52px;height:52px}.muneco-caja.propio #juegoMas svg{opacity:1}
 #juegoMas::before{content:"";position:absolute;inset:-35%}
 #juegoMas svg{display:block;width:100%;height:100%;overflow:visible;opacity:0;transition:opacity .2s,filter .2s,transform .2s}
-#juegoMas:hover svg,#juegoMas:focus-visible svg{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 4px #fa7e1e) drop-shadow(0 0 9px #d62976) drop-shadow(0 0 16px #962fbf)}
+#juegoMas.ver svg,#juegoMas:hover svg,#juegoMas:focus-visible svg{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 4px #fa7e1e) drop-shadow(0 0 9px #d62976) drop-shadow(0 0 16px #962fbf)}
 @media(hover:none){#juegoMas svg{animation:neon 2.4s ease-in-out infinite}}
 @keyframes neon{0%,55%,100%{opacity:0}75%{opacity:1;filter:drop-shadow(0 0 4px #d62976) drop-shadow(0 0 10px #962fbf)}}
 @media(prefers-reduced-motion:reduce){.muneco-caja,#juegoMas svg{animation:none}}
@@ -1076,7 +1076,7 @@ function aplicarInicio(){
     return `<div class="fila-boton"><button type="button" class="btn linea" data-sube="${id}" aria-label="Subir ${esc(t)}" ${n ? "" : "disabled"}>↑</button><button type="button" class="btn linea" data-baja="${id}" aria-label="Bajar ${esc(t)}" ${n < orden_.length - 1 ? "" : "disabled"}>↓</button><span>${esc(t)}${apagado(id) ? " 🛠️" : ""}</span><label><input type="checkbox" data-activo="${id}" ${apagado(id) ? "" : "checked"}> Activo</label></div>`; }).join("");
   cierreSeccion(); pintarJuego(); pintarPromos(); pintarJuegosOn();
 }
-const JUEGOS_WEB = [["viborita","Viborita"],["bloques","Bloques que caen"],["sopa","Sopa de letras"],["encaje","Encaje de cuadrados"],["diamantes","Diamantes"],["dulces","Dulces"],["penales","Penales"],["truco","Truco"],["ciudad","Reparto en la ciudad"], ["2048","2048"], ["sudoku","Sudoku"], ["unir","Unir frutas"], ["palabra","Palabra del día"], ["ahorcado","Ahorcado"], ["trivia","Trivia"], ["taller","Armá tu taller"], ["correr","Correr y saltar"], ["ritmo","Ritmo"], ["damas","Damas"], ["solitario","Solitario"], ["memotest","Memotest"], ["ajedrez","Ajedrez"], ["colorear","Colorear"]];
+const JUEGOS_WEB = [["viborita","Viborita"],["bloques","Bloques que caen"],["sopa","Sopa de letras"],["encaje","Encaje de cuadrados"],["diamantes","Diamantes"],["dulces","Dulces"],["penales","Penales"],["truco","Truco"],["ciudad","Reparto en la ciudad"], ["2048","2048"], ["sudoku","Sudoku"], ["unir","Unir frutas"], ["palabra","Palabra del día"], ["ahorcado","Ahorcado"], ["trivia","Trivia"], ["taller","Armá tu taller"], ["correr","Correr y saltar"], ["ritmo","Ritmo"], ["damas","Damas"], ["solitario","Solitario"], ["memotest","Memotest"], ["ajedrez","Ajedrez"], ["colorear","Colorear"], ["rompecabezas","Rompecabezas"], ["quince","Ordená los números"], ["cables","Conectá los cables"]];
 function pintarJuegosOn(){
   const fila = (id, n) => `<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-jon="${id}" ${apagado(id) ? "" : "checked"}> ${n}</label>`;
   $("listaJuegosOn").innerHTML = fila("juegos", "<b>Toda la sección de juegos</b>") + JUEGOS_WEB.map(([id, n]) => fila("juego-" + id, n)).join("");
@@ -1385,6 +1385,11 @@ muneco.onclick = () => { reir(true); finRisa = setTimeout(reir, 1800, false); };
   // con el dedo no hay "pasar por encima": al tocar se ve el efecto un instante y después abre el juego
   mas.onclick = e => { if (matchMedia("(hover:hover)").matches) return; e.preventDefault(); feliz(true); setTimeout(() => location.href = mas.href, 800); };
   addEventListener("pageshow", () => feliz(false));
+  // al pasar por «+ Juegos» de Mi local, el muñeco reacciona y muestra su +
+  const chico = $("juegosChico"), enMuneco = si => { mas.classList.toggle("ver", si); feliz(si); };
+  chico.addEventListener("pointerenter", () => enMuneco(true)); chico.addEventListener("focus", () => enMuneco(true)); chico.addEventListener("pointerdown", () => enMuneco(true));
+  for (const ev of ["pointerleave","blur","pointercancel"]) chico.addEventListener(ev, () => enMuneco(false));
+  addEventListener("pageshow", () => enMuneco(false));
 }
 function aplicar(){
   aplicarInicio();

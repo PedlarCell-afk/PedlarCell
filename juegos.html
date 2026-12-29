@@ -11,7 +11,7 @@
 body{background:#0b0b0f;color:#f6f6f7;font-family:system-ui,Arial,sans-serif;min-height:100dvh;user-select:none;-webkit-user-select:none}
 main{max-width:460px;margin:0 auto;padding:10px 12px 24px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-header h1{font-size:1.15rem}
+header{gap:7px}header h1{font-size:.98rem;flex:1;min-width:0;line-height:1.15}header .voto{flex:none}
 a,button{color:inherit;font:inherit;text-decoration:none;cursor:pointer}
 .b{background:#16161d;border:1px solid #2c2c37;border-radius:12px;padding:10px 14px;font-weight:700;display:inline-block;text-align:center}
 .b.r{background:#e3202b;border-color:#e3202b}
@@ -44,6 +44,7 @@ canvas{display:block;margin:0 auto;background:#16161d;border-radius:14px;touch-a
 .acciones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;min-height:46px}
 dialog{margin:auto;width:min(92vw,400px);background:#16161d;color:inherit;border:1px solid #2c2c37;border-radius:16px;padding:16px}dialog::backdrop{background:#000b}
 dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b0b0f;color:inherit;border:1px solid #2c2c37;border-radius:10px;padding:10px;font:inherit;user-select:text;-webkit-user-select:text;resize:vertical}
+.niveles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}.niveles button{background:#16161d;border:1px solid #2c2c37;border-radius:999px;padding:7px 14px;font-size:.8rem;font-weight:700}.niveles button.sel{outline:0;background:#facc15;border-color:#facc15;color:#000}
 #sugerir{white-space:nowrap;font-size:.85rem;padding:9px 11px;margin-left:auto}#volver{white-space:nowrap}
 .tablero{display:grid;border:3px solid #78501e;border-radius:6px;overflow:hidden}
 .cas{aspect-ratio:1;border:0;padding:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;min-width:0}.cla{background:#e9d3a8;color:#222}.osc{background:#9a6b3f;color:#fff}.cas.sel{outline:3px solid #35e0ff;outline-offset:-3px}.cas.ult{box-shadow:inset 0 0 0 40px #facc1555}
@@ -66,6 +67,7 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 <dialog id="caja"><form id="sForm"><h2>Sugerir un juego</h2><textarea id="sTexto" rows="4" maxlength="500" required placeholder="¿Qué juego te gustaría que agreguemos?" aria-label="Tu sugerencia"></textarea><p class="aviso" id="sMsg" role="status"></p><div class="acciones"><button type="button" class="b" id="sCerrar">Cerrar</button><button class="b r" id="sEnviar">Enviar</button></div></form></dialog>
 <div id="hub"></div>
 <div id="juego" hidden>
+  <div id="opciones"></div>
   <div class="marcador"><span id="puntos"></span><span id="record"></span></div>
   <div id="campo"></div>
   <div class="aviso" id="aviso" aria-live="polite"></div>
@@ -74,21 +76,46 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 </main>
 <script src="visitas.js"></script>
 <script src="juegos2.js"></script>
+<script src="juegos3.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const azar = n => Math.floor(Math.random() * n);
 const COL = ["#e3202b","#facc15","#35e0ff","#22c55e","#b36bff","#ff3ea5"];
 const nodo = (tag, clase, html) => { const e = document.createElement(tag); if (clase) e.className = clase; if (html != null) e.innerHTML = html; return e; };
 let limpiar = [], actual = "";
+// niveles y versiones: n = opciones, d = la que viene elegida, t = temas
+const DIF = ["Fácil","Medio","Difícil"];
+const NIVELES = {viborita:{n:DIF}, bloques:{n:DIF}, "2048":{n:["5×5 Fácil","4×4 Clásico","3×3 Difícil"]}, sudoku:{n:DIF}, encaje:{n:DIF},
+  memotest:{n:["6 pares","8 pares","12 pares"], t:["Animales","Celulares","Frutas"]}, palabra:{n:["8 intentos","6 intentos","5 intentos"]}, sopa:{n:DIF}, ahorcado:{n:["8 globos","6 globos","4 globos"]},
+  trivia:{n:["Sin reloj","Con reloj"], d:0, t:["Mezcla","Celulares"]}, diamantes:{n:DIF}, dulces:{n:DIF}, unir:{n:DIF}, correr:{n:DIF}, ritmo:{n:DIF}, penales:{n:DIF},
+  truco:{n:["A 9","A 15","A 30"]}, ajedrez:{n:DIF}, damas:{n:DIF}, solitario:{n:["De a 1 carta","De a 3 cartas"], d:0}, ciudad:{n:DIF}, taller:{n:DIF},
+  rompecabezas:{n:["9 piezas","16 piezas","25 piezas"], d:0, t:["Celular","Paisaje","Cohete"]}, quince:{n:["3×3","4×4","5×5"], d:0}, cables:{n:DIF, d:0}};
+const elegido = (tipo, def) => { try { const v = localStorage.getItem(`pj_${tipo}_${actual}`); return v == null ? def : Number(v); } catch { return def; } };
+const porDefecto = () => NIVELES[actual]?.d ?? 1;
+const claveRecord = () => actual + (api.nivel() != porDefecto() ? "_n" + api.nivel() : "") + (api.tema() ? "_t" + api.tema() : "");
+function pintarOpciones(){
+  const o = NIVELES[actual], caja_ = $("opciones"); caja_.innerHTML = "";
+  if (!o) return;
+  for (const [tipo, lista, val] of [["tema", o.t, api.tema()], ["nivel", o.n, api.nivel()]]) {
+    if (!lista) continue;
+    const f = nodo("div", "niveles");
+    lista.forEach((t, i) => { const b = nodo("button", i == val ? "sel" : "", t); b.type = "button"; b.setAttribute("aria-pressed", i == val);
+      b.onclick = () => { try { localStorage.setItem(`pj_${tipo}_${actual}`, i); } catch {} mostrar(); }; f.append(b); });
+    caja_.append(f);
+  }
+}
 // utilidades de cada juego: todo lo que arranca se apaga al salir
 const api = {
+  nivel(){ return elegido("nivel", porDefecto()); },
+  tema(){ return elegido("tema", 0); },
   every(ms, f){ const t = setInterval(f, ms); limpiar.push(() => clearInterval(t)); return t; },
   after(ms, f){ const t = setTimeout(f, ms); limpiar.push(() => clearTimeout(t)); },
   on(el, ev, f, o){ el.addEventListener(ev, f, o); limpiar.push(() => el.removeEventListener(ev, f, o)); },
   puntos(n, texto){
     $("puntos").textContent = texto ?? "Puntos: " + n;
     if (texto != null) return $("record").textContent = "";
-    let r = 0; try { r = Number(localStorage.getItem("pj_" + actual)) || 0; if (n > r) localStorage.setItem("pj_" + actual, r = n); } catch {}
+    let r = 0; const k = "pj_" + claveRecord();
+    try { r = Number(localStorage.getItem(k)) || 0; if (n > r) localStorage.setItem(k, r = n); } catch {}
     $("record").textContent = "Récord: " + Math.max(r, n);
   },
   aviso(t){ $("aviso").textContent = t; },
@@ -136,7 +163,7 @@ function viborita(campo){
     pintar();
   };
   direcciones(c, girar); botonera(campo, [["izq","◀"],["arr","▲"],["aba","▼"],["der","▶"]], girar);
-  nueva(); pintar(); api.puntos(0); api.every(170, paso); api.aviso("Tocá una flecha para empezar");
+  nueva(); pintar(); api.puntos(0); api.every([240,170,115][api.nivel()], paso); api.aviso("Tocá una flecha para empezar");
 }
 
 function bloques(campo){
@@ -167,21 +194,21 @@ function bloques(campo){
   };
   direcciones(c, mover); botonera(campo, [["izq","◀"],["arr","⟳"],["aba","▼"],["der","▶"]], mover);
   sale(); pintar(); api.puntos(0);
-  api.every(100, () => { if (!fin && ++cuenta >= Math.max(2, 7 - (lineas / 5 | 0))) { cuenta = 0; mover("aba"); } });
+  api.every(100, () => { if (!fin && ++cuenta >= Math.max(2, [10,7,4][api.nivel()] - (lineas / 5 | 0))) { cuenta = 0; mover("aba"); } });
 }
 
 function sopa(campo){
-  const N = 10, TODAS = ["FUNDA","CABLE","VIDRIO","CARGADOR","CELULAR","BATERIA","PARLANTE","CHIP","CAMARA","MEMORIA","PANTALLA","SOPORTE","ADAPTADOR"];
+  const nv = api.nivel(), N = [8,10,12][nv], cant = [5,7,9][nv], DIRS = [[[1,0],[0,1]], [[1,0],[0,1],[1,1]], [[1,0],[0,1],[1,1],[-1,0],[0,-1],[-1,-1],[1,-1]]][nv], TODAS = ["FUNDA","CABLE","VIDRIO","CARGADOR","CELULAR","BATERIA","PARLANTE","CHIP","CAMARA","MEMORIA","PANTALLA","SOPORTE","ADAPTADOR"];
   let m, puestas;
   do {
     m = Array.from({length:N}, () => Array(N).fill("")); puestas = [];
-    for (const w of [...TODAS].sort(() => Math.random() - .5).slice(0, 7)) for (let i = 0; i < 200; i++) {
-      const [dx, dy] = [[1,0],[0,1],[1,1]][azar(3)], x = azar(N), y = azar(N);
-      if (x + dx*(w.length-1) >= N || y + dy*(w.length-1) >= N) continue;
+    for (const w of [...TODAS].sort(() => Math.random() - .5).filter(w => w.length <= N).slice(0, cant)) for (let i = 0; i < 200; i++) {
+      const [dx, dy] = DIRS[azar(DIRS.length)], x = azar(N), y = azar(N);
+      if ([x + dx*(w.length-1), y + dy*(w.length-1)].some(v => v < 0 || v >= N)) continue;
       if ([...w].some((l, k) => m[y+dy*k][x+dx*k] && m[y+dy*k][x+dx*k] != l)) continue;
       [...w].forEach((l, k) => m[y+dy*k][x+dx*k] = l); puestas.push(w); break;
     }
-  } while (puestas.length < 6);
+  } while (puestas.length < cant - 1);
   const g = nodo("div", "grid"); g.style.gridTemplateColumns = `repeat(${N},1fr)`;
   const celdas = m.flatMap((f, y) => f.map((l, x) => { const e = nodo("button", "c", l || "ABCDEFGHILMNOPRSTUV"[azar(19)]); e.style.border = 0; e.dataset.x = x; e.dataset.y = y; g.append(e); return e; }));
   const lista = nodo("p", "aviso"), halladas = new Set(); let inicio = null, abajo = null;
@@ -209,13 +236,14 @@ function sopa(campo){
 
 function iguales(clase){ return campo => {
   const W = 7, H = 8, g = nodo("div", "grid"); g.style.gridTemplateColumns = `repeat(${W},1fr)`;
-  let m = [], n = 0, jugadas = 25, ocupado = false, sel = null, abajo = null;
+  const colores = [5,6,6][api.nivel()];
+  let m = [], n = 0, jugadas = [35,25,18][api.nivel()], ocupado = false, sel = null, abajo = null;
   const grupos = () => { const s = new Set();
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = m[y*W+x]; if (v == null) continue;
       if (x < W-2 && m[y*W+x+1] === v && m[y*W+x+2] === v) [0,1,2].forEach(k => s.add(y*W+x+k));
       if (y < H-2 && m[(y+1)*W+x] === v && m[(y+2)*W+x] === v) [0,1,2].forEach(k => s.add((y+k)*W+x)); }
     return [...s]; };
-  const llenar = () => { for (let i = 0; i < W*H; i++) m[i] = azar(6); while (grupos().length) grupos().forEach(i => m[i] = azar(6)); };
+  const llenar = () => { for (let i = 0; i < W*H; i++) m[i] = azar(colores); while (grupos().length) grupos().forEach(i => m[i] = azar(colores)); };
   const hayJugada = () => m.some((_, i) => [i % W < W-1 ? i+1 : -1, i+W < W*H ? i+W : -1].some(j => { if (j < 0) return false; [m[i], m[j]] = [m[j], m[i]]; const ok = grupos().length > 0; [m[i], m[j]] = [m[j], m[i]]; return ok; }));
   const celdas = Array.from({length:W*H}, (_, i) => { const e = nodo("div", "c"); e.dataset.i = i; g.append(e); return e; });
   const pintar = () => celdas.forEach((e, i) => e.innerHTML = m[i] == null ? "" : `<i class="${clase}" style="background:${COL[m[i]]}"></i>`);
@@ -228,7 +256,7 @@ function iguales(clase){ return campo => {
     api.after(220, () => {
       s.forEach(i => { m[i] = null; celdas[i].style.background = ""; });
       for (let x = 0; x < W; x++) { const col = []; for (let y = H-1; y >= 0; y--) if (m[y*W+x] != null) col.push(m[y*W+x]);
-        for (let y = H-1; y >= 0; y--) m[y*W+x] = col.length ? col.shift() : azar(6); }
+        for (let y = H-1; y >= 0; y--) m[y*W+x] = col.length ? col.shift() : azar(colores); }
       pintar(); api.after(220, () => cascada(vez + 1));
     });
   };
@@ -253,6 +281,8 @@ function iguales(clase){ return campo => {
 
 function encaje(campo){
   const N = 8, F = [[[0,0]], [[0,0],[1,0]], [[0,0],[0,1]], [[0,0],[1,0],[2,0]], [[0,0],[0,1],[0,2]], [[0,0],[1,0],[0,1],[1,1]], [[0,0],[0,1],[1,1]], [[0,0],[1,0],[1,1]], [[0,0],[1,0],[2,0],[1,1]], [[0,0],[1,0],[2,0],[3,0]], [[0,0],[0,1],[0,2],[1,2]]];
+  if (api.nivel() == 0) F.length = 8;
+  if (api.nivel() == 2) F.push([[0,0],[1,0],[2,0],[3,0],[4,0]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]], [[1,0],[0,1],[1,1],[2,1],[1,2]], [[0,0],[0,1],[0,2],[1,2],[2,2]]);
   const m = Array(N*N).fill(null), g = nodo("div", "grid"), abajo = nodo("div", "piezas");
   g.style.gridTemplateColumns = `repeat(${N},1fr)`;
   let piezas = [], sel = 0, n = 0;
@@ -295,10 +325,11 @@ function penales(campo){
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = e.clientY - r.top;
     if (y > 260) return api.aviso("Tocá el arco para patear");
     ocupado = true; tiros++;
-    const lado = [20,35,50,65,80][azar(5)], alto = [85,150][azar(2)];
+    // en difícil el arquero muchas veces adivina el lado
+    const lado = api.nivel() == 2 && Math.random() < .5 ? [20,35,50,65,80].reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a) : [20,35,50,65,80][azar(5)], alto = [85,150][azar(2)];
     pelota.style.left = x + "%"; pelota.style.top = y + "px"; pelota.style.transform = "translate(-50%,-50%) scale(.75) rotate(540deg)";
     arquero.style.left = lado + "%"; arquero.style.top = alto + "px"; arquero.style.transform = `translate(-50%,-50%) rotate(${(lado-50)*1.6}deg)`;
-    const afuera = x < 9 || x > 91 || y < 45 || y > 200, ataja = Math.abs(x - lado) < 13 && Math.abs(y - alto) < 55;
+    const afuera = x < 9 || x > 91 || y < 45 || y > 200, ataja = Math.abs(x - lado) < [8,13,16][api.nivel()] && Math.abs(y - alto) < [45,55,75][api.nivel()];
     api.after(450, () => {
       if (!afuera && !ataja) goles++;
       api.aviso(afuera ? "¡Afuera!" : ataja ? "¡Atajó el arquero!" : "¡GOOOL! 🎉"); marcador();
@@ -318,11 +349,12 @@ function truco(campo){
   const carta = (c, clase = "") => c ? `<button class="carta ${clase}" data-c="${c.p}-${c.n}">${c.n}<span>${PALOS[c.p][1]}</span><small>${PALOS[c.p][0]}</small></button>` : '<div class="carta vacia"></div>';
   const mesa = nodo("div", "mesa", '<div class="mano" id="tc"></div><div class="mano" id="tm"></div><div class="mano" id="tj"></div>'), acc = nodo("div", "acciones"), dice = nodo("p", "aviso"), voz = nodo("p", "ayuda");
   campo.append(mesa, dice, acc, voz);
-  voz.textContent = "A 15 tantos, sin flor. Gana la mano quien se lleva 2 de 3.";
+  const META = [9,15,30][api.nivel()];
+  voz.textContent = "A " + META + " tantos, sin flor. Gana la mano quien se lleva 2 de 3.";
   let yo = 0, pc = 0, mano = 1, H, idH = 0;
   const marcador = () => api.puntos(0, `Vos ${yo} · Compu ${pc}`);
   const espera = (ms, f) => { const id = idH; api.after(ms, () => { if (id == idH) f(); }); };
-  const sumar = (quien, k) => { quien ? pc += k : yo += k; marcador(); if (yo >= 15 || pc >= 15) { H.fin = true; dice.textContent = yo >= 15 ? "¡Ganaste el partido! 🏆" : "Ganó la compu"; acc.innerHTML = ""; api.fin(); return true; } return false; };
+  const sumar = (quien, k) => { quien ? pc += k : yo += k; marcador(); if (yo >= META || pc >= META) { H.fin = true; dice.textContent = yo >= META ? "¡Ganaste el partido! 🏆" : "Ganó la compu"; acc.innerHTML = ""; api.fin(); return true; } return false; };
   const repartir = () => {
     idH++; mano = 1 - mano;
     const mazo = []; for (let p = 0; p < 4; p++) for (const n of [1,2,3,4,5,6,7,10,11,12]) mazo.push({p, n});
@@ -417,9 +449,9 @@ function truco(campo){
 function ciudad(campo){
   const T = 40, W = 21, H = 21, [c, g] = lienzo(campo, 360, 440);
   const calle = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (x % 4 == 0 || y % 4 == 0);
-  let auto = {x:0, y:0}, d = null, prox = null, dest, n = 0, t = 60, fin = false, andando = false;
+  let auto = {x:0, y:0}, d = null, prox = null, dest, n = 0, t = [90,60,40][api.nivel()], fin = false, andando = false;
   const libre = () => { let x, y; do { x = azar(W); y = azar(H); } while (!calle(x, y) || Math.abs(x-auto.x) + Math.abs(y-auto.y) < 8); return {x, y}; };
-  const otros = Array.from({length:7}, (_, i) => ({x:i*3 % W, y:4*(1 + i % 5), dx:i % 2 ? 1 : -1}));
+  const otros = Array.from({length:[4,7,11][api.nivel()]}, (_, i) => ({x:i*3 % W, y:4*(1 + i % 5), dx:i % 2 ? 1 : -1}));
   const manejar = k => { const v = {izq:[-1,0], der:[1,0], arr:[0,-1], aba:[0,1]}[k]; if (v) { prox = v; if (!andando) { andando = true; api.aviso(""); } } else d = prox = null; };
   const pintar = () => {
     const cx = Math.max(0, Math.min(W*T - c.width, auto.x*T + T/2 - c.width/2)), cy = Math.max(0, Math.min(H*T - c.height, auto.y*T + T/2 - c.height/2));
@@ -452,7 +484,7 @@ function ciudad(campo){
   dest = libre(); pintar(); marcador(); api.aviso("Tocá una flecha para arrancar");
 }
 
-const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear]];
+const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear], ["rompecabezas","🧩","Rompecabezas",rompecabezas], ["quince","🔀","Ordená los números",quince], ["cables","🔌","Conectá los cables",cables]];
 function mostrar(){
   limpiar.forEach(f => f()); limpiar = [];
   const j = JUEGOS.find(x => x[0] == location.hash.slice(1));
@@ -464,6 +496,7 @@ function mostrar(){
   $("sugerir").hidden = !!j;
   $("voto").hidden = !j || cerrado(j[0]); $("voto").classList.remove("pide");
   if (j) pintarVoto();
+  if (j) pintarOpciones(); else $("opciones").innerHTML = "";
   if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
   $("otra").hidden = false;
   if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]); }
@@ -484,8 +517,8 @@ $("voto").onclick = e => {
 // lo que el dueño apagó en el panel
 let apagados = [];
 const cerrado = id => apagados.includes("juegos") || apagados.includes("juego-" + id);
-const CATEGORIAS = [["Clásicos", ["viborita","bloques","2048"]], ["Ingenio", ["sudoku","encaje","memotest"]], ["Palabras y preguntas", ["palabra","sopa","ahorcado","trivia"]], ["Juntar y unir", ["diamantes","dulces","unir"]], ["Reflejos", ["correr","ritmo","penales"]], ["Mesa y cartas", ["truco","ajedrez","damas","solitario"]], ["Ciudad y taller", ["ciudad","taller"]], ["Para colorear", ["colorear"]]];
-const FONDO = {viborita:["#1f9d55","#0d4f2b"], bloques:["#7b3fe4","#35186e"], sopa:["#2b7de9","#123a78"], encaje:["#d99a11","#6e4a05"], diamantes:["#14a3c7","#0a4658"], dulces:["#ff4fa8","#7d1c50"], penales:["#38a83c","#155218"], truco:["#c8323a","#5c1015"], ciudad:["#f0702b","#73300d"], "2048":["#e0a21a","#7a5205"], sudoku:["#3b82f6","#1e3a8a"], unir:["#22b573","#0f5c3a"], palabra:["#4b5563","#1f2937"], ahorcado:["#38bdf8","#0c5a82"], trivia:["#9333ea","#4a1772"], taller:["#64748b","#283244"], correr:["#f59e0b","#7c4a03"], ritmo:["#ec4899","#6b1146"], damas:["#b45309","#532504"], solitario:["#15803d","#063a1c"], memotest:["#06b6d4","#0b4a57"], ajedrez:["#a1887f","#4e342e"], colorear:["#f472b6","#6366f1"]};
+const CATEGORIAS = [["Rompecabezas", ["rompecabezas","quince","cables"]], ["Clásicos", ["viborita","bloques","2048"]], ["Ingenio", ["sudoku","encaje","memotest"]], ["Palabras y preguntas", ["palabra","sopa","ahorcado","trivia"]], ["Juntar y unir", ["diamantes","dulces","unir"]], ["Reflejos", ["correr","ritmo","penales"]], ["Mesa y cartas", ["truco","ajedrez","damas","solitario"]], ["Ciudad y taller", ["ciudad","taller"]], ["Para colorear", ["colorear"]]];
+const FONDO = {viborita:["#1f9d55","#0d4f2b"], bloques:["#7b3fe4","#35186e"], sopa:["#2b7de9","#123a78"], encaje:["#d99a11","#6e4a05"], diamantes:["#14a3c7","#0a4658"], dulces:["#ff4fa8","#7d1c50"], penales:["#38a83c","#155218"], truco:["#c8323a","#5c1015"], ciudad:["#f0702b","#73300d"], "2048":["#e0a21a","#7a5205"], sudoku:["#3b82f6","#1e3a8a"], unir:["#22b573","#0f5c3a"], palabra:["#4b5563","#1f2937"], ahorcado:["#38bdf8","#0c5a82"], trivia:["#9333ea","#4a1772"], taller:["#64748b","#283244"], correr:["#f59e0b","#7c4a03"], ritmo:["#ec4899","#6b1146"], damas:["#b45309","#532504"], solitario:["#15803d","#063a1c"], memotest:["#06b6d4","#0b4a57"], ajedrez:["#a1887f","#4e342e"], colorear:["#f472b6","#6366f1"], rompecabezas:["#8b5cf6","#3b1d78"], quince:["#0ea5e9","#0b3f66"], cables:["#16a34a","#064020"]};
 function pintarMenu(){
   if (apagados.includes("juegos")) return $("hub").innerHTML = '<p class="aviso">🛠️ Los juegos están en mantenimiento. Volvé pronto.</p>';
   $("hub").innerHTML = CATEGORIAS.map(([t, ids]) => [t, ids.filter(id => !cerrado(id))]).filter(c => c[1].length).map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("");
