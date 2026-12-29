@@ -93,7 +93,7 @@ const NIVELES = {viborita:{n:DIF}, bloques:{n:DIF}, "2048":{n:["5×5 Fácil","4�
   trivia:{n:["Sin reloj","Con reloj"], d:0, t:["Mezcla","Celulares"]}, diamantes:{n:DIF}, dulces:{n:DIF}, unir:{n:DIF}, correr:{n:DIF}, ritmo:{n:DIF}, penales:{n:DIF},
   truco:{n:["A 9","A 15","A 30"]}, ajedrez:{n:DIF}, damas:{n:DIF}, solitario:{n:["De a 1 carta","De a 3 cartas"], d:0}, ciudad:{n:DIF}, taller:{n:DIF},
   rompecabezas:{n:["9 piezas","16 piezas","25 piezas"], d:0, t:["Celular","Paisaje","Cohete"]}, quince:{n:["3×3","4×4","5×5"], d:0}, cables:{n:DIF, d:0},
-  laberinto:{n:DIF, d:0}, buscar:{n:DIF, d:0, t:["Plaza","Playa","Ciudad"]}};
+  laberinto:{n:DIF, d:0}, buscar:{n:DIF, d:0, t:["Pedro","Lara","El técnico"]}};
 const elegido = (tipo, def) => { try { const v = localStorage.getItem(`pj_${tipo}_${actual}`); return v == null ? def : Number(v); } catch { return def; } };
 const porDefecto = () => NIVELES[actual]?.d ?? 1;
 const claveRecord = () => actual + (api.nivel() != porDefecto() ? "_n" + api.nivel() : "") + (api.tema() ? "_t" + api.tema() : "");
@@ -488,7 +488,7 @@ function ciudad(campo){
   dest = libre(); pintar(); marcador(); api.aviso("Tocá una flecha para arrancar");
 }
 
-const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear], ["rompecabezas","🧩","Rompecabezas",rompecabezas], ["quince","🔀","Ordená los números",quince], ["cables","🔌","Conectá los cables",cables], ["laberinto","🌀","Laberinto",laberinto], ["buscar","🔎","¿Dónde está el técnico?",buscar]];
+const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear], ["rompecabezas","🧩","Rompecabezas",rompecabezas], ["quince","🔀","Ordená los números",quince], ["cables","🔌","Conectá los cables",cables], ["laberinto","🌀","Laberinto",laberinto], ["buscar","🔎","Buscando a Pedro y Lara",buscar]];
 function mostrar(){
   limpiar.forEach(f => f()); limpiar = [];
   const j = JUEGOS.find(x => x[0] == location.hash.slice(1));
