@@ -284,6 +284,7 @@ dialog h2::after{display:none}
 .item:hover{border-color:#e3202b99;transform:translateY(-2px)}
 dialog{border-radius:18px;border-color:var(--borde)}
 .columnas .col>strong{border-color:var(--borde);border-left-color:var(--rojo);border-radius:var(--radio)}
+.columnas .col>#juegosChico{order:99;grid-column:1/-1;justify-self:center;font-size:.74rem;padding:6px 14px;min-height:0;border:0;color:#fff;background:linear-gradient(45deg,#fa7e1e,#d62976 50%,#962fbf 78%,#4f5bd5);text-shadow:0 1px 2px #0008}
 .columnas .col+.col>strong{border-left-color:var(--oro)}.columnas .col+.col>strong::after{color:var(--oro)}
 #barraInf{background:#111117f2;backdrop-filter:blur(10px);border-top:1px solid var(--borde)}
 footer{border-top:1px solid var(--borde)}
@@ -402,6 +403,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
       <a class="btn linea" data-fijo href="#promos" data-boton="promos">🔥 Promociones</a>
       <a class="btn sorteoLink" data-fijo href="sorteo.html">🔊 Sorteo: ganate un parlante</a>
       <button class="btn linea" type="button" id="abrirCotizar" data-fijo data-boton="cotizar">Cotizar mi equipo</button>
+      <a class="btn" id="juegosChico" href="juegos.html" data-fijo>+ Juegos</a>
     </div>
     <div class="col"><strong data-fijo>🤝 Comunidad</strong>
       <a class="btn linea" href="#market" data-fijo style="background:#facc15;border-color:#facc15;color:#000" data-boton="market"><small>Comunidad </small>Market Place</a>
