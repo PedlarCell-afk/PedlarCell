@@ -253,6 +253,8 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 .hero .acciones.columnas [data-boton]{display:flex;flex-direction:column;align-items:center;width:100%;min-height:40px;height:100%;box-sizing:border-box;padding:4px 6px;font-size:.8rem;line-height:1.15;text-align:center;white-space:normal;justify-content:center}
 .hero .acciones.columnas [data-boton] small{font-size:.56rem}
 }
+.columnas .col>strong{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border:1px solid #55555e;border-left:4px solid var(--rojo);border-radius:10px;background:var(--panel);color:var(--texto);font-size:.9rem}.columnas .col>strong::after{content:'▾';font-size:1.3rem;color:var(--rojo);margin-left:12px}.columnas .col.abierto>strong::after{content:'▴'}
+@media(hover:hover){.columnas .col:not(.abierto):not(:hover)>:not(strong){display:none!important}.columnas .col:hover>strong::after{content:'▴'}}@media(hover:none){.columnas .col:not(.abierto)>:not(strong){display:none!important}}
 </style>
 </head>
 <body>
@@ -1489,6 +1491,12 @@ $("abrirChats").onclick = async () => {
   $("chatsLista").textContent = "Cargando…"; $("chats").showModal(); await cargarChats();
   $("chatsLista").innerHTML = misChats.map(c => `<button type="button" class="btn linea conv" data-conv="${c.id}">${esc(c.con)} · ${esc(c.titulo)}<br><small>${esc((c.ultimo || "Sin mensajes").slice(0, 60))}</small></button>`).join("") || "<p>Todavía no tenés chats.</p>";
 };
+// Menús desplegables del inicio
+document.querySelectorAll(".columnas .col>strong").forEach(t => {
+  t.tabIndex = 0; t.setAttribute("role", "button"); t.setAttribute("aria-expanded", "false");
+  t.onclick = () => t.setAttribute("aria-expanded", t.parentElement.classList.toggle("abierto"));
+  t.onkeydown = e => { if (e.key == "Enter" || e.key == " ") { e.preventDefault(); t.click(); } };
+});
 $("entrarGoogle").onclick = $("googleArriba").onclick = () => confirm("Al continuar declarás que sos mayor de 18 años y aceptás los Términos y condiciones y la Política de privacidad (están al pie de la página).") && entrar(null);
 $("salirGoogle").onclick = () => { guardarSesion(null); chatPend = []; contar(); $("chats").close(); };
 function panelVendedor(d){
