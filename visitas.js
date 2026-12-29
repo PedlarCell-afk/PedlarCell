@@ -6,7 +6,7 @@
   const ruta = location.pathname;
   const pagina = /juegos/.test(ruta) ? "juegos" : /armar/.test(ruta) ? "armar" : /sorteo/.test(ruta) ? "sorteo" : /terminos|privacidad/.test(ruta) ? "legales" : "inicio";
   setTimeout(() => {
-    contar("pag_" + pagina);
+    contarVisita("pag_" + pagina);
     try { const hoy = new Date().toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"}); if (localStorage.getItem("visitaDia") != hoy && !propio() && location.hash != "#admin") { localStorage.setItem("visitaDia", hoy); contarVisita("visita"); } } catch {}
   }, 1500);
 })();
