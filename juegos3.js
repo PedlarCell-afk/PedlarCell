@@ -589,3 +589,99 @@ ${gato ? '<path d="M110 138L68 130M110 148L70 154M190 138L232 130M190 148L230 15
   });
   campo.append(nombre, escena, barras, acc); ayuda(campo, "Cuidala para que las barras estén en verde. Se guarda en este equipo."); pintar();
 }
+
+// pinturería: preparar el color que pide el cliente, o pintarle la casa
+const PIGMENTOS = [["Rojo",[220,30,38]], ["Amarillo",[250,205,20]], ["Azul",[30,80,190]], ["Blanco",[246,246,242]], ["Negro",[28,28,32]]];
+// [nombre, color que queda, gotas de rojo, amarillo, azul, blanco, negro]
+const RECETAS_COLOR = [
+  [ ["Naranja","#f07d1a",1,1,0,0,0], ["Verde","#3f9b46",0,1,1,0,0], ["Violeta","#7a3fa0",1,0,1,0,0], ["Rosa","#f08a92",1,0,0,1,0], ["Celeste","#8fb6e8",0,0,1,2,0], ["Gris","#8a8a8d",0,0,0,1,1] ],
+  [ ["Verde manzana","#8fc23a",0,2,1,0,0], ["Mandarina","#f59f18",1,2,0,0,0], ["Bordó","#7d1f2a",2,0,0,0,1], ["Marrón","#8a4f25",1,1,0,0,1], ["Lila","#b79ad0",1,0,1,2,0], ["Crema","#f8e7a6",0,1,0,3,0] ],
+  [ ["Verde agua","#8fd0b4",0,1,1,3,0], ["Salmón","#f4a184",2,1,0,3,0], ["Verde oliva","#6f7a2c",0,2,1,0,1], ["Azul petróleo","#1d5566",0,1,3,0,1], ["Arena","#d6bd8a",1,2,0,4,1], ["Terracota","#b8532f",3,2,0,0,1] ]
+];
+const AMBIENTES = ["el living","la pieza de los chicos","la cocina","el frente de la casa","el local","las rejas","el baño","el quincho"];
+const CLIENTES = ["👩","👨","👵","👴","👩‍🦱","🧔","👱‍♀️","👨‍🔧"];
+function mezclaDe(gotas){
+  const total = gotas.reduce((a, b) => a + b, 0); if (!total) return "#3a3a46";
+  // si coincide la proporción con una receta, se ve exactamente ese color
+  const igual = RECETAS_COLOR.flat().find(r => { const s = r.slice(2).reduce((a, b) => a + b); return r.slice(2).every((x, i) => x * total == gotas[i] * s); });
+  if (igual) return igual[1];
+  const uno = gotas.findIndex(g => g == total); if (uno >= 0) return `rgb(${PIGMENTOS[uno][1]})`;
+  const m = [0,1,2].map(c => Math.round(Math.exp(gotas.reduce((s, g, i) => s + g * Math.log(PIGMENTOS[i][1][c]), 0) / total)));
+  return `rgb(${m})`;
+}
+const parecido = (gotas, receta) => { const a = gotas.reduce((s, x) => s + x, 0), b = receta.reduce((s, x) => s + x, 0); return a ? Math.round(100 * (1 - gotas.reduce((s, x, i) => s + Math.abs(x / a - receta[i] / b), 0) / 2)) : 0; };
+const balde = (color, txt) => `<svg viewBox="0 0 100 110" width="104" height="114" style="display:block;margin:0 auto"><path d="M14 30Q50 -18 86 30" stroke="#9aa3b2" stroke-width="3" fill="none"/><path d="M14 28L22 102Q50 112 78 102L86 28Z" fill="#cfd4de"/><rect x="21" y="52" width="58" height="34" fill="${color}"/><ellipse cx="50" cy="28" rx="36" ry="9" fill="${color}" stroke="#9aa3b2" stroke-width="4"/></svg><div style="text-align:center;font-size:.8rem;font-weight:800">${txt}</div>`;
+function pintureria(campo){
+  return api.tema() == 1 ? pintarCasa(campo) : mostrador(campo);
+}
+function mostrador(campo){
+  const nv = api.nivel(), TOTAL = 6;
+  let pedidos = mezclar(RECETAS_COLOR[nv].slice()), n = 0, caja$ = 0, gotas = [0,0,0,0,0], intento = 0, fin = false, ver = nv == 0, ambiente = "";
+  const pedido = nodo("div"), vista = nodo("div"), pote = nodo("div"), acc = nodo("div", "acciones"), receta = nodo("p");
+  pote.style.cssText = "display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0";
+  vista.style.cssText = "display:flex;justify-content:space-around;margin-top:10px";
+  receta.style.cssText = "text-align:center;font-size:.85rem;color:#b9b9c6;margin:6px 0;min-height:1.2em";
+  const texto = r => r.slice(2).map((x, i) => x ? `${x} de ${PIGMENTOS[i][0].toLowerCase()}` : "").filter(Boolean).join(" + ");
+  const pintar = () => {
+    const r = pedidos[n];
+    pedido.innerHTML = `<div style="display:flex;gap:10px;align-items:center;background:#1b1b24;border-radius:14px;padding:10px 12px"><span style="font-size:2rem">${CLIENTES[n % CLIENTES.length]}</span><span>«Hola, necesito pintura color <b>${r[0]}</b> para ${ambiente}.»</span></div>`;
+    vista.innerHTML = `<div>${balde(r[1], "El cliente quiere")}</div><div>${balde(mezclaDe(gotas), "Tu mezcla")}</div>`;
+    [...pote.children].forEach((b, i) => b.querySelector("b").textContent = gotas[i]);
+    receta.textContent = ver ? "Receta: " + texto(r) : "";
+    api.puntos(0, `Cliente ${n + 1}/${TOTAL} · Caja $${caja$.toLocaleString("es-AR")}`);
+  };
+  const nuevo = () => { gotas = [0,0,0,0,0]; intento = 0; ver = nv == 0; ambiente = AMBIENTES[azar(AMBIENTES.length)]; api.aviso(""); pintar(); };
+  PIGMENTOS.forEach(([nom, rgb], i) => {
+    const b = nodo("button", "", `<span style="display:block;width:30px;height:30px;margin:0 auto 4px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:rgb(${rgb});border:1px solid #fff5"></span><small>${nom}</small><br><b>0</b>`);
+    b.type = "button"; b.style.cssText = "background:#1b1b24;color:#fff;border:1px solid #3a3a46;border-radius:12px;padding:8px 0;font:inherit;font-size:.8rem";
+    b.onclick = () => { if (fin || gotas.reduce((a, c) => a + c) >= 12) return; gotas[i]++; api.aviso(""); pintar(); };
+    pote.append(b);
+  });
+  acc.append(
+    boton("🗑 Vaciar", () => { if (fin) return; gotas = [0,0,0,0,0]; api.aviso(""); pintar(); }),
+    boton("📖 Receta", () => { if (fin) return; ver = true; pintar(); }),
+    boton("✅ Entregar", () => {
+      if (fin) return;
+      const p = parecido(gotas, pedidos[n].slice(2));
+      if (!p) return api.aviso("El balde está vacío: agregá pintura");
+      if (p < 100) { intento++; if (intento >= 3) { ver = true; pintar(); } return api.aviso(p >= 75 ? `Casi (${p}%). Ajustá las gotas.` : `Ese no es el color (${p}%). Probá de nuevo.`); }
+      caja$ += Math.max(1000, (ver && nv ? 2000 : 5000) - intento * 1000);
+      if (++n >= TOTAL) { n = TOTAL - 1; fin = true; pintar(); api.aviso(`¡Cerraste la caja con $${caja$.toLocaleString("es-AR")}! 🎉`); return api.fin(); }
+      nuevo(); api.aviso("¡Perfecto! El cliente se fue contento 👏");
+    }));
+  campo.append(pedido, vista, pote, receta, acc); ayuda(campo, "Tocá los colores para echar gotas en el balde. Importa la proporción."); nuevo();
+}
+function pintarCasa(campo){
+  const nv = api.nivel(), partes = ["Paredes","Techo","Puerta","Ventanas","Reja","Cielo del porche"].slice(0, [3,4,6][nv]);
+  const COLORES = [["Blanco","#f4f4ef"],["Crema","#f8e7a6"],["Naranja","#f07d1a"],["Rojo","#d9232e"],["Rosa","#f08a92"],["Violeta","#7a3fa0"],["Azul","#2456c0"],["Celeste","#8fb6e8"],["Verde","#3f9b46"],["Marrón","#8a4f25"],["Gris","#8a8a8d"],["Negro","#26262b"]];
+  const quiere = mezclar(COLORES.slice()).slice(0, partes.length), puesto = partes.map(() => null);
+  let color = 0, fin = false, visible = true;
+  const plano = nodo("div"), lista = nodo("div"), paleta = nodo("div"), acc = nodo("div", "acciones");
+  paleta.style.cssText = "display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0";
+  const c = i => i < partes.length ? (puesto[i] == null ? "#cfcfd6" : COLORES[puesto[i]][1]) : null;
+  const casa = () => {
+    const f = (i, base, forma) => `<g data-p="${i < partes.length ? i : ""}" fill="${c(i) || base}" stroke="#3a3a46" stroke-width="2" style="cursor:pointer">${forma}</g>`;
+    return `<svg viewBox="0 0 300 220" style="display:block;width:100%;border-radius:16px;background:#bfe6ff"><rect y="196" width="300" height="24" fill="#6fae4c"/>
+${f(0, "#e8d9c0", '<rect x="55" y="92" width="190" height="104"/>')}${f(1, "#a85a3c", '<path d="M35 96L150 22L265 96Z"/>')}${f(5, "#e8d9c0", '<path d="M116 112H184L176 126H124Z"/>')}${f(2, "#8a5a2b", '<rect x="128" y="128" width="44" height="68" rx="3"/>')}<circle cx="163" cy="163" r="3" fill="#ffd34d"/>
+${f(3, "#9bd4ff", '<rect x="70" y="116" width="40" height="36" rx="3"/><rect x="190" y="116" width="40" height="36" rx="3"/>')}<path d="M90 116v36M70 134h40M210 116v36M190 134h40" stroke="#3a3a46" stroke-width="2"/>
+${f(4, "#9aa3b2", [8,24,40,246,262,278].map(x => `<rect x="${x}" y="168" width="8" height="34" rx="3"/>`).join("") + '<rect x="4" y="176" width="48" height="6"/><rect x="242" y="176" width="48" height="6"/>')}</svg>`;
+  };
+  const pintar = () => {
+    plano.innerHTML = casa();
+    plano.querySelectorAll("[data-p]").forEach(g => g.onclick = () => { const i = g.dataset.p; if (fin || i === "") return; puesto[i] = color; api.aviso(""); pintar(); });
+    lista.innerHTML = `<div style="background:#1b1b24;border-radius:14px;padding:10px 12px;margin-top:10px">👩 «Quiero mi casa así:»<br>` + (visible ? partes.map((p, i) => `<span style="display:inline-flex;align-items:center;gap:5px;margin:4px 10px 0 0;font-size:.85rem"><i style="width:14px;height:14px;border-radius:4px;background:${quiere[i][1]};border:1px solid #fff6"></i>${p}: <b>${quiere[i][0].toLowerCase()}</b></span>`).join("") : "<small>Pintá de memoria…</small>") + "</div>";
+    [...paleta.children].forEach((b, i) => b.style.outline = i == color ? "3px solid #facc15" : "none");
+    api.puntos(0, `Pintado ${puesto.filter(x => x != null).length}/${partes.length}`);
+  };
+  COLORES.forEach(([nom, hex], i) => { const b = nodo("button"); b.type = "button"; b.setAttribute("aria-label", nom); b.style.cssText = `height:38px;border-radius:10px;border:1px solid #fff5;background:${hex}`; b.onclick = () => { color = i; api.aviso(nom); pintar(); }; paleta.append(b); });
+  acc.append(boton("✅ Entregar la obra", () => {
+    if (fin) return;
+    const mal = partes.filter((p, i) => puesto[i] == null || COLORES[puesto[i]][0] != quiere[i][0]);
+    visible = true;
+    if (mal.length) { pintar(); return api.aviso("Revisá: " + mal.join(", ").toLowerCase()); }
+    fin = true; pintar(); api.aviso("¡Quedó hermosa! La clienta está feliz 🏡🎉"); api.fin();
+  }));
+  campo.append(plano, lista, paleta, acc); ayuda(campo, nv == 2 ? "Memorizá el pedido: en unos segundos se oculta." : "Elegí un color y tocá la parte de la casa.");
+  if (nv == 2) api.after(8000, () => { visible = false; pintar(); });
+  pintar();
+}
