@@ -2,6 +2,12 @@
 <html lang="es-AR">
 <head>
 <meta charset="utf-8">
+<script>
+// al refrescar se vuelve al inicio (salvo en el panel)
+try { if (performance.getEntriesByType("navigation")[0]?.type == "reload" && location.hash != "#admin") {
+  history.scrollRestoration = "manual"; history.replaceState(null, "", location.pathname + location.search); addEventListener("load", () => scrollTo(0, 0));
+} } catch {}
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="apple-touch-icon" href="logo.jpg">
 <title>Reparación y venta de celulares en Venado Tuerto | Pedlar Cell</title>
