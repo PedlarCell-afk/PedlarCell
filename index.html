@@ -2087,7 +2087,7 @@ function resumen(){
     ...pendientesRep().filter(r => !esArrep(r)).map(r => fila("Reporte", {titulo:r.texto.slice(0,80)}, boton("data-tab", "reportes", "Ver", 1))),
     ...pendientesJuego().map(r => fila("Juego sugerido", {titulo:r.texto.slice(0,80)}, boton("data-tab", "juegos", "Ver", 1)))];
   const porTab = t => [...pend, ...vendidos, ...vencen, ...sinResp].filter(x => tabDe(x) == t).length;
-  contactos(); estadisticas(); votosJuegos(); pintarAvisos(); pintarReportes(); pintarBloqueados();
+  contactos(); estadisticas(); votosJuegos(); pintarAvisos(); pintarReportes(); pintarBloqueados(); contar();
   marcar({verificar:porTab("verificar") + locales.filter(l => !l.aprobado).length, reportes:pendientesRep().length, juegos:pendientesJuego().length, resumen:atender.length, market:porTab("market"), repuestos:porTab("repuestos"), productos:sinStock.length});
   $("resumen").innerHTML = `<div class="tarjetas">${tarjeta(pend.filter(x => !rep(x)).length, "Equipos para aprobar", "market", 1)}${tarjeta(pend.filter(x => x.tipo == "Repuesto").length, "Repuestos para aprobar", "repuestos", 1)}${tarjeta(pend.filter(x => x.tipo == "Trabajo").length, "Técnicos para publicar", "verificar", 1)}${tarjeta(locales.filter(l => !l.aprobado).length, "Locales para validar", "verificar", 1)}${tarjeta(resenas.filter(r => !r.aprobado).length, "Reseñas para aprobar", "repuestos", 1)}${tarjeta(activas.filter(x => !rep(x)).length, "Equipos publicados", "market")}${tarjeta(activas.filter(x => x.tipo == "Repuesto").length, "Repuestos publicados", "repuestos")}${tarjeta(vencen.length, "Por vencer", "market", 1)}${tarjeta(vendidos.length, "Avisos de vendido", "market", 1)}${tarjeta(sinResp.length, "Preguntas sin responder", "market", 1)}${tarjeta(sinStock.length, "Productos sin stock", "productos", 1)}</div><h3>Para atender</h3>${atender.join("") || "<p>No hay nada pendiente. ✅</p>"}`;
 }
@@ -2097,7 +2097,16 @@ try { desde = Number(localStorage.getItem("pedlarVistoT")) || 0; } catch {}
 const marcarVisto = () => { desde = Date.now(); try { localStorage.setItem("pedlarVistoT", desde); } catch {} };
 if (!desde) marcarVisto();
 function novedades(){
-  if (clave) return [...locales.filter(l => !l.aprobado).map(l => ({k:"loc" + l.id, t:"🏪 Local para validar: " + l.nombre, href:"#admin"})), ...items.filter(x => !x.aprobado).map(x => ({k:"p" + x.id, t:"⏳ Pendiente de aprobación: " + x.titulo, href:"#admin"})), ...reportes.filter(r => !r.resuelto).map(r => ({k:"r" + r.id, t:(esJuego(r) ? "🎮 Juego sugerido: " : esArrep(r) ? "↩️ Arrepentimiento: " : "🛠 Reporte: ") + r.texto.slice(0,60), href:"#admin"})), ...items.filter(x => x.aviso_vendido).map(x => ({k:"v" + x.id, t:"✅ Avisan que se vendió: " + x.titulo, href:"#admin"}))];
+  // en el panel: todo lo pendiente, hasta que se resuelva; cada uno lleva a su lugar
+  if (clave) {
+    const uno = (k, ir, t) => ({k, ir, t, href:"#admin"});
+    return [...reportes.filter(r => !r.resuelto && esArrep(r)).map(r => uno("r" + r.id, "reporte", "↩️ Arrepentimiento (responder en 24 h): " + r.texto.slice(0,60))),
+      ...items.filter(x => !x.aprobado).map(x => uno("p" + x.id, "aprobar", "⏳ Pendiente de aprobación: " + x.titulo)),
+      ...items.filter(x => x.aviso_vendido).map(x => uno("v" + x.id, "vendido", "✅ Avisan que se vendió: " + x.titulo)),
+      ...locales.filter(l => !l.aprobado).map(l => uno("loc" + l.id, "local", "🏪 Local para validar: " + l.nombre)),
+      ...resenas.filter(r => !r.aprobado).map(r => uno("res" + r.id, "resena", "⭐ Reseña para aprobar: " + r.nombre)),
+      ...reportes.filter(r => !r.resuelto && !esArrep(r)).map(r => uno("r" + r.id, esJuego(r) ? "juego" : "reporte", (esJuego(r) ? "🎮 Juego sugerido: " : "🛠 Reporte: ") + r.texto.slice(0,60)))];
+  }
   const local_ = listas.flatMap(({clave:c}) => D[c].filter(t => enCatalogo(t) && t.alta > desde).map(t => ({k:"t" + t.alta, t:"🆕 Nuevo en Pedlar Cell: " + t.modelo, href:"#cat-" + c})));
   let tecnico = false; try { tecnico = localStorage.getItem("pedlarTecEstado") == "ok"; } catch {}
   const market = vigentes().filter(x => (deTecnicos(x) ? tecnico && !apagado("repuestos") : !marketCerrado()) && new Date(x.publicado_at).getTime() > desde).map(x => ({k:"m" + x.id, t:(x.tipo == "Trabajo" ? "🛠️ Nuevo técnico al gremio: " : x.tipo == "Repuesto" ? "🔩 Nuevo repuesto: " : "🤝 Nuevo en Comunidad Market Place: ") + x.titulo, href:deTecnicos(x) ? "#repuestos" : "#market"}));
@@ -2132,6 +2141,11 @@ async function revisar(){
     const {data} = await pedirItems("?select=" + col + "&order=created_at.desc");
     if (data && firma(data) != firma(items.map(x => clave ? x : {...x, aviso_vendido:undefined}))) await cargarItems();
     if (!clave) { await revisarTienda(); await cargarMias(); await cargarChats(); }
+    else {
+      const foto = () => JSON.stringify([reportes.map(r => [r.id, r.resuelto]), resenas.map(r => [r.id, r.aprobado]), locales.map(l => [l.id, l.aprobado])]), previo = foto();
+      await Promise.all([cargarReportes(), cargarResenas(), cargarLocales()]);
+      if (foto() != previo) pintarItems();
+    }
     contar();
     const nuevos = novedades().filter(x => !antes.has(x.k));
     if (nuevos.length) avisoEmergente(nuevos);
@@ -2156,7 +2170,7 @@ document.addEventListener("visibilitychange", revisar);
 $("campana").onclick = $("campana2").onclick = $("toast").onclick = () => {
   $("toast").hidden = true;
   const l = novedades();
-  $("listaAvisos").innerHTML = l.map(x => `<a class="aviso" href="${x.href}">${esc(x.t)}</a>`).join("") || "<p>No hay novedades.</p>";
+  $("listaAvisos").innerHTML = l.map(x => `<a class="aviso" href="${x.href}" data-ir="${x.ir || ""}">${esc(x.t)}</a>`).join("") || "<p>No hay novedades.</p>";
   $("avisos").showModal();
   if (!clave) { marcarVisto(); contar(); }
 };
@@ -2167,7 +2181,7 @@ $("avisos").addEventListener("click", e => {
   const mia = a?.getAttribute("href").startsWith("#mis-preguntas-");
   if (mia) { e.preventDefault(); verMias(a.getAttribute("href").slice(15)); }
   else if (a?.getAttribute("href").startsWith("#chat-")) { e.preventDefault(); verChat(Number(a.getAttribute("href").slice(6))); }
-  if (clave && a) { pestana("resumen"); setTimeout(() => $("tabs").scrollIntoView(), 150); }
+  if (clave && a) { e.preventDefault(); avisoPendiente = a.dataset.ir || "resumen"; irAlAviso(); }
 });
 $("marketLista").onclick = async e => {
   const id = e.target.dataset.vendido;
@@ -2549,6 +2563,22 @@ document.addEventListener("click", async e => {
   window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
 });
 addEventListener("hashchange", abrirCompartido);
+// al tocar una notificación: abre el panel justo donde se resuelve
+const DESTINOS = {resumen:["resumen", "#resumen"], aprobar:["resumen", "#resumen [data-ok]"], vendido:["resumen", "#resumen [data-descartar]"], local:["verificar", '#dentro [data-pane="verificar"]'],
+  resena:["repuestos", "#adminResenas"], juego:["juegos", "#listaSugerencias"], reporte:["reportes", "#listaReportes"]};
+let avisoPendiente = new URLSearchParams(location.search).get("aviso");
+if (avisoPendiente) history.replaceState(null, "", location.pathname + location.hash);
+async function irAlAviso(){
+  const d = DESTINOS[avisoPendiente];
+  if (!d || !clave) return;   // sin sesión queda esperando a que ingrese
+  avisoPendiente = null;
+  if (location.hash != "#admin") location.hash = "#admin";
+  await cargarItems();
+  resumen(); pestana(d[0]);
+  setTimeout(() => { const x = document.querySelector(d[1]); mgLuz(x?.closest(".pendiente") || x || document.querySelector("#resumen")); }, 400);
+}
+$("login").addEventListener("pedlar-ingreso", irAlAviso);
+if (navigator.serviceWorker) navigator.serviceWorker.onmessage = e => { if (e.data?.aviso) { avisoPendiente = e.data.aviso; location.hash = "#admin"; irAlAviso(); } };
 document.addEventListener("DOMContentLoaded", () => Promise.resolve(window.listo).then(retomarSesion));   // después de cargar los datos
 Promise.all([window.listo, cargarItems()]).then(abrirCompartido).then(() => setTimeout(irARetiro, 100));
 // Cotizar mi equipo
