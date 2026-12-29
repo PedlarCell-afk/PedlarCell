@@ -2727,7 +2727,7 @@ $("mgMenu").addEventListener("pointerleave", e => { if (e.pointerType == "mouse"
 // con mouse el menú ya se vio al pasar por arriba: el clic elige la pestaña y lo cierra
 let mgDedo = "";
 $("tabs").addEventListener("pointerdown", e => mgDedo = e.pointerType);
-$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (mgDedo == "mouse") mgCerrar(); else mgAbrir(b); mgDedo = ""; });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (mgDedo == "mouse" || (!$("mgMenu").hidden && mgPestana == b)) mgCerrar(); else mgAbrir(b); mgDedo = ""; });
 function mgBuscar(){
   const palabras = mgNorm($("mgBuscar").value).split(/\s+/).filter(Boolean), r = $("mgRes");
   if (!clave || !palabras.length) return r.hidden = true;
