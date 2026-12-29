@@ -66,3 +66,80 @@ function cables(campo){
   };
   campo.append(g); ayuda(campo, "Tocá las piezas para girarlas. Llevá la energía del cargador a todos los cables."); pintar();
 }
+
+function laberinto(campo){
+  const L = [9,13,19][api.nivel()], T = 360 / L, [c, g] = lienzo(campo, 360, 360), D = [[0,-1],[1,0],[0,1],[-1,0]];
+  const paredes = Array(L*L).fill(15), visto = new Set([0]), pila = [0];
+  const al = (i, d) => { const x = i % L + D[d][0], y = (i / L | 0) + D[d][1]; return x < 0 || y < 0 || x >= L || y >= L ? -1 : y*L + x; };
+  while (pila.length) {
+    const i = pila.at(-1), op = [0,1,2,3].filter(d => al(i, d) >= 0 && !visto.has(al(i, d)));
+    if (!op.length) { pila.pop(); continue; }
+    const d = op[azar(op.length)], j = al(i, d); paredes[i] &= ~(1 << d); paredes[j] &= ~(1 << (d + 2) % 4); visto.add(j); pila.push(j);
+  }
+  let yo = 0, pasos = 0, seg = 0, fin = false; const meta = L*L - 1, huella = new Set([0]);
+  const marcador = () => api.puntos(0, `Pasos: ${pasos} · Tiempo: ${seg}s`);
+  const pintar = () => {
+    g.clearRect(0, 0, 360, 360);
+    for (const i of huella) caja(g, i % L * T + T*.35, (i / L | 0) * T + T*.35, T*.3, T*.3, "#facc1566", 4);
+    g.strokeStyle = "#35e0ff"; g.lineWidth = 3; g.lineCap = "round"; g.beginPath();
+    paredes.forEach((p, i) => { const x = i % L * T, y = (i / L | 0) * T;
+      [[x,y,x+T,y], [x+T,y,x+T,y+T], [x,y+T,x+T,y+T], [x,y,x,y+T]].forEach(([a,b,cx,cy], d) => { if (p & 1 << d) { g.moveTo(a, b); g.lineTo(cx, cy); } }); });
+    g.stroke(); g.textAlign = "center"; g.textBaseline = "middle"; g.font = Math.max(17, T*.75) + "px serif";
+    g.fillText("📱", meta % L * T + T/2, (meta / L | 0) * T + T/2); g.fillText("🔌", yo % L * T + T/2, (yo / L | 0) * T + T/2);
+  };
+  // cada gesto avanza por el pasillo hasta el próximo cruce
+  const mover = k => {
+    const d = ["arr","der","aba","izq"].indexOf(k); if (d < 0 || fin) return;
+    let dir = d, n = 0;
+    while (!(paredes[yo] & 1 << dir)) {
+      yo = al(yo, dir); huella.add(yo); pasos++; n++;
+      if (yo == meta) break;
+      const salidas = [0,1,2,3].filter(x => !(paredes[yo] & 1 << x) && x != (dir + 2) % 4);
+      if (salidas.length != 1 || salidas[0] != dir) break;
+    }
+    if (!n) return;
+    marcador(); pintar();
+    if (yo == meta) { fin = true; api.aviso(`¡Llegaste al celular! 🔋 ${seg}s`); api.fin(); }
+  };
+  api.every(1000, () => { if (!fin && pasos) { seg++; marcador(); } });
+  direcciones(c, mover); botonera(campo, [["izq","◀"],["arr","▲"],["aba","▼"],["der","▶"]], mover);
+  ayuda(campo, "Llevá el cargador hasta el celular. Deslizá el dedo o usá las flechas."); pintar(); marcador();
+}
+
+// buscar al técnico: personaje propio entre mucha gente parecida
+const ROPA = ["#e3202b","#2563eb","#22a04f","#facc15","#ff7a00","#ec4899","#9ca3af","#14b8a6"], PIEL = ["#f4c7a1","#d89b6c","#a86f47","#7a4a2b"];
+const persona = p => `<ellipse cx="0" cy="25" rx="9" ry="2.5" fill="#0004"/><path d="M-4 14V25M4 14V25" stroke="#27303f" stroke-width="4"/><rect x="-8" y="-2" width="16" height="18" rx="5" fill="${p.r}"/><circle cy="-9" r="7.5" fill="${p.p}"/><circle cx="-2.6" cy="-9" r="1" fill="#111"/><circle cx="2.6" cy="-9" r="1" fill="#111"/>${p.g ? `<path d="M-8 -11Q-8 -20 0 -20Q8 -20 8 -11Z" fill="${p.g}"/><rect x="3" y="-13" width="9" height="3" rx="1.5" fill="${p.g}"/>` : `<path d="M-8 -9Q-9 -19 0 -18Q9 -19 8 -9Q4 -15 -8 -9Z" fill="#3b2416"/>`}${p.t ? '<rect x="6" y="1" width="7" height="12" rx="1.5" fill="#111" stroke="#35e0ff" stroke-width="1.2"/>' : ""}`;
+const TECNICO = {r:"#7c3aed", g:"#a3e635", t:true};
+function buscar(campo){
+  const [cols, filas] = [[6,7],[8,10],[10,13]][api.nivel()], ancho = cols * 30, alto = filas * 46;
+  const FONDOS = ["#3f7d46", "#d9b97a", "#4b5563"], piel = PIEL[azar(PIEL.length)];
+  let seg = 0, fin = false, errores = 0;
+  const donde = azar(cols * filas), gente = [];
+  for (let i = 0; i < cols * filas; i++) {
+    const x = i % cols * 30 + 12 + azar(7), y = (i / cols | 0) * 46 + 22 + azar(7);
+    let p;
+    if (i == donde) p = {...TECNICO, p:piel};
+    else {
+      // los parecidos comparten una o dos cosas, nunca las tres
+      p = {r:ROPA[azar(ROPA.length)], g:Math.random() < .5 ? ROPA[azar(ROPA.length)] : "", p:PIEL[azar(PIEL.length)], t:Math.random() < .3};
+      const truco = Math.random();
+      if (truco < .12) { p.r = TECNICO.r; p.g = TECNICO.g; p.t = false; }
+      else if (truco < .2) { p.r = TECNICO.r; p.t = true; }
+      else if (truco < .28) { p.g = TECNICO.g; p.t = true; }
+      // que no salga por azar otro igual al buscado
+      if (p.r == TECNICO.r && p.g == TECNICO.g) p.t = false;
+    }
+    gente.push(`<g transform="translate(${x} ${y})" data-i="${i}">${persona(p)}<rect x="-13" y="-22" width="26" height="46" fill="transparent"/></g>`);
+  }
+  const muestra = nodo("div", "aviso", `Buscá a: <svg viewBox="-16 -23 32 50" width="44" height="66" style="vertical-align:middle">${persona({...TECNICO, p:piel})}</svg><br><small>gorra verde, remera violeta y un celular en la mano</small>`);
+  const escena = nodo("div");
+  escena.innerHTML = `<svg viewBox="0 0 ${ancho} ${alto}" style="width:100%;border-radius:14px;background:${FONDOS[api.tema()]};touch-action:manipulation">${gente.join("")}</svg>`;
+  const marcador = () => api.puntos(0, `Tiempo: ${seg}s · Errores: ${errores}`);
+  escena.onclick = e => {
+    const q = e.target.closest("[data-i]"); if (!q || fin) return;
+    if (+q.dataset.i != donde) { errores++; marcador(); return api.aviso("Ese no es, seguí buscando"); }
+    fin = true; q.insertAdjacentHTML("afterbegin", '<circle r="24" fill="none" stroke="#fff" stroke-width="3"/>'); api.aviso(`¡Lo encontraste en ${seg}s! 🎉`); api.fin();
+  };
+  api.every(1000, () => { if (!fin) { seg++; marcador(); } });
+  campo.append(muestra, escena); marcador();
+}
