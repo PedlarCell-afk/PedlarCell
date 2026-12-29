@@ -1304,6 +1304,13 @@ const reir = si => {
 muneco.onpointerenter = e => { if (e.pointerType == "mouse") reir(true); };
 muneco.onpointerleave = e => { if (e.pointerType == "mouse") reir(false); };
 muneco.onclick = () => { reir(true); finRisa = setTimeout(reir, 1800, false); };
+// sobre el botón de juego (+) el muñeco pone cara de súper feliz, sin sacudirse para no correrse del botón
+{
+  const mas = $("juegoMas"), feliz = si => { reir(si); muneco.classList.remove("risa"); };
+  mas.onpointerenter = mas.onfocus = mas.onpointerdown = () => feliz(true);
+  mas.onpointerleave = mas.onblur = mas.onpointercancel = () => feliz(false);
+  addEventListener("pageshow", () => feliz(false));
+}
 function aplicar(){
   aplicarInicio();
   window.ETQ = E.etq; window.WSP = E.wsp.replace(/\D/g,"");
