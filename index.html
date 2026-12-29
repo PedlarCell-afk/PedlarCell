@@ -281,6 +281,7 @@ footer{border-top:1px solid var(--borde)}
 [hidden].btn,[hidden].campana{display:none!important}
 section{padding-top:40px;padding-bottom:40px}
 main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range]),main select{background:var(--panel);color:var(--texto);border:1px solid var(--borde);border-radius:10px;color-scheme:dark}
+#filtros:not(.abierto)>div{display:none}
 @media(prefers-reduced-motion:reduce){.btn,.item{transition:none}.btn:hover,.item:hover{transform:none}}
 </style>
 </head>
@@ -698,6 +699,7 @@ function filtrar(){
   llenar("fMarca", MARCAS.filter(m => todos.some(x => x.clave == "telefonos" && marcaDe(x.t) == m)), "Marca");
   llenar("fMemoria", [...new Set(todos.map(x => x.t.memoria).filter(Boolean))].sort((a,b) => parseFloat(a) * (/TB/i.test(a) ? 1024 : 1) - parseFloat(b) * (/TB/i.test(b) ? 1024 : 1)), "Memoria");
   const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  $("filtros").classList.toggle("abierto", [...$("filtros").querySelectorAll("input,select")].some(c => c.value.trim()));
   const q = norm($("fTexto").value).split(" ").filter(Boolean), marca = $("fMarca").value, max = Number($("fPrecio").value), mem = $("fMemoria").value, est = $("fEstado").value, orden = Number($("fOrden").value);
   const activo = q.length || marca || max || mem || est || orden;
   $("resultados").hidden = !activo;
