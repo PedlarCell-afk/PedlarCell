@@ -312,6 +312,12 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
 @media(hover:none){#juegoMas svg{animation:neon 2.4s ease-in-out infinite}}
 @keyframes neon{0%,55%,100%{opacity:0}75%{opacity:1;filter:drop-shadow(0 0 4px #d62976) drop-shadow(0 0 10px #962fbf)}}
 @media(prefers-reduced-motion:reduce){.muneco-caja,#juegoMas svg{animation:none}}
+/* menús del inicio: botones chicos, del tamaño de «+ Juegos» */
+.hero .acciones.columnas .col{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.hero .acciones.columnas .col>strong{flex:0 0 100%}
+.hero .acciones.columnas .col>.btn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.hero .acciones.columnas .col>.btn{flex:0 0 auto;width:auto;height:auto;margin:0;min-height:38px;padding:6px 16px;font-size:.76rem;line-height:1.2;border-radius:999px;box-sizing:border-box}
+.hero .acciones.columnas .col>#juegosChico{order:99;min-height:38px}
 </style>
 </head>
 <body>
