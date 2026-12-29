@@ -22,7 +22,7 @@ function cnMuneco(p){
 }
 function neon(campo){
   const P = 520, R = 160, N = 5, FIN = N*P + R;
-  const s = leer("pj_neon", {nombre:"", piel:1, peinado:0, pelo:0, contextura:1, remera:0, pantalon:0, plata:0, hechas:[]});
+  const s = leer("pj_neon", {nombre:"", piel:1, peinado:0, pelo:0, contextura:1, remera:0, pantalon:0, plata:0, hechas:[], zoom:1});
   const salvar = () => guardar("pj_neon", s);
   const capa = nodo("div"); capa.style.cssText = "position:fixed;inset:0;z-index:60;background:#241048;color:#fff;overflow:hidden;touch-action:manipulation";
   campo.append(capa);
@@ -91,7 +91,8 @@ function neon(campo){
     }
     const gente = Array.from({length:18}, (_, k) => ({i:k % N, j:(k*2 + 1) % N, p:k*97 % 1300, v:18 + k % 4 * 6, color:CN.remera[k % 8], piel:CN.piel[k % 6]}));
     let auto = null, mis = null, paso = 0, quedan = [], reloj = 0, corre = false, palanca = null, antes_ = null, msg = `Hola, ${s.nombre}. Movete con la palanca y tocá 🎯 Misiones`, tMsg = 5;
-    const teclas = {};
+    const teclas = {}, dedos = new Map(); let pellizco = null;
+    const zoom = k => { s.zoom = Math.max(.5, Math.min(2.2, k)); salvar(); };
     const hud = nodo("div"); hud.style.cssText = "position:absolute;left:10px;top:54px;background:#000b;border-radius:14px;padding:8px 12px;max-width:58%;font-size:.85rem;pointer-events:none";
     const cartel = nodo("div"); cartel.style.cssText = "position:absolute;left:8%;right:8%;top:30%;background:#000d;border:2px solid #ff3d8b;border-radius:16px;padding:12px;text-align:center;pointer-events:none";
     const mini = nodo("canvas"); mini.width = mini.height = 110; mini.style.cssText = "position:absolute;right:10px;top:10px;width:96px;height:96px;border:2px solid #ff3d8b;border-radius:14px;background:#3b3946";
@@ -103,7 +104,10 @@ function neon(campo){
     bCorre.onpointerdown = e => { e.preventDefault(); corre = true; }; bCorre.onpointerup = bCorre.onpointerleave = bCorre.onpointercancel = () => corre = false;
     const bAuto = btn("", redondo + "bottom:24px;background:#ff3d8bdd", () => subirBajar());
     const lista = nodo("div"); lista.style.cssText = "position:absolute;inset:0;background:#160a30f2;overflow-y:auto;padding:18px;display:none;z-index:8";
-    capa.append(hud, cartel, mini, bMis, bPer, bCorre, bAuto, salir(), lista);
+    const lupa = "position:absolute;left:10px;width:44px;height:44px;border-radius:12px;background:#000b;font-size:1.5rem;line-height:1;touch-action:manipulation;";
+    const bMas = btn("+", lupa + "top:150px", () => zoom(s.zoom*1.25)), bMenos = btn("−", lupa + "top:200px", () => zoom(s.zoom/1.25));
+    bMas.setAttribute("aria-label", "Acercar"); bMenos.setAttribute("aria-label", "Alejar");
+    capa.append(hud, cartel, mini, bMis, bPer, bMas, bMenos, bCorre, bAuto, salir(), lista);
     const avisar = (t, seg = 3) => { msg = t; tMsg = seg; };
     const cerca = () => [...parados, ...trafico].find(a => Math.hypot(a.x - yo.x, a.y - yo.y) < 70 && parados.includes(a));
     function subirBajar(){
@@ -133,9 +137,15 @@ function neon(campo){
       return toco;
     }
     // palanca: aparece donde apoyás el dedo
-    c.onpointerdown = e => { if (palanca) return; e.preventDefault(); palanca = {id:e.pointerId, x:e.offsetX, y:e.offsetY, dx:0, dy:0}; try { c.setPointerCapture(e.pointerId); } catch {} };
-    c.onpointermove = e => { if (palanca?.id != e.pointerId) return; let dx = e.offsetX - palanca.x, dy = e.offsetY - palanca.y; const d = Math.hypot(dx, dy); if (d > 48) { dx *= 48/d; dy *= 48/d; } palanca.dx = dx/48; palanca.dy = dy/48; };
-    c.onpointerup = c.onpointercancel = e => { if (palanca?.id == e.pointerId) palanca = null; };
+    const separacion = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
+    const soltar = e => { dedos.delete(e.pointerId); if (dedos.size < 2) pellizco = null; if (palanca?.id == e.pointerId) palanca = null; };
+    c.onwheel = e => { e.preventDefault(); zoom(s.zoom*(e.deltaY < 0 ? 1.1 : 1/1.1)); };
+    c.onpointerdown = e => { e.preventDefault(); dedos.set(e.pointerId, [e.offsetX, e.offsetY]); try { c.setPointerCapture(e.pointerId); } catch {}
+      // dos dedos = zoom con pellizco
+      if (dedos.size == 2) { palanca = null; pellizco = {d:separacion(), z:s.zoom}; return; }
+      if (palanca || dedos.size > 2) return; palanca = {id:e.pointerId, x:e.offsetX, y:e.offsetY, dx:0, dy:0}; };
+    c.onpointermove = e => { if (dedos.has(e.pointerId)) dedos.set(e.pointerId, [e.offsetX, e.offsetY]); if (pellizco) return zoom(pellizco.z*separacion()/pellizco.d); if (palanca?.id != e.pointerId) return; let dx = e.offsetX - palanca.x, dy = e.offsetY - palanca.y; const d = Math.hypot(dx, dy); if (d > 48) { dx *= 48/d; dy *= 48/d; } palanca.dx = dx/48; palanca.dy = dy/48; };
+    c.onpointerup = c.onpointercancel = soltar;
     api.on(window, "keydown", e => { if (!jugando) return; if (e.key.startsWith("Arrow") || e.key == " ") e.preventDefault(); teclas[e.key] = true; if (e.key == " ") subirBajar(); });
     api.on(window, "keyup", e => teclas[e.key] = false);
     function mover(dt){
@@ -190,7 +200,7 @@ function neon(campo){
     function dibujar(t){
       const dpr = Math.min(2, devicePixelRatio || 1), W = capa.clientWidth, H = capa.clientHeight;
       if (c.width != Math.round(W*dpr) || c.height != Math.round(H*dpr)) { c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); }
-      const z = Math.max(.55, Math.min(1.1, Math.min(W, H)/480));
+      const z = Math.max(.55, Math.min(1.1, Math.min(W, H)/480))*s.zoom;
       const cx = Math.max(0, Math.min(FIN - W/z, yo.x - W/z/2)), cy = Math.max(0, Math.min(FIN - H/z, yo.y - H/z/2));
       g.setTransform(dpr*z, 0, 0, dpr*z, -cx*dpr*z, -cy*dpr*z);
       const visto = (x, y, w, h) => x + w > cx && y + h > cy && x < cx + W/z && y < cy + H/z;
