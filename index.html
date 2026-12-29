@@ -218,6 +218,7 @@ footer p{margin:0 0 14px;line-height:2}
 body[data-solo] #volverInicio{display:block}
 body:not([data-solo="repuestos"]) #repuestos{display:none!important}
 body:not([data-solo="market"]) #market{display:none!important}
+#propiosCaja>h3{cursor:pointer}#propiosCaja>h3::after{content:" ▾";color:var(--rojo)}#propiosCaja.abierto>h3::after{content:" ▴"}#propiosCaja:not(.abierto)>.grilla{display:none}
 body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servicio"] main>:not(#servicio,#volverInicio),body[data-solo="repuestos"] main>:not(#repuestos,#volverInicio){display:none!important}
 /* mismo tamaño que antes: «Comunidad» va chico arriba del nombre */
 .hero .acciones [data-boton="market"],.hero .acciones [data-boton="repuestos"]{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;line-height:1.15;padding-top:3px;padding-bottom:3px;white-space:nowrap}
@@ -467,7 +468,9 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
     <div><select id="fMarca" aria-label="Marca"><option value="">Marca</option></select><select id="fPrecio" aria-label="Precio máximo"><option value="">Precio</option><option value="200000">Hasta $200.000</option><option value="500000">Hasta $500.000</option><option value="1000000">Hasta $1.000.000</option></select><select id="fMemoria" aria-label="Memoria"><option value="">Memoria</option></select><select id="fEstado" aria-label="Estado"><option value="">Estado</option><option value="nuevo">Nuevo</option><option value="usado">Usado</option></select><select id="fOrden" aria-label="Ordenar"><option value="">Ordenar</option><option value="1">Menor precio</option><option value="-1">Mayor precio</option></select></div>
   </div>
   <div id="resultados" hidden></div>
-  <div id="inicio"></div><h3 id="tituloCat" style="margin:30px 0 12px">Catálogo por categoría</h3><div class="grilla" id="rubros"></div><div id="catalogo"></div></section>
+  <div id="inicio"></div>
+  <div id="propiosCaja" hidden><h3 tabindex="0" role="button" aria-expanded="false">Celulares de Pedlar Cell</h3><div class="grilla" id="marketPropios"></div></div>
+  <h3 id="tituloCat" style="margin:30px 0 12px">Catálogo por categoría</h3><div class="grilla" id="rubros"></div><div id="catalogo"></div></section>
 
 <section id="market" data-fijo>
   <h2>Comunidad Market Place</h2>
@@ -482,7 +485,6 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <p id="zona"><label>📍 ¿De dónde sos? <input id="miLocalidad" list="pueblos" maxlength="60" value="Venado Tuerto" placeholder="Escribí tu localidad" autocomplete="off"></label><br><small id="zonaMsg">Te mostramos primero los equipos de tu localidad.</small></p>
   <div class="grilla" id="marketLista"><p>Cargando...</p></div>
   <div class="grilla" id="marketEjemplos"></div>
-  <div id="propiosCaja" hidden><h3>Celulares de Pedlar Cell</h3><div class="grilla" id="marketPropios"></div></div>
 </section>
 
 <section id="repuestos" data-fijo hidden>
@@ -1528,6 +1530,12 @@ document.querySelectorAll(".columnas .col>strong").forEach(t => {
   t.onclick = () => t.setAttribute("aria-expanded", t.parentElement.classList.toggle("abierto"));
   t.onkeydown = e => { if (e.key == "Enter" || e.key == " ") { e.preventDefault(); t.click(); } };
 });
+// Celulares de Pedlar Cell: un botón que despliega la lista
+{
+  const t = document.querySelector("#propiosCaja>h3");
+  t.onclick = () => t.setAttribute("aria-expanded", t.parentElement.classList.toggle("abierto"));
+  t.onkeydown = e => { if (e.key == "Enter" || e.key == " ") { e.preventDefault(); t.click(); } };
+}
 $("entrarGoogle").onclick = $("googleArriba").onclick = () => confirm("Al continuar declarás que sos mayor de 18 años y aceptás los Términos y condiciones y la Política de privacidad (están al pie de la página).") && entrar(null);
 $("salirGoogle").onclick = () => { guardarSesion(null); chatPend = []; contar(); $("chats").close(); };
 function panelVendedor(d){
