@@ -381,3 +381,75 @@ function carreras(campo){
   });
   ayuda(campo, "Mantené las flechas o arrastrá el dedo por la pista. Salirte del asfalto te frena."); marcador(); pintar(); api.aviso("Tocá para largar");
 }
+
+// pinball: bola, rebotadores y dos paletas
+const MESAS = [
+  {fondo:"#0b0a2a", pared:"#35e0ff", paleta:"#facc15", bochas:["#e3202b","#8b5cf6","#22c55e"], icono:["🪐","🌙","⭐"]},
+  {fondo:"#0c4a6e", pared:"#fde68a", paleta:"#f97316", bochas:["#14b8a6","#ec4899","#facc15"], icono:["🐠","🦀","🐚"]},
+  {fondo:"#18181b", pared:"#ff3ea5", paleta:"#35e0ff", bochas:["#ff3ea5","#22c55e","#2563eb"], icono:["📱","🔋","🎧"]}];
+function pinball(campo){
+  const W = 300, H = 400, [c, g] = lienzo(campo, W, H), m = MESAS[api.tema()] || MESAS[0], nv = api.nivel();
+  const R = 8, LARGO = [59,54,48][nv], GRAV = [.11,.14,.17][nv];
+  const paredes = [[10,305,10,90], [10,90,30,45], [30,45,75,16], [75,16,225,16], [225,16,270,45], [270,45,290,90], [290,90,290,305],
+    [10,305,82,352], [290,305,218,352]];
+  const bochas = [{x:95,y:105,r:21}, {x:205,y:105,r:21}, {x:150,y:172,r:23}].map((b, i) => ({...b, c:m.bochas[i], i:m.icono[i], luz:0}));
+  const blancos = [70,110,150,190,230].map(x => ({x, y:48, on:false}));
+  const paletas = [{px:82, lado:1, ang:.5, sube:false}, {px:218, lado:-1, ang:.5, sube:false}];
+  let bola = null, bolas = 3, n = 0, fin = false, quieta = 0;
+  const punta = p => [p.px + p.lado * Math.cos(p.ang) * LARGO, 352 + Math.sin(p.ang) * LARGO];
+  const marcador = () => { api.puntos(n); $("puntos").textContent = `Puntos: ${n} · Bolas: ${bolas}`; };
+  const lanzar = () => { if (fin || bola || !bolas) return; bola = {x:150 + azar(60) - 30, y:74, vx:(Math.random() - .5) * 3, vy:1}; api.aviso(""); };
+  // choca la bola contra un segmento; devuelve true si tocó
+  const contra = (x1, y1, x2, y2, rebote, grosor = 0, empuje = 0) => {
+    const dx = x2 - x1, dy = y2 - y1, k = Math.max(0, Math.min(1, ((bola.x - x1) * dx + (bola.y - y1) * dy) / (dx*dx + dy*dy)));
+    const cx = x1 + dx*k, cy = y1 + dy*k, ex = bola.x - cx, ey = bola.y - cy, dist = Math.hypot(ex, ey), min = R + grosor;
+    if (dist >= min || !dist) return false;
+    const nx = ex / dist, ny = ey / dist, v = bola.vx * nx + bola.vy * ny;
+    bola.x = cx + nx * min; bola.y = cy + ny * min;
+    if (v < 0) { bola.vx -= (1 + rebote) * v * nx; bola.vy -= (1 + rebote) * v * ny; }
+    if (empuje) { bola.vx += nx * empuje * k; bola.vy += ny * empuje * k - empuje * k * .5; }
+    return true;
+  };
+  const paso = () => {
+    for (const p of paletas) { const meta = p.sube ? -.5 : .5, antes = p.ang; p.ang += Math.max(-.07, Math.min(.07, meta - p.ang)); p.golpea = p.ang < antes; }
+    if (!bola) return;
+    bola.vy += GRAV / 4; bola.x += bola.vx / 4; bola.y += bola.vy / 4;
+    for (const s of paredes) contra(...s, .55);
+    for (const p of paletas) { const [x, y] = punta(p); contra(p.px, 352, x, y, .25, 5, p.golpea ? 3.2 : 0); }
+    for (const b of bochas) { const ex = bola.x - b.x, ey = bola.y - b.y, d = Math.hypot(ex, ey);
+      if (d < b.r + R && d) { const nx = ex/d, ny = ey/d, v = Math.max(4.2, Math.hypot(bola.vx, bola.vy) * .85);
+        bola.x = b.x + nx * (b.r + R); bola.y = b.y + ny * (b.r + R); bola.vx = nx * v; bola.vy = ny * v; n += 100; b.luz = 8; marcador(); } }
+    for (const t of blancos) if (!t.on && Math.hypot(bola.x - t.x, bola.y - t.y) < R + 7) { t.on = true; n += 50;
+      if (blancos.every(z => z.on)) { n += 1000; blancos.forEach(z => z.on = false); api.aviso("¡Todas las luces! +1000"); }
+      marcador(); }
+    const v = Math.hypot(bola.vx, bola.vy); if (v > 9) { bola.vx *= 9 / v; bola.vy *= 9 / v; }
+    if (bola.y > H + 20) { bola = null; bolas--; marcador(); if (!bolas) { fin = true; api.aviso(`Fin del juego: ${n} puntos`); api.fin(); } else api.aviso("Tocá para lanzar otra bola"); }
+  };
+  const pintar = () => {
+    g.fillStyle = m.fondo; g.fillRect(0, 0, W, H);
+    g.strokeStyle = m.pared; g.lineWidth = 4; g.lineCap = "round"; g.beginPath();
+    for (const [a, b, cx, cy] of paredes) { g.moveTo(a, b); g.lineTo(cx, cy); } g.stroke();
+    g.textAlign = "center"; g.textBaseline = "middle";
+    for (const t of blancos) { g.beginPath(); g.arc(t.x, t.y, 7, 0, 7); g.fillStyle = t.on ? "#facc15" : "#ffffff30"; g.fill(); }
+    for (const b of bochas) { g.beginPath(); g.arc(b.x, b.y, b.r + (b.luz ? 3 : 0), 0, 7); g.fillStyle = b.luz ? "#fff" : b.c; g.fill(); g.lineWidth = 3; g.strokeStyle = "#fff8"; g.stroke(); g.font = "20px serif"; g.fillStyle = "#fff"; g.fillText(b.i, b.x, b.y + 1); if (b.luz) b.luz--; }
+    g.strokeStyle = m.paleta; g.lineWidth = 12;
+    for (const p of paletas) { const [x, y] = punta(p); g.beginPath(); g.moveTo(p.px, 352); g.lineTo(x, y); g.stroke(); }
+    if (bola) { const gr = g.createRadialGradient(bola.x - 3, bola.y - 3, 1, bola.x, bola.y, R); gr.addColorStop(0, "#fff"); gr.addColorStop(1, "#8b93a3"); g.fillStyle = gr; g.beginPath(); g.arc(bola.x, bola.y, R, 0, 7); g.fill(); }
+  };
+  // cada dedo maneja la paleta de su lado, así se pueden usar las dos a la vez
+  const dedos = new Map();
+  const actualizar = () => paletas.forEach((p, i) => p.sube = [...dedos.values()].includes(i));
+  const apretar = (id, i) => { lanzar(); dedos.set(id, i); actualizar(); };
+  api.on(c, "pointerdown", e => { e.preventDefault(); const r = c.getBoundingClientRect(); apretar(e.pointerId, e.clientX < r.left + r.width / 2 ? 0 : 1); });
+  for (const ev of ["pointerup","pointercancel"]) api.on(window, ev, e => { dedos.delete(e.pointerId); actualizar(); });
+  api.on(window, "keydown", e => { const i = {ArrowLeft:0, ArrowRight:1}[e.key]; if (i != null) { e.preventDefault(); apretar("t" + i, i); } });
+  api.on(window, "keyup", e => { const i = {ArrowLeft:0, ArrowRight:1}[e.key]; if (i != null) { dedos.delete("t" + i); actualizar(); } });
+  const botones = nodo("div", "pad");
+  ["◀ Paleta","Paleta ▶"].forEach((t, i) => { const b = nodo("button", "b", t); b.type = "button"; b.style.cssText = "width:45%;height:60px;font-size:1rem;touch-action:none"; b.onpointerdown = e => { e.preventDefault(); b.releasePointerCapture?.(e.pointerId); apretar(e.pointerId, i); }; botones.append(b); });
+  campo.append(botones);
+  api.every(16, () => { if (fin) return; for (let k = 0; k < 4; k++) paso();
+    // si la bola queda trabada, un empujoncito
+    if (bola && Math.hypot(bola.vx, bola.vy) < .25) { if (++quieta > 60) { bola.vy -= 4; bola.vx += bola.x < 150 ? 2 : -2; quieta = 0; } } else quieta = 0;
+    pintar(); });
+  ayuda(campo, "Tocá la izquierda o la derecha para mover cada paleta. Prendé las 5 luces para sumar 1000."); marcador(); pintar(); api.aviso("Tocá para lanzar la bola");
+}
