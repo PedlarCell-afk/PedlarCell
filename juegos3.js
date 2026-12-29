@@ -176,3 +176,208 @@ function buscar(campo){
   api.every(1000, () => { if (!fin) { seg++; marcador(); } });
   campo.append(muestra, escena); marcador();
 }
+
+// escena a pantalla: dibuja en SVG y avisa dónde se tocó, en coordenadas del dibujo
+function escenario(campo, w, h){
+  const d = nodo("div"); d.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="display:block;width:100%;max-width:${Math.max(240, (innerHeight - 250) * w / h)}px;margin:0 auto;border-radius:14px;touch-action:manipulation"></svg>`;
+  campo.append(d); return d.firstChild;
+}
+const punto = (s, e) => { const r = s.getBoundingClientRect(), v = s.viewBox.baseVal; return [(e.clientX - r.left) / r.width * v.width, (e.clientY - r.top) / r.height * v.height]; };
+
+function bomberos(campo){
+  const W = 300, H = 400, s = escenario(campo, W, H), nv = api.nivel();
+  const VENT = [0,1,2,3].flatMap(f => [0,1,2].map(c => ({x:52 + c*76, y:58 + f*62, f:0})));
+  let seg = 60, apagados_ = 0, dano = 0, agua = 100, chorro = null, andando = false, fin = false, prox = 0;
+  const marcador = () => { api.puntos(apagados_ * 10); $("puntos").textContent = `Apagados: ${apagados_} · Tiempo: ${seg}s`; };
+  const llama = v => { const k = .45 + v.f / 100 * .75; return `<g transform="translate(${v.x + 22} ${v.y + 40}) scale(${k.toFixed(2)})"><path d="M0 0C-22 0 -24 -20 -12 -32C-12 -22 -6 -20 -5 -24C-10 -38 0 -48 6 -56C4 -42 22 -34 21 -16C21 -6 14 0 0 0Z" fill="#ff6a00"/><path d="M0 -1C-12 -1 -12 -13 -4 -22C-3 -14 3 -16 2 -26C12 -18 14 -1 0 -1Z" fill="#ffd21e"/><circle cx="-6" cy="-62" r="7" fill="#6669"/><circle cx="6" cy="-74" r="10" fill="#6665"/></g>`; };
+  const pintar = () => {
+    s.innerHTML = `<rect width="${W}" height="${H}" fill="#1b2a4a"/><circle cx="262" cy="24" r="11" fill="#f5f3d0"/>
+<rect x="34" y="40" width="232" height="272" fill="#b5654a"/><rect x="28" y="32" width="244" height="12" rx="3" fill="#7c4330"/>` +
+      VENT.map(v => `<rect x="${v.x}" y="${v.y}" width="44" height="42" rx="3" fill="${v.f ? "#3a1c10" : "#ffe9a6"}" stroke="#5a2f22" stroke-width="3"/>${v.f ? llama(v) : `<path d="M${v.x + 22} ${v.y}v42M${v.x} ${v.y + 21}h44" stroke="#5a2f22" stroke-width="2"/>`}`).join("") +
+      `<rect y="312" width="${W}" height="88" fill="#4b4f58"/><path d="M0 376H${W}" stroke="#fff6" stroke-width="3" stroke-dasharray="18 12"/>
+<g transform="translate(98 318)"><rect width="104" height="40" rx="6" fill="#e3202b"/><rect x="72" y="7" width="24" height="16" rx="2" fill="#bfe6ff"/><path d="M6 8H62M6 16H62M14 8v8M28 8v8M42 8v8M56 8v8" stroke="#ddd" stroke-width="3"/><rect x="44" y="-7" width="14" height="7" rx="2" fill="${andando && !fin && seg % 2 ? "#35e0ff" : "#2563eb"}"/><circle cx="22" cy="42" r="11" fill="#111"/><circle cx="22" cy="42" r="4" fill="#999"/><circle cx="82" cy="42" r="11" fill="#111"/><circle cx="82" cy="42" r="4" fill="#999"/></g>
+<g transform="translate(228 350)"><path d="M-5 0v14M5 0v14" stroke="#222" stroke-width="5"/><rect x="-10" y="-22" width="20" height="24" rx="5" fill="#c9771a"/><path d="M-10 -8h20" stroke="#ffe14d" stroke-width="3"/><circle cy="-30" r="8" fill="#f4c7a1"/><path d="M-11 -32Q-10 -45 0 -45Q10 -45 11 -32Z" fill="#e3202b"/></g>` +
+      (chorro ? `<path d="M218 336Q${(218 + chorro[0]) / 2} ${Math.min(336, chorro[1]) - 60} ${chorro[0]} ${chorro[1]}" stroke="#35e0ff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="${chorro[0]}" cy="${chorro[1]}" r="12" fill="#bff3ff" opacity=".7"/>` : "") +
+      `<rect x="8" y="388" width="130" height="8" rx="4" fill="#222"/><rect x="8" y="388" width="${agua * 1.3}" height="8" rx="4" fill="#35e0ff"/><rect x="162" y="388" width="130" height="8" rx="4" fill="#222"/><rect x="162" y="388" width="${Math.min(100, dano) * 1.3}" height="8" rx="4" fill="#ff6a00"/><text x="8" y="385" font-size="9" fill="#fff">Agua</text><text x="162" y="385" font-size="9" fill="#fff">Daño del edificio</text>`;
+  };
+  const prender = () => { const l = VENT.filter(v => !v.f); if (l.length) l[azar(l.length)].f = 25; };
+  api.on(s, "pointerdown", e => {
+    if (fin) return;
+    if (!andando) { andando = true; api.aviso(""); }
+    if (agua < 8) return api.aviso("¡Sin agua! Esperá que cargue");
+    agua -= 8; const [x, y] = punto(s, e); chorro = [x, y];
+    const v = VENT.find(v => v.f && x > v.x - 8 && x < v.x + 52 && y > v.y - 14 && y < v.y + 52);
+    if (v) { v.f -= 45; if (v.f <= 0) { v.f = 0; apagados_++; } api.aviso(""); }
+    marcador(); pintar(); api.after(180, () => { chorro = null; pintar(); });
+  });
+  let paso = 0;
+  api.every(200, () => {
+    if (!andando || fin) return;
+    agua = Math.min(100, agua + [6,4.5,3.5][nv]);
+    if (--prox <= 0) { prender(); prox = [13,9,6][nv] + azar(4); }
+    for (const v of VENT) if (v.f) { v.f = Math.min(100, v.f + [1.4,2.2,3][nv]); if (v.f == 100) dano += .5; }
+    if (++paso % 5 == 0) { seg--; marcador(); }
+    if (dano >= 100 || seg <= 0) { fin = true; api.aviso(dano >= 100 ? `El fuego ganó. Apagaste ${apagados_}` : `¡Salvaste el edificio! 🚒 Apagaste ${apagados_}`); api.fin(); }
+    pintar();
+  });
+  ayuda(campo, "Tocá las ventanas con fuego para tirarles agua. Aguantá 60 segundos.");
+  prender(); prender(); marcador(); pintar(); api.aviso("Tocá para salir a apagar incendios");
+}
+
+function caracoles(campo){
+  const W = 300, H = 400, s = escenario(campo, W, H), nv = api.nivel();
+  let cosas = [], n = 0, seg = [60,50,40][nv], andando = false, fin = false, ola = 0, paso = 0;
+  const marcador = () => { api.puntos(n); $("puntos").textContent = `Puntos: ${n} · Tiempo: ${seg}s`; };
+  const COL_ = ["#f7b7a3","#fde0c0","#d9a7e0","#fff1d6"];
+  const caracol = c => `<ellipse cy="9" rx="13" ry="3" fill="#0002"/><path d="M-13 6C-14 -8 -4 -15 6 -12C15 -9 16 4 8 8Z" fill="${c}" stroke="#8a5a3c" stroke-width="1.6"/><path d="M5 2C9 -4 0 -8 -3 -3C-5 2 1 5 3 1C4 -2 0 -3 0 0" fill="none" stroke="#8a5a3c" stroke-width="1.6"/>`;
+  const cangrejo = `<ellipse cy="10" rx="15" ry="3" fill="#0002"/><path d="M-9 4L-16 10M-6 6L-10 12M9 4L16 10M6 6L10 12" stroke="#b3121c" stroke-width="2"/><ellipse rx="12" ry="9" fill="#e3202b"/><circle cx="-15" cy="-7" r="5" fill="#e3202b"/><circle cx="15" cy="-7" r="5" fill="#e3202b"/><circle cx="-4" cy="-10" r="2.5" fill="#fff"/><circle cx="4" cy="-10" r="2.5" fill="#fff"/><circle cx="-4" cy="-10" r="1.2"/><circle cx="4" cy="-10" r="1.2"/>`;
+  const perla = `<path d="M-12 4Q-14 -12 0 -12Q14 -12 12 4Z" fill="#ffc7dd" stroke="#b0567f" stroke-width="1.5"/><path d="M0 4L-8 -9M0 4V-12M0 4L8 -9" stroke="#b0567f" stroke-width="1"/><circle cy="5" r="5" fill="#fff" stroke="#999"/>`;
+  const crear = () => {
+    const r = Math.random(), t = r < [.1,.18,.26][nv] ? "cangrejo" : r > .94 ? "perla" : "caracol";
+    cosas.push({t, x:20 + azar(260), y:170 + azar(205), c:COL_[azar(4)], g:azar(60) - 30, v:t == "cangrejo" ? (Math.random() < .5 ? -1 : 1) * (2 + nv) : 0});
+  };
+  const pintar = () => {
+    // la ola sube y baja, y se lleva lo que moja
+    const orilla = 120 + Math.max(0, Math.sin(ola)) * [60,85,110][nv];
+    s.innerHTML = `<rect width="${W}" height="80" fill="#8fd0ff"/><circle cx="256" cy="28" r="15" fill="#ffe14d"/><g fill="#fffd"><ellipse cx="70" cy="30" rx="24" ry="9"/><circle cx="64" cy="24" r="10"/></g><rect y="80" width="${W}" height="${H - 80}" fill="#e8ce92"/>` +
+      cosas.map((o, i) => `<g transform="translate(${o.x} ${o.y}) rotate(${o.t == "caracol" ? o.g : 0})" data-i="${i}">${o.t == "cangrejo" ? cangrejo : o.t == "perla" ? perla : caracol(o.c)}<circle r="22" fill="transparent"/></g>`).join("") +
+      `<path d="M0 80V${orilla}q25 -12 50 0t50 0t50 0t50 0t50 0t50 0V80Z" fill="#1f8fc4" opacity=".93"/><path d="M0 ${orilla}q25 -12 50 0t50 0t50 0t50 0t50 0t50 0" stroke="#fff" stroke-width="5" fill="none"/>`;
+    return orilla;
+  };
+  api.on(s, "pointerdown", e => {
+    if (fin) return;
+    if (!andando) { andando = true; return api.aviso(""); }
+    const g = e.target.closest("[data-i]"); if (!g) return;
+    const [o] = cosas.splice(+g.dataset.i, 1);
+    if (o.t == "cangrejo") { n = Math.max(0, n - 15); api.aviso("¡Ay, un cangrejo! −15"); }
+    else { n += o.t == "perla" ? 50 : 10; api.aviso(o.t == "perla" ? "¡Una perla! +50" : ""); }
+    marcador(); pintar();
+  });
+  api.every(100, () => {
+    if (!andando || fin) return;
+    ola += [.045,.06,.075][nv];
+    for (const o of cosas) if (o.v) { o.x += o.v; if (o.x < 16 || o.x > 284) o.v *= -1; }
+    if (++paso % 6 == 0 && cosas.length < 11) crear();
+    if (paso % 10 == 0) { seg--; marcador(); }
+    const orilla = pintar(); cosas = cosas.filter(o => o.y > orilla - 4);
+    if (seg <= 0) { fin = true; api.aviso(`¡Se terminó el día de playa! 🐚 ${n} puntos`); api.fin(); }
+  });
+  ayuda(campo, "Tocá los caracoles antes de que se los lleve la ola. Las perlas valen más. ¡Cuidado con los cangrejos!");
+  for (let i = 0; i < 7; i++) crear(); marcador(); pintar(); api.aviso("Tocá la playa para empezar");
+}
+
+// cocina: aprender la receta o jugar a armarla de memoria
+const RECETAS = [
+  {plato:"🍕", nombre:"Pizza casera", rinde:"2 pizzas", ing:["🌾 500 g de harina","💧 300 ml de agua tibia","🧫 10 g de levadura seca","🧂 10 g de sal","🫒 2 cucharadas de aceite","🍅 Salsa de tomate","🧀 300 g de muzzarella"],
+   pasos:["Mezclá la harina con la levadura y la sal.","Agregá el agua tibia y el aceite, y amasá 10 minutos.","Tapá la masa y dejala levar 1 hora.","Estirá la masa en la pizzera y ponele salsa.","Cociná en horno fuerte 10 minutos.","Agregá la muzzarella y volvé al horno 5 minutos."]},
+  {plato:"🍳", nombre:"Tortilla de papas", rinde:"4 porciones", ing:["🥔 4 papas","🥚 5 huevos","🧅 1 cebolla","🧂 Sal","🫒 Aceite"],
+   pasos:["Pelá y cortá las papas y la cebolla en láminas finas.","Freílas a fuego medio hasta que estén blandas.","Batí los huevos con sal en un bol.","Mezclá las papas escurridas con el huevo.","Volcá todo en la sartén y cociná a fuego bajo.","Dala vuelta con un plato y cociná el otro lado hasta que el huevo esté firme."]},
+  {plato:"🥩", nombre:"Milanesas", rinde:"4 porciones", ing:["🥩 8 bifes finos","🥚 3 huevos","🧄 Ajo y perejil","🍞 Pan rallado","🧂 Sal","🫒 Aceite"],
+   pasos:["Batí los huevos con ajo, perejil y sal.","Pasá cada bife por el huevo.","Cubrilo con pan rallado y apretá bien.","Calentá el aceite en la sartén.","Freí cada lado hasta que esté dorado y la carne bien cocida.","Apoyalas en papel para sacar el aceite que sobra."]},
+  {plato:"🥞", nombre:"Panqueques", rinde:"10 panqueques", ing:["🌾 1 taza de harina","🥛 1 taza y media de leche","🥚 2 huevos","🧈 1 cucharada de manteca","🍮 Dulce de leche"],
+   pasos:["Batí los huevos con la leche.","Agregá la harina de a poco, sin grumos.","Dejá reposar la mezcla 20 minutos.","Enmantecá la sartén y volcá un poco de mezcla.","Cuando se despegan los bordes, dalo vuelta.","Rellená con dulce de leche y enrollá."]},
+  {plato:"🍝", nombre:"Fideos con tuco", rinde:"4 porciones", ing:["🍝 500 g de fideos","🍅 Puré de tomate","🧅 1 cebolla","🧄 1 diente de ajo","🧂 Sal","🫒 Aceite"],
+   pasos:["Picá la cebolla y el ajo.","Rehogalos en aceite hasta que la cebolla quede transparente.","Agregá el tomate y la sal, y cociná 20 minutos a fuego bajo.","Hervé abundante agua con sal.","Cociná los fideos el tiempo que diga el paquete.","Colalos y servilos con el tuco."]}];
+const DESPENSA = ["🍫 Chocolate","🍌 Banana","🐟 Atún","🍚 Arroz","🥒 Pepino","🍯 Miel","🥜 Maní","🍋 Limón","🌽 Choclo","🍓 Frutillas"];
+function cocina(campo){
+  const r = RECETAS[api.tema()] || RECETAS[0], jugar = api.nivel() == 1;
+  const titulo = nodo("p", "aviso", `<span style="font-size:3rem">${r.plato}</span><br>${r.nombre} · ${r.rinde}`), zona = nodo("div");
+  campo.append(titulo, zona); ayuda(campo, "Si sos chico, cociná siempre con un adulto: cuidado con el fuego, el horno y los cuchillos.");
+  if (!jugar) {
+    let i = -1;
+    const ver = () => {
+      zona.innerHTML = ""; api.aviso("");
+      api.puntos(0, i < 0 ? "Ingredientes" : `Paso ${i + 1} de ${r.pasos.length}`);
+      zona.append(nodo("div", "b", i < 0 ? r.ing.join("<br>") : `<span style="font-size:1.15rem">${r.pasos[i]}</span>`));
+      zona.firstChild.style.cssText = "display:block;line-height:1.8;text-align:" + (i < 0 ? "left" : "center");
+      const a = nodo("div", "acciones");
+      if (i >= 0) a.append(boton("← Antes", () => { i--; ver(); }));
+      a.append(i < r.pasos.length - 1 ? boton(i < 0 ? "Empezar a cocinar" : "Siguiente →", () => { i++; ver(); }, "r") : boton("✅ ¡Listo!", () => { api.aviso("¡Buen provecho! Ahora probá el modo Jugar 👨‍🍳"); api.fin(); }, "r"));
+      zona.append(a);
+    };
+    return ver();
+  }
+  let errores = 0, halladas = 0, sig = 0;
+  const marcador = () => api.puntos(0, `Errores: ${errores}`);
+  const ordenar = () => {
+    zona.innerHTML = ""; api.aviso("Ahora tocá los pasos en orden");
+    const hechos = nodo("ol"); hechos.style.cssText = "padding-left:22px;line-height:1.5"; zona.append(hechos);
+    for (const t of mezclar([...r.pasos])) zona.append(boton(t, e => {
+      if (t != r.pasos[sig]) { errores++; marcador(); return api.aviso("Todavía no, va otro paso antes"); }
+      hechos.append(nodo("li", "", t)); e.currentTarget.remove(); api.aviso("¡Bien!");
+      if (++sig == r.pasos.length) { api.aviso(`¡Te salió! ${r.plato} con ${errores} errores`); api.fin(); }
+    }, "opcion"));
+  };
+  const g = grilla(2); g.style.gap = "6px";
+  api.aviso("Elegí los ingredientes de esta receta");
+  for (const t of mezclar([...r.ing, ...mezclar(DESPENSA.filter(x => !r.ing.some(y => y.includes(x.split(" ")[1])))).slice(0, 5)])) {
+    const b = boton(t, () => {
+      if (b.dataset.listo) return;
+      b.dataset.listo = 1;
+      if (!r.ing.includes(t)) { errores++; b.style.opacity = .3; marcador(); return api.aviso("Eso no va"); }
+      b.style.background = "#22a04f"; api.aviso("¡Va!");
+      if (++halladas == r.ing.length) api.after(700, ordenar);
+    });
+    b.style.fontSize = ".82rem"; g.append(b);
+  }
+  zona.append(g); marcador();
+}
+
+// carreras: la pista viene hacia vos; hay que esquivar y llegar a la meta
+const PISTAS = [ // pasto, asfalto, borde, adorno, curva, largo, resbalón
+  {pasto:"#2f7d32", asfalto:"#555a63", borde:"#fff", adorno:"🌳", curva:45, largo:5200, patina:0},
+  {pasto:"#d9b56b", asfalto:"#6b625a", borde:"#e3202b", adorno:"🌵", curva:70, largo:6000, patina:0},
+  {pasto:"#4b5563", asfalto:"#3b3f49", borde:"#facc15", adorno:"🏢", curva:60, largo:6000, patina:0},
+  {pasto:"#e8f2fb", asfalto:"#8b98a8", borde:"#2563eb", adorno:"🌲", curva:62, largo:5600, patina:.86},
+  {pasto:"#5b4636", asfalto:"#77614c", borde:"#f4c7a1", adorno:"⛰️", curva:90, largo:6400, patina:0}];
+function carreras(campo){
+  const W = 300, H = 400, [c, g] = lienzo(campo, W, H), p = PISTAS[api.tema()] || PISTAS[0], nv = api.nivel();
+  const tope = [5.5,7.5,9.5][nv], ANCHO = [170,150,132][nv];
+  const centro = d => W/2 + Math.sin(d / 520) * p.curva * .7 + Math.sin(d / 230) * p.curva * .3; // d = metros de pista
+  let d = 0, x = centro(0), vx = 0, vel = 0, t = 0, choques = 0, andando = false, fin = false, dir = 0, rivales = [], prox = 500, golpe = 0;
+  const autito = (cx, cy, color) => { g.fillStyle = "#111"; [[-17,-20],[11,-20],[-17,10],[11,10]].forEach(([a,b]) => g.fillRect(cx + a, cy + b, 6, 13)); caja(g, cx - 13, cy - 25, 26, 50, color, 8); caja(g, cx - 9, cy - 12, 18, 11, "#bfe6ff", 3); caja(g, cx - 9, cy + 9, 18, 7, "#0006", 2); };
+  const Y = 330; // el auto propio queda fijo abajo
+  const pintar = () => {
+    g.fillStyle = p.pasto; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 6) { const m = d + (Y - y), cx = centro(m), franja = (m / 30 | 0) % 2;
+      g.fillStyle = franja ? p.borde : "#999"; g.fillRect(cx - ANCHO/2 - 8, y, ANCHO + 16, 7);
+      g.fillStyle = p.asfalto; g.fillRect(cx - ANCHO/2, y, ANCHO, 7);
+      if (franja) { g.fillStyle = "#fff9"; g.fillRect(cx - 2, y, 4, 7); } }
+    g.font = "26px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let k = Math.floor((d - 70) / 110); k * 110 < d + Y + 40; k++) { const y = Y - (k * 110 - d), lado = k % 2 ? -1 : 1; g.fillText(p.adorno, centro(k * 110) + lado * (ANCHO/2 + 36), y); }
+    const meta = Y - (p.largo - d);
+    if (meta > -20) for (let i = 0; i < ANCHO / 14 - 1; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? "#000" : "#fff"; g.fillRect(centro(p.largo) - ANCHO/2 + i*14, meta + j*12, 14, 12); }
+    for (const r of rivales) autito(centro(r.d) + r.lado, Y - (r.d - d), r.color);
+    if (!(golpe % 6 > 2)) autito(x, Y, "#e3202b");
+    caja(g, 10, 10, W - 20, 8, "#0006", 4); caja(g, 10, 10, Math.max(8, (W - 20) * Math.min(1, d / p.largo)), 8, "#facc15", 4);
+    g.fillText("🏁", W - 18, 32);
+  };
+  const marcador = () => api.puntos(0, `Tiempo: ${(t / 1000).toFixed(1)}s · Choques: ${choques}`);
+  const arrancar = () => { if (!andando && !fin) { andando = true; api.aviso(""); } };
+  // se maneja manteniendo apretadas las flechas o arrastrando el dedo sobre la pista
+  let dedo = null;
+  const mirar = e => { const r = c.getBoundingClientRect(); dedo = (e.clientX - r.left) / r.width * W; };
+  api.on(c, "pointerdown", e => { arrancar(); c.setPointerCapture?.(e.pointerId); mirar(e); });
+  api.on(c, "pointermove", e => { if (dedo != null) mirar(e); });
+  for (const ev of ["pointerup","pointercancel"]) api.on(window, ev, () => { dedo = null; dir = 0; });
+  api.on(window, "keydown", e => { const k = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (k) { e.preventDefault(); arrancar(); dir = k; } });
+  api.on(window, "keyup", e => { if (e.key == "ArrowLeft" || e.key == "ArrowRight") dir = 0; });
+  const flechas = nodo("div", "pad");
+  for (const [k, txt] of [[-1,"◀"],[1,"▶"]]) { const b = nodo("button", "b", txt); b.type = "button"; b.style.cssText = "width:45%;height:60px"; b.setAttribute("aria-label", k < 0 ? "Izquierda" : "Derecha"); b.onpointerdown = e => { e.preventDefault(); arrancar(); dir = k; }; flechas.append(b); }
+  campo.append(flechas);
+  api.every(30, () => {
+    if (!andando || fin) return;
+    t += 30; if (golpe) golpe--;
+    const afuera = Math.abs(x - centro(d)) > ANCHO/2 - 10;
+    vel += ((afuera ? tope * .4 : tope) - vel) * .05;
+    const quiere = dedo != null ? Math.max(-5, Math.min(5, (dedo - x) * .2)) : dir * 4.6;
+    vx = p.patina ? vx * p.patina + quiere * (1 - p.patina) : quiere;
+    x = Math.max(14, Math.min(W - 14, x + vx)); d += vel;
+    if (d > prox && d < p.largo - 700) { rivales.push({d:d + 420, lado:(azar(3) - 1) * (ANCHO/2 - 24), v:1 + azar(2), color:["#2563eb","#facc15","#22a04f","#b36bff","#fff"][azar(5)]}); prox = d + [420,320,240][nv] + azar(150); }
+    for (const r of rivales) { r.d += r.v; if (!golpe && Math.abs(r.d - d) < 46 && Math.abs(centro(r.d) + r.lado - x) < 25) { choques++; golpe = 40; vel = 1; api.aviso("¡Choque! 💥"); api.after(700, () => { if (!fin) api.aviso(""); }); } }
+    rivales = rivales.filter(r => r.d > d - 100);
+    if (d >= p.largo) { fin = true; const s = (t / 1000).toFixed(1); api.aviso(`🏁 ¡Llegaste en ${s}s con ${choques} choques!`); api.fin(); }
+    marcador(); pintar();
+  });
+  ayuda(campo, "Mantené las flechas o arrastrá el dedo por la pista. Salirte del asfalto te frena."); marcador(); pintar(); api.aviso("Tocá para largar");
+}
