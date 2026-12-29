@@ -58,6 +58,12 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 .paleta{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}.paleta button{aspect-ratio:1;border-radius:50%;border:2px solid #555}.paleta button.sel{outline:3px solid #fff;outline-offset:2px}
 .voto{display:flex;gap:6px}.voto .b{font-size:1.25rem;padding:6px 10px}.voto .b.elegido{background:#22a04f;border-color:#22a04f}.voto .b:disabled{cursor:default}.voto .b:disabled:not(.elegido){opacity:.35}
 .voto.pide .b{border-color:#facc15;animation:pide .7s ease-in-out 6}@keyframes pide{50%{transform:scale(1.2)}}
+#pantalla{display:block;margin:0 0 8px auto;padding:7px 12px;font-size:.8rem}
+/* pantalla completa: el juego ocupa todo y se agranda con sus botones */
+body.lleno{overflow:hidden}body.lleno #juego{position:fixed;inset:0;z-index:40;background:#0b0b0f;overflow:hidden}
+body.lleno #pantalla{position:absolute;top:6px;right:8px;margin:0;z-index:2}
+body.lleno #escala{position:absolute;left:50%;top:48px;width:min(100vw,460px);padding:0 10px;transform-origin:top center}
+body.lleno #escala .ayuda{display:none}body.lleno #otra{padding:8px 14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,17 +75,20 @@ dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b
 <input type="search" id="buscador" placeholder="🔎 Buscar juego…" aria-label="Buscar juego" autocomplete="off" enterkeyhint="search">
 <div id="hub"></div>
 <div id="juego" hidden>
+  <button type="button" id="pantalla" class="b">⛶ Pantalla completa</button>
+  <div id="escala">
   <div id="opciones"></div>
   <div class="marcador"><span id="puntos"></span><span id="record"></span></div>
   <div id="campo"></div>
   <div class="aviso" id="aviso" aria-live="polite"></div>
   <p style="text-align:center"><button class="b r" id="otra">Jugar de nuevo</button></p>
+  </div>
 </div>
 </main>
 <script src="visitas.js"></script>
 <script src="juegos2.js?v=20261229"></script>
 <script src="juegos3.js?v=20261229"></script>
-<script src="juegos4.js?v=20261229b"></script>
+<script src="juegos4.js?v=20261229c"></script>
 <script>
 const $ = id => document.getElementById(id);
 const azar = n => Math.floor(Math.random() * n);
@@ -492,6 +501,24 @@ function ciudad(campo){
 }
 
 const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear], ["rompecabezas","🧩","Rompecabezas",rompecabezas], ["quince","🔀","Ordená los números",quince], ["cables","🔌","Conectá los cables",cables], ["laberinto","🌀","Laberinto",laberinto], ["buscar","🔎","Buscando a Pedro y Lara",buscar], ["bomberos","🚒","Bomberos",bomberos], ["caracoles","🐚","Caracoles en la playa",caracoles], ["cocina","👨‍🍳","Cocina",cocina], ["carreras","🏎️","Carreras",carreras], ["pinball","🕹️","Pinball",pinball], ["tubos","🧪","Ordená los colores",tubos], ["mascota","🐶","Mi mascota",mascota], ["pintureria","🎨","La pinturería",pintureria], ["neon","🌆","Costa Neón",neon]];
+// pantalla completa (y volver): se escala todo junto para que los botones sigan a la vista
+function ajustar(){
+  const e = $("escala");
+  if (!document.body.classList.contains("lleno")) return e.style.transform = "";
+  const k = Math.max(.3, Math.min(2.6, innerWidth / e.offsetWidth, (innerHeight - 54) / e.offsetHeight));
+  e.style.transform = `translateX(-50%) scale(${k})`;
+}
+function pantalla(si){
+  if (document.body.classList.contains("lleno") == si) return;
+  document.body.classList.toggle("lleno", si);
+  $("pantalla").textContent = si ? "✕ Achicar" : "⛶ Pantalla completa";
+  // además esconde la barra del navegador donde se puede (en iPhone no existe)
+  try { if (si) document.documentElement.requestFullscreen?.()?.catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {}
+  ajustar(); scrollTo(0, 0);
+}
+$("pantalla").onclick = () => pantalla(!document.body.classList.contains("lleno"));
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && actual != "neon") pantalla(false); });
+addEventListener("resize", ajustar); new ResizeObserver(ajustar).observe($("escala"));
 function mostrar(){
   limpiar.forEach(f => f()); limpiar = [];
   const j = JUEGOS.find(x => x[0] == location.hash.slice(1));
@@ -500,6 +527,9 @@ function mostrar(){
   $("volver").textContent = j ? "← Juegos" : "← Volver"; $("volver").href = j ? "#" : "./";
   $("campo").innerHTML = ""; $("aviso").textContent = ""; $("puntos").textContent = ""; $("record").textContent = "";
   scrollTo(0, 0);
+  // Costa Neón ya ocupa toda la pantalla y tiene su propio botón
+  if (!j || j[0] == "neon") pantalla(false);
+  $("pantalla").hidden = !j || j[0] == "neon" || cerrado(j[0]);
   $("sugerir").hidden = !!j;
   $("cMsg").textContent = ""; $("buscador").hidden = !!j;
   $("voto").hidden = !j || cerrado(j[0]); $("voto").classList.remove("pide");

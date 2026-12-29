@@ -107,7 +107,11 @@ function neon(campo){
     const lupa = "position:absolute;left:10px;width:44px;height:44px;border-radius:12px;background:#000b;font-size:1.5rem;line-height:1;touch-action:manipulation;";
     const bMas = btn("+", lupa + "top:150px", () => zoom(s.zoom*1.25)), bMenos = btn("−", lupa + "top:200px", () => zoom(s.zoom/1.25));
     bMas.setAttribute("aria-label", "Acercar"); bMenos.setAttribute("aria-label", "Alejar");
-    capa.append(hud, cartel, mini, bMis, bPer, bMas, bMenos, bCorre, bAuto, salir(), lista);
+    const bPant = btn("⛶", "position:absolute;left:102px;top:10px;width:40px;height:38px;border-radius:12px;background:#000a", () => {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.()?.catch(() => {}); } catch {} });
+    bPant.setAttribute("aria-label", "Pantalla completa"); bPant.hidden = !document.documentElement.requestFullscreen;
+    limpiar.push(() => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
+    capa.append(hud, cartel, mini, bMis, bPer, bMas, bMenos, bCorre, bAuto, bPant, salir(), lista);
     const avisar = (t, seg = 3) => { msg = t; tMsg = seg; };
     const cerca = () => [...parados, ...trafico].find(a => Math.hypot(a.x - yo.x, a.y - yo.y) < 70 && parados.includes(a));
     function subirBajar(){
