@@ -2,7 +2,7 @@
 const ESTILOS = [
   // id, nombre, idea, fondo, botones, panel, texto, borde, gris
   ["pedlar","Pedlar","El de siempre","#0b0b0f","#e3202b"],
-  ["gamer","Gamer","Neón sobre fondo oscuro","#070314","#8b2cff","#150c30","#eafcff","#5b2bd0","#a9a2d0"],
+  ["gamer","Gamer","Arcade, neón y juegos","#070314","#8b2cff","#150c30","#eafcff","#5b2bd0","#b7b0dd"],
   ["minimalista","Minimalista","Limpio y con aire","#ffffff","#18181b","#f7f7f8","#18181b","#e6e6e9","#60606a"],
   ["ecologico","Ecológico","Verdes y tonos naturales","#f1f6ec","#2f6b2a","#ffffff","#1e2d1a","#d0e0c4","#51644a"],
   ["simple","Simple","Letras grandes y fondo claro","#ffffff","#0b7a32","#f3f3f3","#111111","#b8b8b8","#444444"],
@@ -28,6 +28,7 @@ function ponerEstilo(){
   for (const [x] of ESTILOS) b.classList.toggle("est-" + x, x == id && x != "pedlar");
   for (const v of ["--fondo","--panel","--texto","--gris","--borde","--rojo"]) b.style.removeProperty(v);
   b.classList.toggle("est-claro", false);
+  if (id == "gamer" && !enPanel && !$("letraGamer")) document.head.insertAdjacentHTML("beforeend", '<link id="letraGamer" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');
   const fondo = propio.fondo || (id != "pedlar" ? e[3] : null), boton = propio.boton || (id != "pedlar" ? e[4] : null);
   if (!enPanel && boton) b.style.setProperty("--rojo", boton);
   if (!enPanel && fondo) {
@@ -40,20 +41,22 @@ function ponerEstilo(){
     b.classList.toggle("est-claro", claro);
   }
 }
-// botón del público: solo aparece si desde el panel se activó algún estilo
-function botonEstilo(){
-  const c = estiloCfg(); $("barraEstilo").hidden = !c.on.length;
+// botón del público: un cuadradito con flecha; solo aparece si hay algún estilo activado
+function botonEstilo(){ $("barraEstilo").hidden = !estiloCfg().on.length; }
+function menuEstilo(abrir){
+  const c = estiloCfg(), m = $("menuEstilo"), ahora = estiloPrueba || estiloElegido();
+  if (abrir) m.innerHTML = "<strong>Elegí tu estilo</strong>" + ESTILOS.filter(e => e[0] == "pedlar" || c.on.includes(e[0])).map(e =>
+    `<button type="button" data-est="${e[0]}" aria-pressed="${e[0] == ahora}"><i style="background:${(c.col[e[0]] || {}).boton || e[4]}"></i>${e[1]}<span>${e[0] == ahora ? "✓" : ""}</span></button>`).join("");
+  m.hidden = !abrir; $("tuEstilo").setAttribute("aria-expanded", abrir);
 }
-$("tuEstilo").onclick = () => {
-  const c = estiloCfg(), ahora = estiloElegido();
-  $("listaEstiloPublico").innerHTML = ESTILOS.filter(e => e[0] == "pedlar" || c.on.includes(e[0])).map(e => `<button type="button" class="btn linea" data-est="${e[0]}" aria-pressed="${e[0] == ahora}">${e[0] == ahora ? "✓ " : ""}${e[1]}<small>${e[2]}</small></button>`).join("");
-  $("dlgEstilo").showModal();
+$("tuEstilo").onclick = () => menuEstilo($("menuEstilo").hidden);
+$("menuEstilo").onclick = e => {
+  const b = e.target.closest("[data-est]"); if (!b) return;
+  estiloPrueba = null; try { localStorage.setItem("pedlarEstilo", b.dataset.est); } catch {}
+  ponerEstilo(); menuEstilo(false);
 };
-$("dlgEstilo").onclick = e => {
-  const b = e.target.closest("[data-est]");
-  if (b) { estiloPrueba = null; try { localStorage.setItem("pedlarEstilo", b.dataset.est); } catch {} ponerEstilo(); }
-  if (b || e.target.closest("[data-x]") || e.target == $("dlgEstilo")) $("dlgEstilo").close();
-};
+addEventListener("click", e => { if (!e.target.closest("#barraEstilo")) menuEstilo(false); });
+addEventListener("keydown", e => { if (e.key == "Escape") menuEstilo(false); });
 // panel
 function muestra(e, p){
   const fondo = p.fondo || e[3], boton = p.boton || e[4], texto = estiloClaro(fondo) ? "#161616" : "#f6f6f7";
@@ -90,5 +93,5 @@ $("listaEstilos").onchange = e => {
   if (t.dataset.col) { c.col[id] = {...c.col[id], [t.dataset.col]:t.value}; }
   cambiarEstilos(c); pintarEstilos();
 };
-addEventListener("hashchange", () => { if (location.hash == "#admin") estiloPrueba = null; ponerEstilo(); });
+addEventListener("hashchange", () => { menuEstilo(false); if (location.hash == "#admin") estiloPrueba = null; ponerEstilo(); });
 pintarEstilos();
