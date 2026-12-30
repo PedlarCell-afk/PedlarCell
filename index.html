@@ -264,6 +264,8 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 }
 .columnas .col>strong{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border:1px solid #55555e;border-left:4px solid var(--rojo);border-radius:10px;background:var(--panel);color:var(--texto);font-size:.9rem}.columnas .col>strong::after{content:'▾';font-size:1.3rem;color:var(--rojo);margin-left:12px}.columnas .col.abierto>strong::after{content:'▴'}
 @media(hover:hover){.columnas .col:not(.abierto):not(:hover)>:not(strong){display:none!important}.columnas .col:hover>strong::after{content:'▴'}}@media(hover:none){.columnas .col:not(.abierto)>:not(strong){display:none!important}}
+.columnas .col.colMp>strong{border-left-color:#009ee3!important}.columnas .col.colMp>strong::after{color:#009ee3!important}.hero .acciones.columnas .col>.btn.btnMp{flex-direction:column}
+.hero .acciones .btn.btnMp{background:#0a6cc9!important;color:#fff!important;border-color:#0a6cc9!important;text-align:center}.btnMp small{display:block;font-size:.6rem;color:#fff!important}
 .hero p[data-fijo]{margin:10px 0 0}
 @media(max-width:760px){.hero{min-height:0;padding-top:20px;padding-bottom:18px}.hero p{margin:10px 0 14px}.hero .muneco{margin-bottom:8px}section{padding-top:28px;padding-bottom:28px}footer{padding-top:24px}}
 /* Estética 2027 */
@@ -356,7 +358,6 @@ body:is(.est-minimalista,.est-ecologico).est-claro .hero{background:none}
 body.est-ecologico .columnas .col>strong{color:#fff!important}
 body.est-ecologico .hero h1{margin-bottom:22px}
 .btn.btnCiudad{background:#fff!important;color:#0b4ea2!important;border:2px solid #0b4ea2!important;font-weight:800}
-.hero .acciones .btn.btnMp{background:#0a6cc9!important;color:#fff!important;border:0;line-height:1.25;text-align:center}.btnMp small{display:block;font-size:.72rem;font-weight:600;color:#fff!important;opacity:.9}
 .recicCard{border:2px solid var(--verde);cursor:pointer}#dlgRecic{width:min(340px,calc(100vw - 24px))}.opRecic{display:grid;gap:8px;margin:12px 0 8px;text-align:center}.opRecic[hidden]{display:none}.opRecic form,.opRecic .caja{display:grid;gap:8px;border:1px solid var(--borde);border-radius:12px;padding:10px}.opRecic input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit;font-size:1rem}
 .recic{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 26px}#reciclaje h3{margin:18px 0 6px}#reciclaje p{max-width:65ch}
 #barraEstilo{position:relative;height:0;z-index:8}#barraEstilo[hidden]{display:none}
@@ -494,7 +495,6 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <p>Todo lo que necesitás para tu celular en un solo lugar. Venta y reparación en Venado Tuerto, Android y iPhone.</p>
   <div class="acciones columnas">
     <div class="col"><strong data-fijo>📍 Mi local</strong>
-      <a class="btn btnMp" href="point.html" data-fijo data-boton="mp">💳 Mercado Pago · Asesoramiento Comercial<small>Consultor Certificado · Venado Tuerto</small></a>
       <a class="btn" href="#productos" data-boton="productos">Ver productos</a>
       <a class="btn linea" href="#servicio" data-boton="servicio">Ver servicios</a>
       <a class="btn" data-fijo href="armar.html" data-boton="juego">🎮 Armá tu pedido</a>
@@ -503,6 +503,12 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
       <button class="btn linea" type="button" id="abrirCotizar" data-fijo data-boton="cotizar">Cotizar mi equipo</button>
       <a class="btn linea" href="#reciclaje" data-boton="reciclaje">♻️ Reciclaje</a>
       <a class="btn" id="juegosChico" href="juegos.html" data-fijo>+ Juegos</a>
+    </div>
+    <div class="col colMp"><strong data-fijo>💳 Mercado Pago</strong>
+      <a class="btn btnMp" href="point.html" data-fijo data-boton="mp">Asesoramiento Comercial<small>Consultor Certificado</small></a>
+      <a class="btn linea" href="point.html#point" data-fijo data-boton="mpPoint">Quiero mi Point</a>
+      <a class="btn linea" href="point.html#ayuda" data-fijo data-boton="mpAyuda">Ayuda Mercado Pago</a>
+      <a class="btn linea" href="point.html#contacto" data-fijo data-boton="mpAlta">Registrar mi comercio</a>
     </div>
     <div class="col"><strong data-fijo>🤝 Comunidad</strong>
       <a class="btn linea" href="#market" data-fijo style="background:#facc15;border-color:#facc15;color:#000" data-boton="market"><small>Comunidad </small>Market Place</a>
