@@ -226,7 +226,7 @@ body[data-solo] #volverInicio{display:block}
 body:not([data-solo="repuestos"]) #repuestos{display:none!important}
 body:not([data-solo="market"]) #market{display:none!important}
 #propiosCaja>h3{cursor:pointer}#propiosCaja>h3::after{content:" ▾";color:var(--rojo)}#propiosCaja.abierto>h3::after{content:" ▴"}#propiosCaja:not(.abierto)>.grilla{display:none}
-body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servicio"] main>:not(#servicio,#volverInicio),body[data-solo="repuestos"] main>:not(#repuestos,#volverInicio){display:none!important}
+body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servicio"] main>:not(#servicio,#volverInicio),body[data-solo="repuestos"] main>:not(#repuestos,#volverInicio),body[data-solo="reciclaje"] main>:not(#reciclaje,#volverInicio){display:none!important}
 /* mismo tamaño que antes: «Comunidad» va chico arriba del nombre */
 .hero .acciones [data-boton="market"],.hero .acciones [data-boton="repuestos"]{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;box-sizing:border-box;line-height:1.15;padding-top:3px;padding-bottom:3px;white-space:nowrap}
 .hero .acciones [data-boton="market"]{width:141px;padding-left:4px;padding-right:4px}
@@ -355,6 +355,7 @@ body.est-ecologico #eco{display:block;width:100%;max-width:520px;margin:0 auto 2
 body:is(.est-minimalista,.est-ecologico).est-claro .hero{background:none}
 body.est-ecologico .columnas .col>strong{color:#fff!important}
 body.est-ecologico .hero h1{margin-bottom:22px}
+.recic{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 26px}#reciclaje h3{margin:18px 0 6px}#reciclaje p{max-width:65ch}
 #barraEstilo{position:relative;height:0;z-index:8}#barraEstilo[hidden]{display:none}
 #tuEstilo{position:absolute;right:8px;top:6px;width:32px;height:32px;min-height:0;padding:0;border-radius:8px;color:#fff;font:700 1rem/1 sans-serif;cursor:pointer;background:var(--rojo);border:2px solid #ffffffb3;box-shadow:0 3px 10px #0006;transition:background .3s}
 #menuEstilo{position:absolute;right:8px;top:44px;width:210px;display:grid;gap:4px;padding:10px;border-radius:12px;background:var(--panel);color:var(--texto);border:1px solid var(--borde);box-shadow:0 12px 30px #0008}
@@ -479,7 +480,7 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
 <div class="hero" id="bienvenida">
   <div class="muneco-caja"><img class="muneco" src="muneco-hd.webp" alt="Muñeco de Pedlar Cell"><svg id="caraGamer" viewBox="0 0 16 19" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="16" height="19" fill="#0b0a1a"/><rect x="3" y="6" width="2" height="1" fill="#35e0ff"/><rect x="2" y="7" width="1" height="2" fill="#35e0ff"/><rect x="5" y="7" width="1" height="2" fill="#35e0ff"/><rect x="3" y="7" width="2" height="1" fill="#35e0ff"/><rect x="11" y="6" width="2" height="1" fill="#35e0ff"/><rect x="10" y="7" width="1" height="2" fill="#35e0ff"/><rect x="13" y="7" width="1" height="2" fill="#35e0ff"/><rect x="11" y="7" width="2" height="1" fill="#35e0ff"/><rect x="4" y="12" width="1" height="1" fill="#ff3ea5"/><rect x="11" y="12" width="1" height="1" fill="#ff3ea5"/><rect x="5" y="13" width="6" height="1" fill="#ff3ea5"/><rect x="6" y="14" width="4" height="1" fill="#ff3ea5"/></svg><span id="estrellas" data-fijo aria-hidden="true"><i style="left:6%;animation-delay:-0s;font-size:18px;color:#facc15">★</i><i style="left:18%;animation-delay:-0.7s;font-size:12px;color:#35e0ff">★</i><i style="left:30%;animation-delay:-0.3s;font-size:15px;color:#ff3ea5">★</i><i style="left:42%;animation-delay:-1.1s;font-size:11px;color:#facc15">★</i><i style="left:55%;animation-delay:-0.5s;font-size:17px;color:#b36bff">★</i><i style="left:66%;animation-delay:-0.9s;font-size:12px;color:#35e0ff">★</i><i style="left:77%;animation-delay:-0.15s;font-size:16px;color:#facc15">★</i><i style="left:89%;animation-delay:-1.3s;font-size:13px;color:#ff3ea5">★</i><i style="left:48%;animation-delay:-1.6s;font-size:14px;color:#ffffff">★</i><i style="left:12%;animation-delay:-1.4s;font-size:11px;color:#b36bff">★</i></span><a id="juegoMas" href="juegos.html" data-fijo aria-label="Ir a los juegos" title="Jugar"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="igMas" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".3" stop-color="#fa7e1e"/><stop offset=".55" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><path d="M31 3H69V31H97V69H69V97H31V69H3V31H31Z" fill="url(#igMas)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></a></div>
   <h1>Tecnología y accesorios</h1>
-  <aside id="eco"><strong>♻️ Reparar antes que tirar</strong><p>Arreglar tu celular le da más vida y genera menos basura electrónica.</p><a href="#servicio">Ver servicios →</a></aside>
+  <aside id="eco"><strong>♻️ Reparar antes que tirar</strong><p>Arreglar tu celular le da más vida y genera menos basura electrónica.</p><a href="#reciclaje">Cómo reciclar →</a></aside>
   <nav id="arcade" aria-label="Juegos"><strong>JUGÁ AHORA</strong><div><a href="juegos.html#neon">🌃<small>Costa Neón</small></a><a href="juegos.html#pinball">🕹️<small>Pinball</small></a><a href="juegos.html#carreras">🏎️<small>Carreras</small></a><a href="juegos.html#gemas">💎<small>Gemas</small></a></div></nav>
   <p>Todo lo que necesitás para tu celular en un solo lugar. Venta y reparación en Venado Tuerto, Android y iPhone.</p>
   <div class="acciones columnas">
@@ -490,6 +491,7 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
       <a class="btn linea" data-fijo href="#promos" data-boton="promos">🔥 Promociones</a>
       <a class="btn sorteoLink" data-fijo href="sorteo.html">🔊 Sorteo: ganate un parlante</a>
       <button class="btn linea" type="button" id="abrirCotizar" data-fijo data-boton="cotizar">Cotizar mi equipo</button>
+      <a class="btn linea" href="#reciclaje" data-boton="reciclaje">♻️ Reciclaje</a>
       <a class="btn" id="juegosChico" href="juegos.html" data-fijo>+ Juegos</a>
     </div>
     <div class="col"><strong data-fijo>🤝 Comunidad</strong>
@@ -628,6 +630,21 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <div class="grilla" id="servicios"></div>
 </section>
 
+<section id="reciclaje" data-fijo>
+  <h2>♻️ Reciclaje</h2>
+  <p><strong>Reparar antes que tirar.</strong> Un celular o una computadora en el basural contamina y desperdicia materiales que se pueden recuperar. Primero vemos si se arregla, después qué repuestos sirven, y lo demás se separa para reciclar.</p>
+  <div class="recic">
+    <div class="item"><h3>🔧 ¿Tiene arreglo?</h3><p>Te pasamos un presupuesto antes de que decidas tirarlo.</p><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20saber%20si%20mi%20equipo%20tiene%20arreglo">Consultar</a></div>
+    <div class="item"><h3>💵 Vendelo</h3><p>Lo evaluamos y te hacemos una oferta para repararlo y darle otra vida.</p><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20vender%20un%20equipo%20para%20que%20lo%20reparen">Quiero venderlo</a></div>
+    <div class="item"><h3>♻️ Dejalo para reciclar</h3><p>Sin costo. Traelo al local y te damos un comprobante de entrega.</p><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20dejar%20un%20equipo%20para%20reciclar">Quiero reciclar</a></div>
+  </div>
+  <h3>Qué recibimos</h3>
+  <p>Celulares, tablets, notebooks, PC, monitores, teclados, mouses, cargadores, cables, auriculares, parlantes y baterías de celular o notebook.</p>
+  <p><small>No recibimos pilas comunes ni electrodomésticos grandes.</small></p>
+  <h3>Antes de traerlo</h3>
+  <p>Guardá tus fotos y contactos, cerrá tu cuenta de Google o iCloud y sacá el chip y la memoria. Si no podés, te ayudamos en el local.</p>
+  <p>⚠️ Si la batería está hinchada, no la aprietes, no la pinches ni la cargues, y avisanos antes de traerla.</p>
+</section>
 <section class="local" id="local">
   <div>
     <h2>Visitanos</h2>
@@ -793,7 +810,7 @@ function catalogo(){
   $("marcas").innerHTML = '<h3>Productos</h3>' + listas.map(({clave, titulo}, n) => clave == "telefonos"
     ? `<details><summary><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</summary><a href="#cat-telefonos">Ver todos</a>${MARCAS.map((m,i) => { const l = hay(clave).filter(t => marcaDe(t) == m); return l.length ? `<a href="#marca-${i}"><span>${m}</span>${cuantos(l)}</a>` : ""; }).join("")}</details>`
     : `<a href="#cat-${clave}"><span>${iconos[n]} ${titulo}</span>${cuantos(hay(clave))}</a>`).join("")
-    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Comunidad Market Place</span></a><a href="#repuestos"><span>🔩 Comunidad Técnicos</span></a><a href="#local"><span>📍 Visitanos</span></a>';
+    + '<h3>Comunidad y servicios</h3><a href="#market"><span>🤝 Comunidad Market Place</span></a><a href="#repuestos"><span>🔩 Comunidad Técnicos</span></a><a href="#reciclaje"><span>♻️ Reciclaje</span></a><a href="#local"><span>📍 Visitanos</span></a>';
   $("rubros").innerHTML = listas.map(({clave, titulo}, n) => `<a class="item rubro" href="#cat-${clave}"><span aria-hidden="true">${["📱","💻","⚡","🔌","🎧","🛡️","📲","🎒","🖱️"][n]}</span><h3>${titulo}</h3><strong>Ver catálogo</strong><button type="button" class="compartir" aria-label="Compartir ${titulo}" title="Compartir" data-compartir="cat-${clave}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></a>`).join("");
   const destacados = (titulo, campo, id, desc) => {
     const l = listas.flatMap(({clave, campos}) => D[clave].map((t,i) => enCatalogo(t) && t[campo] ? ficha(t, clave, i, campos) : "")).join("");
@@ -1211,7 +1228,7 @@ $("listaPromos").onchange = e => {
 $("listaPromos").onclick = e => { const b = e.target.closest("[data-quitarpromo]"); if (b) cambiarPromos(promos().filter((_,i) => i != b.closest("[data-p]").dataset.p)); };
 $("masPromo").onclick = () => cambiarPromos([...promos(), {t:"", d:"", desde:"", hasta:"", on:true}]);
 // a qué sección lleva un enlace o botón
-const seccionDe = h => /^#(cat-|marca-|productos$)/.test(h) ? "productos" : /^#(market|repuestos|servicio|promos)$/.test(h) ? h.slice(1) : "";
+const seccionDe = h => /^#(cat-|marca-|productos$)/.test(h) ? "productos" : /^#(market|repuestos|servicio|reciclaje|promos)$/.test(h) ? h.slice(1) : "";
 const enMantenimiento = () => { if (!$("cerrado").open) $("cerrado").showModal(); };
 function cierreSeccion(){
   const id = seccionDe(location.hash); if (!id || !apagado(id)) return;
@@ -2882,7 +2899,7 @@ $("inicio").addEventListener("pointerout", e => {
 $("inicio").addEventListener("pointerdown", e => tuPuntero = e.pointerType);
 $("inicio").addEventListener("click", e => { if (tuPuntero == "mouse" && e.target.closest(".franja summary")) e.preventDefault(); tuPuntero = ""; });
 function soloSeccion(){
-  const h = location.hash.slice(1), solo = ["market", "servicio", "repuestos"].includes(h) && !apagado(h) ? h : "", antes = document.body.dataset.solo;
+  const h = location.hash.slice(1), solo = ["market", "servicio", "repuestos", "reciclaje"].includes(h) && !apagado(h) ? h : "", antes = document.body.dataset.solo;
   if (solo) {
     document.body.dataset.solo = solo;
     const arriba = () => scrollTo({top:0, behavior:"instant"});
