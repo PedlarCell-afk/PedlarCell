@@ -3,8 +3,8 @@ const ESTILOS = [
   // id, nombre, idea, fondo, botones, panel, texto, borde, gris
   ["pedlar","Pedlar","El de siempre","#0b0b0f","#e3202b"],
   ["gamer","Gamer","Realidad virtual y juegos","#05060f","#3d55f5","#12152b","#f5f7ff","#343b6b","#c3c8ea"],
-  ["minimalista","Minimalista","Limpio y con aire","#ffffff","#000000","#ffffff","#000000","#6b6b73","#2b2b31"],
-  ["ecologico","Ecológico","Verdes y tonos naturales","#e9f2e1","#1c5218","#ffffff","#0c1f08","#4f7a41","#24391d"],
+  ["minimalista","Minimalista","Blanco, negro y nada de más","#ffffff","#000000","#ffffff","#000000","#6b6b73","#2b2b31"],
+  ["ecologico","Ecológico","Papel reciclado y tonos tierra","#eee0c4","#33561f","#fbf4e4","#24170a","#8a6a3e","#46351f"],
   ["simple","Simple","Letras grandes y fondo claro","#ffffff","#0b7a32","#f3f3f3","#111111","#b8b8b8","#444444"],
   ["vidriera","Vidriera","Equipos en grande, tonos cálidos","#f6f1ea","#b4380a","#ffffff","#2b2118","#e2d5c2","#6b5d4f"],
   ["tecnologico","Tecnológico","Ordenado, en azul","#eef3fb","#1d4ed8","#ffffff","#0f1f44","#cfdcf2","#4a5a80"],
