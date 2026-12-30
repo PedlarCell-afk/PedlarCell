@@ -356,6 +356,8 @@ body:is(.est-minimalista,.est-ecologico).est-claro .hero{background:none}
 body.est-ecologico .columnas .col>strong{color:#fff!important}
 body.est-ecologico .hero h1{margin-bottom:22px}
 .btn.btnCiudad{background:#fff!important;color:#0b4ea2!important;border:2px solid #0b4ea2!important;font-weight:800}
+.hero .acciones .btn.btnMp{background:#0a6cc9!important;color:#fff!important;border:0;line-height:1.25;text-align:center}.btnMp small{display:block;font-size:.72rem;font-weight:600;color:#fff!important;opacity:.9}
+#dlgMp{width:min(380px,calc(100vw - 24px))}#dlgMp ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}#dlgMp .btn.wsp{display:block;text-align:center;margin-bottom:8px}
 .recicCard{border:2px solid var(--verde);cursor:pointer}#dlgRecic{width:min(340px,calc(100vw - 24px))}.opRecic{display:grid;gap:8px;margin:12px 0 8px;text-align:center}.opRecic[hidden]{display:none}.opRecic form,.opRecic .caja{display:grid;gap:8px;border:1px solid var(--borde);border-radius:12px;padding:10px}.opRecic input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit;font-size:1rem}
 .recic{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 26px}#reciclaje h3{margin:18px 0 6px}#reciclaje p{max-width:65ch}
 #barraEstilo{position:relative;height:0;z-index:8}#barraEstilo[hidden]{display:none}
@@ -420,6 +422,12 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <div class="opRecic" id="recicEntrega" hidden><form id="formRetiro"><strong>🚚 Retiro a domicilio</strong><input id="recicEquipo" required maxlength="80" placeholder="Qué equipo es" aria-label="Qué equipo es"><input id="recicDir" required maxlength="120" placeholder="Tu dirección y barrio" aria-label="Tu dirección y barrio"><button class="btn wsp">Pedir retiro por WhatsApp</button></form>
     <div class="caja"><strong>📍 Traelo al local</strong><span>Rivadavia y Edison, Venado Tuerto</span><a class="btn linea" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Rivadavia+y+Edison,+Venado+Tuerto,+Santa+Fe">Cómo llegar</a></div>
     <a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=Hola,%20quiero%20dejar%20un%20equipo%20para%20reciclar">💬 Consultar por WhatsApp</a><button type="button" class="btn linea" id="recicAtras">← Atrás</button></div>
+  <button type="button" class="btn linea" data-x>✕ Cerrar</button></dialog>
+<dialog id="dlgMp" data-fijo aria-label="Asesoramiento Mercado Pago"><h3>💳 Mercado Pago · Asesoramiento Comercial</h3>
+  <p><strong>Consultor Certificado en Venado Tuerto.</strong> Te ayudamos a que tu negocio cobre mejor.</p>
+  <ul><li>📲 Cobrar con código QR</li><li>💳 Elegir y configurar tu lector Point</li><li>🔗 Cobrar a distancia con link de pago</li><li>🧮 Entender comisiones, plazos y cuotas</li><li>⚙️ Ordenar tu cuenta para el día a día</li></ul>
+  <p><small>🔒 Nunca te vamos a pedir tu contraseña ni códigos de verificación.</small></p>
+  <a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=Hola,%20quiero%20asesoramiento%20de%20Mercado%20Pago%20para%20mi%20negocio">Consultar por WhatsApp</a>
   <button type="button" class="btn linea" data-x>✕ Cerrar</button></dialog>
 <dialog id="chat"><button data-x>✕ Cerrar</button><h3>Asistente automático</h3><div id="charla"><p>¡Hola! Elegí una pregunta o escribí la tuya.</p></div><div id="rapidas"></div><p data-fijo><button type="button" class="btn linea" id="abrirReporte2">⚠️ Reportar un problema</button></p><p><input id="pregunta" placeholder="Escribí tu consulta" aria-label="Tu consulta"></p></dialog>
 <dialog id="cotizar"><button type="button" data-x>✕ Cerrar</button><h3>Cotizar mi equipo</h3>
@@ -493,6 +501,7 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <p>Todo lo que necesitás para tu celular en un solo lugar. Venta y reparación en Venado Tuerto, Android y iPhone.</p>
   <div class="acciones columnas">
     <div class="col"><strong data-fijo>📍 Mi local</strong>
+      <button type="button" class="btn btnMp" id="abrirMp" data-fijo data-boton="mp">💳 Mercado Pago · Asesoramiento Comercial<small>Consultor Certificado · Venado Tuerto</small></button>
       <a class="btn" href="#productos" data-boton="productos">Ver productos</a>
       <a class="btn linea" href="#servicio" data-boton="servicio">Ver servicios</a>
       <a class="btn" data-fijo href="armar.html" data-boton="juego">🎮 Armá tu pedido</a>
@@ -2921,6 +2930,8 @@ function soloSeccion(){
   else { delete document.body.dataset.solo; if (antes) document.getElementById(h)?.scrollIntoView({behavior:"instant"}); }
 }
 addEventListener("hashchange", soloSeccion); soloSeccion();
+$("abrirMp").onclick = () => $("dlgMp").showModal();
+$("dlgMp").addEventListener("click", e => { if (e.target == $("dlgMp") || e.target.closest("a[target], [data-x]")) $("dlgMp").close(); });
 const vistaRecic = entrega => { $("recicInicio").hidden = entrega; $("recicEntrega").hidden = !entrega; };
 function abrirRecic(entrega){ vistaRecic(entrega); $("dlgRecic").showModal(); }
 $("servicios").addEventListener("click", e => { if (e.target.closest(".recicCard")) abrirRecic(false); });
