@@ -46,7 +46,7 @@
       for (const s of document.querySelectorAll("header[id], section[id]")) {
         const no = !!c.oc?.includes(s.id);
         s.style.display = no ? "none" : "";
-        if (s.id != "inicio") for (const a of document.querySelectorAll(`.barra a[href="#${s.id}"], .puertas a[href="#${s.id}"]`)) a.style.display = no ? "none" : "";
+        if (s.id != "inicio") for (const a of document.querySelectorAll(`.barra a[href="#${s.id}"], .barra [data-de="${s.id}"], .puertas a[href="#${s.id}"]`)) a.style.display = no ? "none" : "";
       }
       for (const [k, v] of [["--am", c.am], ["--azul", c.azul]]) document.documentElement.style.setProperty(k, /^#[0-9a-f]{6}$/i.test(v || "") ? v : "");
       window.armar?.();
