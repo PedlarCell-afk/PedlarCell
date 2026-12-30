@@ -264,6 +264,7 @@ body[data-solo="market"] main>:not(#market,#volverInicio),body[data-solo="servic
 }
 .columnas .col>strong{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;border:1px solid #55555e;border-left:4px solid var(--rojo);border-radius:10px;background:var(--panel);color:var(--texto);font-size:.9rem}.columnas .col>strong::after{content:'▾';font-size:1.3rem;color:var(--rojo);margin-left:12px}.columnas .col.abierto>strong::after{content:'▴'}
 @media(hover:hover){.columnas .col:not(.abierto):not(:hover)>:not(strong){display:none!important}.columnas .col:hover>strong::after{content:'▴'}}@media(hover:none){.columnas .col:not(.abierto)>:not(strong){display:none!important}}
+#pointEd label{display:block;margin:10px 0;font-size:.85rem}#pointEd textarea,#pointEd input[type=url],#pointEd input[type=tel]{display:block;width:100%;box-sizing:border-box;margin-top:4px}#pointEd input[type=checkbox]{width:auto}.pNum{margin:12px 0}.pFoto{display:flex;gap:12px;margin:14px 0;align-items:flex-start}.pFoto img{width:96px;height:auto;border-radius:8px;background:#fff}.pFoto input{max-width:100%}
 .columnas .col.colMp{position:relative}.columnas .col.colMp>strong{padding-right:84px}.columnas .col.colMp>strong::after{position:absolute;right:14px}.hero .acciones.columnas .col.colMp>button.compartirMp{display:grid!important;place-items:center;position:absolute;top:6px;right:42px;width:36px;height:36px;margin:0;padding:0;border:1px solid #ddd;border-radius:50%;background:#fff;color:#3483fa;box-shadow:0 2px 6px #0006;cursor:pointer}
 .columnas .col.colMp>strong{border-left-color:#009ee3!important}.columnas .col.colMp>strong::after{color:#009ee3!important}.hero .acciones.columnas .col>.btn.btnMp{flex-direction:column}
 .hero .acciones .btn.btnMp{background:#0a6cc9!important;color:#fff!important;border-color:#0a6cc9!important;text-align:center}.btnMp small{display:block;font-size:.6rem;color:#fff!important}
@@ -538,10 +539,11 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <div id="magico"><input type="search" id="mgBuscar" autocomplete="off" placeholder="🪄 Buscar en toda la página: texto, botón o artículo" aria-label="Buscador mágico"><div id="mgRes" hidden></div></div>
   <div id="mgMenu" hidden></div>
   <nav id="tabs" aria-label="Secciones del panel">
-    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="juegos">🎮 Juegos</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="estilos">🎨 Estilos</button><button type="button" data-tab="config">⚙️ Ajustes</button>
+    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="point">💳 Mercado Pago</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="juegos">🎮 Juegos</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="estilos">🎨 Estilos</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
   <div data-pane="resumen"><div id="avisosCaja" class="alta"><h3>🔔 Avisos en este celular</h3><p><small>Te llega una notificación cuando hay algo para aprobar o responder, y un resumen a las 21.</small></p><p id="avisosEstado" role="status"></p><div class="fila"><button type="button" class="btn" id="avisosOn">Activar avisos</button><button type="button" class="btn linea" id="avisosProbar" hidden>Probar aviso</button><button type="button" class="btn linea" id="avisosOff" hidden>Desactivar notificaciones</button></div></div><div id="resumen"></div></div>
+  <div data-pane="point" hidden><div id="pointEd"></div></div>
   <div data-pane="verificar" hidden><div id="adminGremio" class="alta"></div><div id="adminLocales" class="alta"></div><div id="listaTecnicos" class="alta"></div></div>
   <div data-pane="market" hidden><details class="caja" id="cajaMarket"><summary>🛒 Comunidad Market Place: revisar publicaciones</summary><div class="alta"><div id="adminItems"></div><details id="cajaImei"><summary>⛔ IMEI rechazados</summary><div id="listaImei"></div></details><h3>Publicar yo un artículo</h3>
     <form id="itemForm" class="alta"><label>Tipo de equipo<select id="iTipo"><option>Celular</option><option>PC</option><option>Notebook</option><option>MacBook</option><option>Consola</option><option>Tablet</option></select></label><label>Título<input id="iTitulo" required></label><label>Descripción<textarea id="iDesc" rows="2"></textarea></label><label>Memoria / almacenamiento<select id="iMemoria"><option value="">Elegí…</option><option>16 GB</option><option>32 GB</option><option>64 GB</option><option>128 GB</option><option>256 GB</option><option>500 GB</option><option>512 GB</option><option>825 GB</option><option>1 TB</option><option>2 TB o más</option></select></label><label>RAM<select id="iRam"><option value="">Elegí…</option><option>1 GB</option><option>2 GB</option><option>3 GB</option><option>4 GB</option><option>6 GB</option><option>8 GB</option><option>12 GB</option><option>16 GB</option><option>18 GB</option><option>24 GB</option><option>32 GB</option><option>64 GB o más</option></select></label><label>Precio en pesos<input id="iPrecio" type="number" min="0"></label><label>Estado<input id="iEstado" placeholder="Nuevo, Usado, Vendido…"></label><button class="btn" id="iGuardar">Publicar</button></form>
@@ -1176,7 +1178,7 @@ $("deshacer").onclick = () => {
   const [l, ed] = JSON.parse(historial.pop());
   listas.forEach((x,n) => { if (l[n].length == D[x.clave].length) l[n].forEach((t,i) => { const o = originales.get(D[x.clave][i]); if (o) originales.set(t, o); }); });
   listas.forEach((x,n) => D[x.clave] = l[n]);
-  Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; delete D.ed.orden; delete D.ed.apagados; delete D.ed.estilos; Object.assign(D.ed, ed);
+  Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; delete D.ed.orden; delete D.ed.apagados; delete D.ed.estilos; delete D.ed.point; Object.assign(D.ed, ed);
   textos.forEach((el,i) => { el.innerText = base[i].x; }); logo.src = original[0]; muneco.src = original[1];
   carrito.clear(); verCarrito(); aplicar(); ultimo = foto_(); catalogo(); panel(); editor(); opciones();
   botonDeshacer(); marcarSucio(); $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
@@ -2199,7 +2201,7 @@ function avisoVendedor(x){
 function pestana(t){
   for (const d of document.querySelectorAll("#dentro [data-pane]")) d.hidden = d.dataset.pane != t;
   for (const b of $("tabs").children) b.classList.toggle("activa", b.dataset.tab == t);
-  $("barraGuardar").hidden = !sucio && !["productos","config","estilos"].includes(t);
+  $("barraGuardar").hidden = !sucio && !["productos","config","estilos","point"].includes(t);
   $("cajaMarket").open = true; $("iMsg").textContent = "";
   if (t == "resumen" && clave) resumen();
 }
@@ -3010,5 +3012,6 @@ addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = 
 </script>
 <script>if(Date.now()>Date.parse("2027-01-12T00:00:00-03:00"))document.querySelectorAll(".sorteoLink").forEach(e=>e.remove())</script>
 <script src="estilos.js?v=5"></script>
+<script src="point-edit.js?v=1"></script>
 </body>
 </html>
