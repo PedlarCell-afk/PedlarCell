@@ -2,9 +2,9 @@
 const ESTILOS = [
   // id, nombre, idea, fondo, botones, panel, texto, borde, gris
   ["pedlar","Pedlar","El de siempre","#0b0b0f","#e3202b"],
-  ["gamer","Gamer","Arcade, neón y juegos","#070314","#8b2cff","#150c30","#eafcff","#5b2bd0","#b7b0dd"],
-  ["minimalista","Minimalista","Limpio y con aire","#ffffff","#18181b","#f7f7f8","#18181b","#e6e6e9","#60606a"],
-  ["ecologico","Ecológico","Verdes y tonos naturales","#f1f6ec","#2f6b2a","#ffffff","#1e2d1a","#d0e0c4","#51644a"],
+  ["gamer","Gamer","Realidad virtual y juegos","#05060f","#3d55f5","#12152b","#f5f7ff","#343b6b","#c3c8ea"],
+  ["minimalista","Minimalista","Limpio y con aire","#ffffff","#000000","#ffffff","#000000","#6b6b73","#2b2b31"],
+  ["ecologico","Ecológico","Verdes y tonos naturales","#e9f2e1","#1c5218","#ffffff","#0c1f08","#4f7a41","#24391d"],
   ["simple","Simple","Letras grandes y fondo claro","#ffffff","#0b7a32","#f3f3f3","#111111","#b8b8b8","#444444"],
   ["vidriera","Vidriera","Equipos en grande, tonos cálidos","#f6f1ea","#b4380a","#ffffff","#2b2118","#e2d5c2","#6b5d4f"],
   ["tecnologico","Tecnológico","Ordenado, en azul","#eef3fb","#1d4ed8","#ffffff","#0f1f44","#cfdcf2","#4a5a80"],
@@ -28,7 +28,6 @@ function ponerEstilo(){
   for (const [x] of ESTILOS) b.classList.toggle("est-" + x, x == id && x != "pedlar");
   for (const v of ["--fondo","--panel","--texto","--gris","--borde","--rojo"]) b.style.removeProperty(v);
   b.classList.toggle("est-claro", false);
-  if (id == "gamer" && !enPanel && !$("letraGamer")) document.head.insertAdjacentHTML("beforeend", '<link id="letraGamer" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');
   const fondo = propio.fondo || (id != "pedlar" ? e[3] : null), boton = propio.boton || (id != "pedlar" ? e[4] : null);
   if (!enPanel && boton) b.style.setProperty("--rojo", boton);
   if (!enPanel && fondo) {
