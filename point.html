@@ -229,15 +229,16 @@ summary{font-weight:700;cursor:pointer}details p,details ul{margin:10px 0 0;colo
 </div></section>
 
 <style>
-form{display:grid;gap:10px}form label{font-weight:600;font-size:.95rem}
-form input,form select{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid var(--linea);border-radius:9px;font:inherit;background:#fff;color:var(--texto)}
-.datos{background:#fff;border-radius:18px;padding:20px}.datos p{margin:8px 0;overflow-wrap:anywhere}.datos a{color:var(--azul);font-weight:700}
+form{display:grid;gap:14px;background:#fff;border:3px solid #111;border-radius:18px;padding:20px;box-shadow:6px 6px 0 #ffe600}form label{font-weight:600;font-size:.95rem}
+form input,form select{display:block;width:100%;margin-top:5px;padding:12px;border:2px solid #111;border-radius:9px;font:inherit;background:#fff;color:var(--texto)}
+form input::placeholder{color:#666}form input:focus,form select:focus{outline:3px solid var(--azul);outline-offset:1px}.datos{background:#fff;border:2px solid #111;border-radius:18px;padding:20px}.datos p{margin:8px 0;overflow-wrap:anywhere}.datos a{color:var(--azul);font-weight:700}
 </style>
 <section id="contacto"><div class="caja">
   <h2>Registrá tu comercio para que te atienda</h2>
   <p class="sub">Completá estos datos. Se arma un mensaje de WhatsApp que revisás y mandás vos.</p>
   <div class="dos" style="align-items:start">
     <form id="f" novalidate>
+      <h3>📝 Formulario de registro</h3>
       <label>Mail de la cuenta de Mercado Pago del comercio<input id="mail" type="email" autocomplete="email" placeholder="comercio@mail.com"></label>
       <label>Condición fiscal<select id="fiscal"><option value="">Elegí una opción</option><option>Monotributista</option><option>Responsable Inscripto</option><option>Sociedad</option></select></label>
       <label>Tipo de cuenta<select id="cuenta"><option value="">Elegí una opción</option><option>Cuenta Personal</option><option>Cuenta Negocio</option><option>Cuenta Empresa (sociedades)</option><option>No estoy seguro</option></select></label>
