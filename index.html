@@ -318,6 +318,33 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
 .hero .acciones.columnas .col>.btn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .hero .acciones.columnas .col>.btn{flex:0 0 auto;width:auto;height:auto;margin:0;min-height:38px;padding:6px 16px;font-size:.76rem;line-height:1.2;border-radius:999px;box-sizing:border-box}
 .hero .acciones.columnas .col>#juegosChico{order:99;min-height:38px}
+/* Estilos que el público puede elegir (ver estilos.js) */
+#barraEstilo{display:flex;justify-content:center;padding:8px 12px 0}
+#barraEstilo button{font-size:.8rem;padding:7px 16px;border-radius:999px;border:0;color:#fff;background:linear-gradient(45deg,#2563eb,#962fbf 55%,#d62976)}
+#barraEstilo[hidden]{display:none}
+#dlgEstilo{width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--texto)}
+#listaEstiloPublico{display:grid;gap:8px;margin:10px 0}#listaEstiloPublico button{text-align:left}#listaEstiloPublico small{display:block;opacity:.7;font-weight:400}
+.estilo{margin:0 0 10px;border:1px solid var(--borde);border-radius:12px;padding:10px}.estilo legend{font-weight:800}.estilo .fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}.estilo input[type=color]{width:64px;height:40px;padding:3px;min-height:0}
+body[class*="est-"]{background:var(--fondo);color:var(--texto)}
+body[class*="est-"] header{background:var(--fondo);color:var(--texto)}
+body[class*="est-"] :is(#barraInf,footer,dialog){background:var(--panel);color:var(--texto)}
+body.est-claro{color-scheme:light}
+body.est-claro :is(header .marca,header .campana,h1,h2,h3,p,small,strong,label,summary,footer a,#barraInf a,#menu a,#menu button){color:var(--texto)}
+body.est-claro :is(.btn:not(.linea),.btn:not(.linea) *){color:#fff}
+body.est-claro .item{box-shadow:0 6px 16px #0000001a}
+body.est-simple :is(.hero p,.grilla .item,.grilla .item h3,.precio){font-size:1.15rem}body.est-simple section .btn{font-size:1.05rem;padding-block:13px}
+body[class*="est-"] .btn:not(.linea,.wsp,[href*="wa.me"],#volverPanel,#barraInf .btn){background:var(--rojo);box-shadow:none}
+body.est-claro .hero{background:radial-gradient(circle at 85% 30%,color-mix(in srgb,var(--rojo) 16%,transparent),transparent 60%)}
+body.est-gamer .hero{background:radial-gradient(circle at 85% 30%,#3b0f8a,transparent 60%)}
+@media(max-width:760px){body:is(.est-simple,.est-vidriera,.est-tienda) .grilla{grid-template-columns:1fr}body.est-vidriera .grilla .foto{height:300px}body.est-simple .grilla .foto{height:220px}body.est-tienda .grilla .foto{height:170px}body.est-marketplace .grilla{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}body.est-marketplace .grilla .item{padding:6px;font-size:.68rem}body.est-marketplace .grilla .item h3{font-size:.74rem}body.est-marketplace .grilla .precio{font-size:.82rem}body.est-marketplace .grilla .foto{height:80px}body.est-marketplace .grilla .btn{font-size:.66rem;padding:6px 2px}}
+body.est-ecologico .item{border-radius:18px 4px}body.est-ecologico .btn{border-radius:999px}
+body.est-gamer .item,body.est-gamer .columnas .col>strong{box-shadow:0 0 14px #8b2cff77}body.est-gamer h2{text-shadow:0 0 14px #8b2cff}
+body.est-vidriera .item{border-radius:24px}body.est-vidriera #productos .item img{aspect-ratio:3/4;object-fit:cover;width:100%}
+body.est-minimalista .item{border-radius:26px;box-shadow:none}body.est-minimalista .btn{border-radius:999px;box-shadow:none}body.est-minimalista h2::after{display:none}body.est-minimalista section{padding-block:56px}
+body.est-tecnologico .item,body.est-tecnologico .btn{border-radius:8px}
+body.est-audaz .item,body.est-audaz .btn{border-radius:0}body.est-audaz :is(h1,h2){text-transform:uppercase;font-style:italic}
+body.est-marketplace .item{border-radius:6px;font-size:.85rem}body.est-marketplace .btn{border-radius:6px}
+body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999px}
 </style>
 </head>
 <body>
@@ -327,6 +354,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <div class="acciones"><a class="campana" id="idioma" translate="no" href="https://translate.google.com/translate?sl=es&tl=en&u=https://pedlarcell.com.ar/" aria-label="View in English" title="View in English">EN</a><button type="button" class="campana" id="googleArriba" data-fijo hidden aria-label="Entrar con Google" title="Entrar con Google"><svg viewBox="0 0 24 24" width="20" height="20" fill="#1e88e5" aria-hidden="true" style="vertical-align:middle"><circle cx="12" cy="7" r="5"/><path d="M2 22c0-5 4.5-8 10-8s10 3 10 8z"/></svg></button><button type="button" class="campana" id="reporteArriba" aria-label="Reportar un problema" title="Reportar un problema">⚠️</button><button type="button" class="campana" id="campana" aria-label="Notificaciones">🔔<b hidden></b></button><button class="btn linea" onclick="document.getElementById('pagos').showModal()">Métodos de pago</button>
   <div class="bajo-wsp"><a class="btn" href="https://wa.me/5493462575559" target="_blank" rel="noopener">WhatsApp</a><div id="reloj" aria-label="Fecha y hora"><b></b><small></small></div></div></div>
 </header>
+<div id="barraEstilo" hidden><button type="button" id="tuEstilo">🎨 Tu estilo ▾</button></div><dialog id="dlgEstilo" aria-label="Elegí el estilo de la web"><strong>🎨 Elegí cómo ver la web</strong><div id="listaEstiloPublico"></div><button type="button" class="btn linea" data-x>Cerrar</button></dialog>
 <button type="button" class="btn" id="volverPanel" hidden>← Volver al panel</button><div id="pilaBorrar" aria-live="polite"></div>
 <dialog id="menu"><div class="cabeza"><strong>PEDLAR CELL</strong><button data-cerrar aria-label="Cerrar menú">✕</button></div><nav id="marcas"></nav><div id="menuAdm"></div>
 <div class="pie"><button type="button" class="btn" data-abre="abrirPublicar">➕ Publicar mi equipo</button><button type="button" class="btn linea" data-abre="abrirCotizar">💰 Cotizar mi equipo</button><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559">WhatsApp</a><button type="button" class="btn linea" data-compartir="sitio">📤 Compartir la página</button><button type="button" class="btn linea" data-abre="abrirReporte" data-fijo>⚠️ Reportar un problema</button><p>Rivadavia y Edison, Venado Tuerto<br>Lunes a sábado, 8:30 a 13 y 16:30 a 21 hs.</p></div></dialog>
@@ -437,7 +465,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <div id="magico"><input type="search" id="mgBuscar" autocomplete="off" placeholder="🪄 Buscar en toda la página: texto, botón o artículo" aria-label="Buscador mágico"><div id="mgRes" hidden></div></div>
   <div id="mgMenu" hidden></div>
   <nav id="tabs" aria-label="Secciones del panel">
-    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="juegos">🎮 Juegos</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="config">⚙️ Ajustes</button>
+    <button type="button" data-tab="resumen">📊 Resumen</button><button type="button" data-tab="verificar">✅ Verificación</button><button type="button" data-tab="market">🤝 Market</button><button type="button" data-tab="repuestos">🔩 Repuestos</button><button type="button" data-tab="productos">📱 Mis productos</button><button type="button" data-tab="contactos">📞 Contactos</button><button type="button" data-tab="estadisticas">📊 Visitas</button><button type="button" data-tab="juegos">🎮 Juegos</button><button type="button" data-tab="reportes">🛠 Reportes</button><button type="button" data-tab="estilos">🎨 Estilos</button><button type="button" data-tab="config">⚙️ Ajustes</button>
   </nav>
   <p id="iMsg" role="status"></p>
   <div data-pane="resumen"><div id="avisosCaja" class="alta"><h3>🔔 Avisos en este celular</h3><p><small>Te llega una notificación cuando hay algo para aprobar o responder, y un resumen a las 21.</small></p><p id="avisosEstado" role="status"></p><div class="fila"><button type="button" class="btn" id="avisosOn">Activar avisos</button><button type="button" class="btn linea" id="avisosProbar" hidden>Probar aviso</button><button type="button" class="btn linea" id="avisosOff" hidden>Desactivar notificaciones</button></div></div><div id="resumen"></div></div>
@@ -482,6 +510,7 @@ main input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range
   <h3>Productos cargados</h3>
   <p><select id="marcador" aria-label="Categoría"></select> <select id="porMarca" aria-label="Marca"></select> <input id="buscar" type="search" placeholder="Buscar producto"></p>
   <div id="fichas"></div></div></div>
+  <div data-pane="estilos" hidden><p><small>Tocá <b>Probar</b> para ver la web con ese estilo (solo vos). El público puede elegir entre <b>4</b> como máximo: Pedlar y otros 3. Para cambiar uno, destildá uno y marcá otro, y tocá <b>Guardar cambios</b>.</small></p><div id="listaEstilos"></div></div>
   <div data-pane="config" hidden><div id="inicioCfg"><h3>Botones del inicio</h3><p><small>Con las flechas los ordenás. Si desmarcás <b>Activo</b>, el botón queda en su lugar pero muestra «En mantenimiento» y no se puede entrar. No se borra nada.</small></p><div id="ordenBotones"></div></div>
     <div id="promosCfg"><h3>🔥 Promociones</h3><p><small>Se muestran en la web mientras estén activas y en fecha. La de QR se edita abajo, en Armá tu pedido. Después tocá Guardar cambios.</small></p><div id="listaPromos"></div><button type="button" class="btn linea" id="masPromo">➕ Agregar promoción</button></div>
     <div id="juegoCfg"><h3>🎮 Armá tu pedido: premios</h3><p><small>Descuento según cuánto lleve en accesorios. Si dejás un nivel en 0, no se usa. Después tocá Guardar cambios.</small></p>
@@ -1054,7 +1083,7 @@ $("deshacer").onclick = () => {
   const [l, ed] = JSON.parse(historial.pop());
   listas.forEach((x,n) => { if (l[n].length == D[x.clave].length) l[n].forEach((t,i) => { const o = originales.get(D[x.clave][i]); if (o) originales.set(t, o); }); });
   listas.forEach((x,n) => D[x.clave] = l[n]);
-  Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; delete D.ed.orden; delete D.ed.apagados; Object.assign(D.ed, ed);
+  Object.assign(D.ed, {t:{}, links:{}}, ed); delete D.ed.logo; delete D.ed.muneco; delete D.ed.orden; delete D.ed.apagados; delete D.ed.estilos; Object.assign(D.ed, ed);
   textos.forEach((el,i) => { el.innerText = base[i].x; }); logo.src = original[0]; muneco.src = original[1];
   carrito.clear(); verCarrito(); aplicar(); ultimo = foto_(); catalogo(); panel(); editor(); opciones();
   botonDeshacer(); marcarSucio(); $("aviso").textContent = "↩ Cambio deshecho. Tocá Guardar cambios para publicarlo.";
@@ -1392,6 +1421,7 @@ muneco.onclick = () => { reir(true); finRisa = setTimeout(reir, 1800, false); };
   addEventListener("pageshow", () => enMuneco(false));
 }
 function aplicar(){
+  window.pintarEstilos?.();
   aplicarInicio();
   window.ETQ = E.etq; window.WSP = E.wsp.replace(/\D/g,"");
   textos.forEach((el,i) => { if (E.t[i] != null) el.innerText = E.t[i]; if (E.links[i]) el.href = E.links[i]; });
@@ -2076,7 +2106,7 @@ function avisoVendedor(x){
 function pestana(t){
   for (const d of document.querySelectorAll("#dentro [data-pane]")) d.hidden = d.dataset.pane != t;
   for (const b of $("tabs").children) b.classList.toggle("activa", b.dataset.tab == t);
-  $("barraGuardar").hidden = !sucio && !["productos","config"].includes(t);
+  $("barraGuardar").hidden = !sucio && !["productos","config","estilos"].includes(t);
   $("cajaMarket").open = true; $("iMsg").textContent = "";
   if (t == "resumen" && clave) resumen();
 }
@@ -2873,5 +2903,6 @@ addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = 
 })();
 </script>
 <script>if(Date.now()>Date.parse("2027-01-12T00:00:00-03:00"))document.querySelectorAll(".sorteoLink").forEach(e=>e.remove())</script>
+<script src="estilos.js?v=1"></script>
 </body>
 </html>
