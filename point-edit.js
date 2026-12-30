@@ -51,6 +51,25 @@
       for (const [k, v] of [["--am", c.am], ["--azul", c.azul]]) document.documentElement.style.setProperty(k, /^#[0-9a-f]{6}$/i.test(v || "") ? v : "");
       window.armar?.();
     };
+    // contadores anónimos y consultas; no cuentan los equipos del dueño ni la vista previa
+    let propio = false; try { propio = !!localStorage.getItem("equipoAdmin") || location.search.includes("previa"); } catch {}
+    const rpc = (f, d) => { if (!propio) fetch(URL_BASE + "/rest/v1/rpc/" + f, {method:"POST", keepalive:true, headers:{apikey:CLAVE_PUB, "Content-Type":"application/json"}, body:JSON.stringify(d)}).catch(() => {}); };
+    const contar = e => rpc("contar", {p_evento:"mp_" + e});
+    for (const x of lista) if (x.tipo == "h") { if (x.orig.includes("2MqzxXW")) x.el.dataset.cuenta = "point"; if (x.orig.includes("1kKeLHR")) x.el.dataset.cuenta = "cuenta"; }
+    document.addEventListener("click", e => {
+      const a = e.target.closest("a[href]"); if (!a) return;
+      const v = id => document.getElementById(id).value.trim();
+      if (a.id == "enviar") {
+        if (e.defaultPrevented) return;   // faltan datos
+        contar("registro");
+        rpc("mp_consultar", {p_mail:v("mail"), p_fiscal:v("fiscal"), p_cuenta:v("cuenta"), p_nombre:v("nombre"), p_tel:v("tel"), p_direccion:v("direccion"), p_ciudad:v("ciudad")});
+      }
+      else if (a.dataset.cuenta) contar(a.dataset.cuenta);
+      else if (a.dataset.num == "ges") contar("gestion");
+      else if (a.closest("#ayuda") && !a.getAttribute("href").startsWith("#")) contar("ayuda");
+      else if (a.href.startsWith("https://wa.me/")) contar("whatsapp");
+    });
+    try { const hoy = new Date().toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"}); if (!propio && localStorage.getItem("visitaMp") != hoy) { localStorage.setItem("visitaMp", hoy); contar("visita"); } } catch {}
     const leer = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
     if (location.search.includes("previa")) { aplicar(leer("pointPrevia")); return; }
     const guardado = leer("pointCambios");
@@ -137,6 +156,40 @@ ${s.id ? `<label class="pVer"><input type="checkbox" data-ver="${s.id}" ${c.oc?.
     if (b.hasAttribute("data-todo") && confirm("¿Volver toda la web de Mercado Pago a como estaba?")) { cambiar({}); pintar(); }
     if (b.dataset.orig) { const c = cfg(); delete c.i[b.dataset.orig]; cambiar(c); pintar(); }
   });
+  // ---------- visitas, clics y consultas ----------
+  const datos = document.createElement("div");
+  panel.prepend(datos);
+  datos.innerHTML = `<details class="caja" open><summary>📊 Visitas, clics y consultas</summary><div id="mpCifras"></div></details><details class="caja" open id="mpConsultas"><summary>📥 Consultas del formulario</summary><div id="mpLista"></div></details><h3>✏️ Cambiar la web</h3>`;
+  let consultas = [];
+  const EVENTOS = [["visita","👥 Visitas"],["registro","📝 Formularios"],["whatsapp","💬 WhatsApp"],["ayuda","🆘 Ayuda"],["point","🛒 Point"],["cuenta","🎁 Cuenta"],["gestion","🧰 Gestión"]];
+  function listar(){
+    const q = id => datos.querySelector(id);
+    q("#mpLista").innerHTML = consultas.length ? consultas.map(x => `<article class="item${x.atendida ? "" : " alerta"}"><h3>${x.atendida ? "✅" : "🔔"} ${esc(x.nombre || "Comercio")} · ${esc(x.ciudad)}</h3><p>${new Date(x.created_at).toLocaleString("es-AR", {dateStyle:"short", timeStyle:"short"})}<br>📧 ${esc(x.mail)}<br>📱 ${esc(x.tel)}<br>📍 ${esc(x.direccion)}<br>${esc(x.fiscal)} · ${esc(x.cuenta)}</p><div class="fila"><a class="btn wsp" data-otro target="_blank" rel="noopener" href="https://wa.me/${numero(x.tel)}?text=${encodeURIComponent("Hola" + (x.nombre ? " " + x.nombre : "") + ", soy Gonzalo, Consultor Certificado de Mercado Pago. Recibí tu consulta desde mi web.")}">Escribirle</a><button type="button" class="btn linea" data-mp="${x.id}" data-hecha="${x.atendida ? "" : "1"}">${x.atendida ? "Marcar pendiente" : "Ya lo atendí"}</button><button type="button" class="btn linea" data-borrar="${x.id}">Borrar</button></div></article>`).join("") : "<p>Todavía no llegó ninguna consulta.</p>";
+  }
+  window.mpCargar = async () => {
+    const r = await api("mp_consultas?select=*&order=atendida.asc,created_at.desc&limit=100");
+    if (r.error) return;
+    consultas = r.data || []; listar();
+    const n = consultas.filter(x => !x.atendida).length, tab = document.querySelector('#tabs [data-tab="point"]');
+    tab.textContent = "💳 Mercado Pago" + (n ? " (" + n + ")" : "");
+  };
+  window.mpNovedades = () => consultas.filter(x => !x.atendida).map(x => ({k:"mp" + x.id, ir:"mp", href:"#admin", t:"💳 Consulta Mercado Pago: " + (x.nombre || "comercio") + " de " + x.ciudad}));
+  async function cifras(){
+    const caja_ = datos.querySelector("#mpCifras");
+    const r = await api("estadisticas?select=dia,evento,total&evento=like.mp_*&dia=gte." + diaAR(29));
+    if (r.error) return caja_.innerHTML = "<p>No se pudieron cargar las visitas.</p>";
+    const suma = (n, e) => [...Array(n).keys()].reduce((s, i) => s + (r.data.find(f => f.dia == diaAR(i) && f.evento == "mp_" + e)?.total || 0), 0);
+    caja_.innerHTML = [["Hoy",1],["Últimos 7 días",7],["Últimos 30 días",30]].map(([t, n]) => `<h3>${t}</h3><div class="cifras">${EVENTOS.map(([e, nom]) => `<div><b>${suma(n, e)}</b><small>${nom}</small></div>`).join("")}</div>`).join("")
+      + "<p><small>No cuentan tus propios equipos. Cada número es la cantidad de toques; no confirma que hayan enviado el mensaje ni comprado.</small></p>";
+  }
+  datos.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.mp) await api("mp_consultas?id=eq." + b.dataset.mp, {method:"PATCH", body:JSON.stringify({atendida:!!b.dataset.hecha})});
+    else if (b.dataset.borrar && confirm("¿Borrar esta consulta? No se puede recuperar.")) await api("mp_consultas?id=eq." + b.dataset.borrar, {method:"DELETE"});
+    else return;
+    await mpCargar(); contar();
+  });
+  new MutationObserver(() => { if (!panel.hidden) { cifras(); mpCargar(); } }).observe(panel, {attributes:true, attributeFilter:["hidden"]});
   new MutationObserver(() => { if (!panel.hidden) pintar(); }).observe(panel, {attributes:true, attributeFilter:["hidden"]});
   $("deshacer").addEventListener("click", () => { if (!panel.hidden) pintar(); });
 })();

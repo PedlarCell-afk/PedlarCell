@@ -7,6 +7,7 @@ self.addEventListener("push", e => {
 // a qué parte del panel lleva cada aviso
 function destino(titulo, t){
   if (/^Resumen|novedades$/.test(titulo)) return "resumen";
+  if (titulo.startsWith("Mercado Pago") || t.startsWith("💳")) return "mp";
   if (t.startsWith("Para aprobar")) return "aprobar";
   if (t.startsWith("Avisan que se vendió")) return "vendido";
   if (t.startsWith("Local para validar")) return "local";

@@ -2095,6 +2095,7 @@ const nombreRep = r => esArrep(r) ? "↩️ Arrepentimiento" : NOMBRE_REP[r.tipo
 const pendientesRep = () => reportes.filter(r => !r.resuelto && !esJuego(r));
 const pendientesJuego = () => reportes.filter(r => !r.resuelto && esJuego(r));
 async function cargarReportes(){
+  await window.mpCargar?.();
   const r = await api("reportes?select=*&order=resuelto.asc,created_at.desc&limit=100");
   if (!r.error) reportes = (r.data || []).filter(x => !borrando.has("reportes" + x.id));
 }
@@ -2238,7 +2239,7 @@ function novedades(){
   // en el panel: todo lo pendiente, hasta que se resuelva; cada uno lleva a su lugar
   if (clave) {
     const uno = (k, ir, t) => ({k, ir, t, href:"#admin"});
-    return [...reportes.filter(r => !r.resuelto && esArrep(r)).map(r => uno("r" + r.id, "reporte", "↩️ Arrepentimiento (responder en 24 h): " + r.texto.slice(0,60))),
+    return [...(window.mpNovedades?.() || []), ...reportes.filter(r => !r.resuelto && esArrep(r)).map(r => uno("r" + r.id, "reporte", "↩️ Arrepentimiento (responder en 24 h): " + r.texto.slice(0,60))),
       ...items.filter(x => !x.aprobado).map(x => uno("p" + x.id, "aprobar", "⏳ Pendiente de aprobación: " + x.titulo)),
       ...items.filter(x => x.aviso_vendido).map(x => uno("v" + x.id, "vendido", "✅ Avisan que se vendió: " + x.titulo)),
       ...locales.filter(l => !l.aprobado).map(l => uno("loc" + l.id, "local", "🏪 Local para validar: " + l.nombre)),
@@ -2308,7 +2309,9 @@ document.addEventListener("visibilitychange", revisar);
 $("campana").onclick = $("campana2").onclick = $("toast").onclick = () => {
   $("toast").hidden = true;
   const l = novedades();
-  $("listaAvisos").innerHTML = l.map(x => `<a class="aviso" href="${x.href}" data-ir="${x.ir || ""}">${esc(x.t)}</a>`).join("") || "<p>No hay novedades.</p>";
+  const aviso = x => `<a class="aviso" href="${x.href}" data-ir="${x.ir || ""}">${esc(x.t)}</a>`, nada = "<p>No hay novedades.</p>";
+  // en el panel, las alertas van separadas: Pedlar y Mercado Pago
+  $("listaAvisos").innerHTML = !clave ? l.map(aviso).join("") || nada : [["🔴 Alertas Pedlar", l.filter(x => x.ir != "mp")], ["💳 Alertas Mercado Pago", l.filter(x => x.ir == "mp")]].map(([t, g]) => `<h4>${t} (${g.length})</h4>${g.map(aviso).join("") || nada}`).join("");
   $("avisos").showModal();
   if (!clave) { marcarVisto(); contar(); }
 };
@@ -2703,7 +2706,7 @@ document.addEventListener("click", async e => {
 addEventListener("hashchange", abrirCompartido);
 // al tocar una notificación: abre el panel justo donde se resuelve
 const DESTINOS = {resumen:["resumen", "#resumen"], aprobar:["resumen", "#resumen [data-ok]"], vendido:["resumen", "#resumen [data-descartar]"], local:["verificar", '#dentro [data-pane="verificar"]'],
-  resena:["repuestos", "#adminResenas"], juego:["juegos", "#listaSugerencias"], reporte:["reportes", "#listaReportes"]};
+  mp:["point", "#mpConsultas"], resena:["repuestos", "#adminResenas"], juego:["juegos", "#listaSugerencias"], reporte:["reportes", "#listaReportes"]};
 let avisoPendiente = new URLSearchParams(location.search).get("aviso");
 if (avisoPendiente) history.replaceState(null, "", location.pathname + location.hash);
 async function irAlAviso(){
@@ -3012,6 +3015,6 @@ addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = 
 </script>
 <script>if(Date.now()>Date.parse("2027-01-12T00:00:00-03:00"))document.querySelectorAll(".sorteoLink").forEach(e=>e.remove())</script>
 <script src="estilos.js?v=5"></script>
-<script src="point-edit.js?v=1"></script>
+<script src="point-edit.js?v=2"></script>
 </body>
 </html>
