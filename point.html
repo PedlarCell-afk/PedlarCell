@@ -47,7 +47,7 @@ section{padding:52px 0;scroll-margin-top:125px}
 .barra nav{display:flex;flex-wrap:wrap;gap:6px 16px;order:3;width:100%;font-size:.92rem;font-weight:600}
 .barra nav a{color:var(--texto);text-decoration:none;white-space:nowrap}
 .barra .btn{padding:7px 14px}
-@media(min-width:860px){.barra nav{order:0;width:auto}}
+@media(min-width:860px){.barra nav{order:0;width:auto;gap:4px 12px;font-size:.85rem}.marca{font-size:.95rem}}
 .portada{background:linear-gradient(var(--am),#ffd900);padding:30px 0 34px}
 .sello{display:inline-block;background:#fff;border-radius:99px;padding:5px 14px;font-weight:700;font-size:.85rem}
 .portada p{max-width:30em;margin:0}.portada p.nombre{font-size:clamp(2.1rem,7vw,3.5rem);font-weight:800;line-height:1.05;letter-spacing:-.025em;margin:0 0 12px;color:#2d3277}
@@ -171,7 +171,11 @@ summary{font-weight:700;cursor:pointer}details p,details ul{margin:10px 0 0;colo
 </div></section>
 
 <style>
-.grupo h3{margin:22px 0 10px}.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+details.grupo{border:2px solid #111;border-radius:14px;margin:0 0 10px;padding:0 14px}
+details.grupo summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;font-size:1.08rem}
+details.grupo summary::-webkit-details-marker{display:none}details.grupo summary::after{content:'▾';color:var(--azul);font-size:1.4rem}
+details.grupo[open] summary::after{content:'▴'}details.grupo .temas{padding-bottom:14px}
+.tema.general{border:2px solid var(--azul);margin-bottom:14px}.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
 .tema{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .tema b{display:block}.tema span{color:var(--gris);font-size:.92rem}.tema .acc{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
 .tema .btn{padding:6px 12px;font-size:.88rem}
@@ -179,25 +183,25 @@ summary{font-weight:700;cursor:pointer}details p,details ul{margin:10px 0 0;colo
 <section id="ayuda"><div class="caja">
   <h2>¿Necesitás ayuda con Mercado Pago?</h2>
   <p class="sub">Buscá tu tema. Podés resolverlo en Mercado Pago o pedirme ayuda por WhatsApp.</p>
-  <div class="grupo"><h3>Mi Point</h3><div class="temas">
+  <article class="tema general"><div><b>🆘 Ayuda general</b><span>El centro de ayuda de Mercado Pago.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, tengo una consulta general." aria-label="Pedir ayuda por WhatsApp: Ayuda general">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1hMLTAk" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Ayuda general">Ver en Mercado Pago</a></div></article>
+  <details class="grupo"><summary>Mi Point</summary><div class="temas">
     <article class="tema"><div><b>📶 Pedir un chip</b><span>Para que tu lector tenga datos.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para pedir un chip para mi lector." aria-label="Pedir ayuda por WhatsApp: Pedir un chip">Que me ayudes</a><a class="btn borde" href="https://mpago.li/2sTandJ" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Pedir un chip">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>🔁 Reemplazar el lector</b><span>Si tu equipo falla y hay que cambiarlo.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para reemplazar mi lector." aria-label="Pedir ayuda por WhatsApp: Reemplazar el lector">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1PokEDo" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Reemplazar el lector">Ver en Mercado Pago</a></div></article>
-  </div></div>
-  <div class="grupo"><h3>Mi plata y mis cobros</h3><div class="temas">
+  </div></details>
+  <details class="grupo"><summary>Mi plata y mis cobros</summary><div class="temas">
     <article class="tema"><div><b>💸 Estado de una transferencia</b><span>Para saber dónde está una transferencia.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para saber el estado de una transferencia." aria-label="Pedir ayuda por WhatsApp: Estado de una transferencia">Que me ayudes</a><a class="btn borde" href="https://mpago.li/2xNQr2N" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Estado de una transferencia">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>↩️ Compra cancelada</b><span>Cuándo y dónde recibís el dinero devuelto.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda con el dinero de una compra cancelada." aria-label="Pedir ayuda por WhatsApp: Compra cancelada">Que me ayudes</a><a class="btn borde" href="https://mpago.li/2NjE6ne" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Compra cancelada">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>📊 Reportes de cobros</b><span>Para ver y descargar lo que cobraste.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda con los reportes de cobros." aria-label="Pedir ayuda por WhatsApp: Reportes de cobros">Que me ayudes</a><a class="btn borde" href="https://mpago.li/2xRh2kA" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Reportes de cobros">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>🧮 Movimientos diarios y balance</b><span>Desde la computadora.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para ver movimientos diarios y balance." aria-label="Pedir ayuda por WhatsApp: Movimientos diarios y balance">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1Up9Ssd" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Movimientos diarios y balance">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>％ Comisiones</b><span>Cuánto se descuenta por cada cobro.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, tengo una consulta sobre comisiones." aria-label="Pedir ayuda por WhatsApp: Comisiones">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1k1CefN" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Comisiones">Ver en Mercado Pago</a></div></article>
-  </div></div>
-  <div class="grupo"><h3>Mi cuenta y documentos</h3><div class="temas">
-    <article class="tema"><div><b>🆘 Ayuda general</b><span>El centro de ayuda de Mercado Pago.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, tengo una consulta general." aria-label="Pedir ayuda por WhatsApp: Ayuda general">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1hMLTAk" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Ayuda general">Ver en Mercado Pago</a></div></article>
+  </div></details>
+  <details class="grupo"><summary>Mi cuenta y documentos</summary><div class="temas">
     <article class="tema"><div><b>🔒 Cuenta suspendida</b><span>Pedir una revisión manual.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para revisar mi cuenta suspendida." aria-label="Pedir ayuda por WhatsApp: Cuenta suspendida">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1tLLL6L" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Cuenta suspendida">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>🧾 Libre deuda</b><span>Comprobante de que no debés.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para obtener el libre deuda." aria-label="Pedir ayuda por WhatsApp: Libre deuda">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1wN4sZR" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Libre deuda">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>📁 Reporte de tenencias</b><span>El saldo e inversiones que tenés en la cuenta.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda con el reporte de tenencias." aria-label="Pedir ayuda por WhatsApp: Reporte de tenencias">Que me ayudes</a><a class="btn borde" href="https://mpago.li/2R5746G" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Reporte de tenencias">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>💳 Cancelar crédito o cuotas</b><span>Para adelantar o cancelar un préstamo o cuotas.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, necesito ayuda para cancelar un crédito o cuotas." aria-label="Pedir ayuda por WhatsApp: Cancelar crédito o cuotas">Que me ayudes</a><a class="btn borde" href="https://mpago.li/1R27pFy" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: Cancelar crédito o cuotas">Ver en Mercado Pago</a></div></article>
     <article class="tema"><div><b>🚗 TelePASE</b><span>Peajes con Mercado Pago.</span></div><div class="acc"><a class="btn" data-wa="Hola Gonzalo, tengo una consulta sobre TelePASE." aria-label="Pedir ayuda por WhatsApp: TelePASE">Que me ayudes</a><a class="btn borde" href="https://mpago.li/19XpUuK" target="_blank" rel="noopener" aria-label="Ver en Mercado Pago: TelePASE">Ver en Mercado Pago</a></div></article>
-  </div></div>
+  </div></details>
 </div></section>
 
 <style>
