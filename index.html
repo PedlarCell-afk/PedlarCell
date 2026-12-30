@@ -2695,7 +2695,7 @@ document.addEventListener("click", async e => {
   const r = fijos[ref] ? null : buscarRef(ref);
   if (!r && !fijos[ref]) return;
   const url = SITIO + (fijos[ref] ? fijos[ref][0] : "#ver-" + ref), texto = fijos[ref] ? fijos[ref][1] : "Mirá esto en Pedlar Cell: " + r.nombre;
-  if (navigator.share) { try { await navigator.share({title:"Pedlar Cell", text:texto, url}); return; } catch (err) { if (err.name == "AbortError") return; } }
+  if (navigator.share) { try { await navigator.share({title:ref == "point" ? "Mercado Pago · Gonzalo Covinich" : "Pedlar Cell", text:texto, url}); return; } catch (err) { if (err.name == "AbortError") return; } }
   window.open("https://wa.me/?text=" + encodeURIComponent(texto + "\n" + url), "_blank", "noopener");
 });
 addEventListener("hashchange", abrirCompartido);
