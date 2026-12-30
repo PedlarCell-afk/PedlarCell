@@ -51,15 +51,20 @@ $("tuEstilo").onclick = () => {
 };
 $("dlgEstilo").onclick = e => {
   const b = e.target.closest("[data-est]");
-  if (b) { try { localStorage.setItem("pedlarEstilo", b.dataset.est); } catch {} ponerEstilo(); }
+  if (b) { estiloPrueba = null; try { localStorage.setItem("pedlarEstilo", b.dataset.est); } catch {} ponerEstilo(); }
   if (b || e.target.closest("[data-x]") || e.target == $("dlgEstilo")) $("dlgEstilo").close();
 };
 // panel
+function muestra(e, p){
+  const fondo = p.fondo || e[3], boton = p.boton || e[4], texto = estiloClaro(fondo) ? "#161616" : "#f6f6f7";
+  return `<div class="muestra" style="background:${fondo}"><b style="color:${texto}">Tecnología y accesorios</b><span style="background:${boton}">Ver productos</span></div>`;
+}
 function pintarEstilos(){
   botonEstilo(); ponerEstilo();
   const c = estiloCfg();
   $("listaEstilos").innerHTML = ESTILOS.map(e => { const id = e[0], p = c.col[id] || {}, fijo = id == "pedlar";
     return `<fieldset class="estilo" data-id="${id}"><legend>${e[1]}</legend><small>${e[2]}</small>
+${muestra(e, p)}
 <div class="fila"><button type="button" class="btn" data-ver>👁 Probar</button>
 <label><input type="checkbox" data-on ${fijo || c.on.includes(id) ? "checked" : ""} ${fijo || (c.on.length >= MAX_ESTILOS && !c.on.includes(id)) ? "disabled" : ""}> Lo puede elegir el público</label>
 <label><input type="radio" name="estDef" data-def ${c.def == id ? "checked" : ""} ${!fijo && c.on.length >= MAX_ESTILOS && !c.on.includes(id) ? "disabled" : ""}> Principal</label></div>
@@ -70,6 +75,12 @@ $("listaEstilos").onclick = e => {
   const f = e.target.closest("[data-id]"); if (!f) return; const id = f.dataset.id;
   if (e.target.closest("[data-ver]")) { estiloPrueba = id; location.hash = "#bienvenida"; }
   if (e.target.closest("[data-orig]")) { const c = structuredClone(estiloCfg()); delete c.col[id]; cambiarEstilos(c); pintarEstilos(); }
+};
+// la muestra cambia mientras se elige el color
+$("listaEstilos").oninput = e => {
+  const t = e.target; if (!t.dataset.col) return;
+  const f = t.closest("[data-id]"), col = n => f.querySelector(`[data-col="${n}"]`).value;
+  f.querySelector(".muestra").outerHTML = muestra(ESTILOS.find(x => x[0] == f.dataset.id), {fondo:col("fondo"), boton:col("boton")});
 };
 $("listaEstilos").onchange = e => {
   const f = e.target.closest("[data-id]"); if (!f) return; const id = f.dataset.id, c = structuredClone(estiloCfg()), t = e.target;
