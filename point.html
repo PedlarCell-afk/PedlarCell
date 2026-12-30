@@ -62,6 +62,15 @@ section,[id]{scroll-margin-top:var(--alto,125px)!important}
 @media(max-width:859px){.barra nav{justify-content:center;gap:6px 4px!important;font-size:.74rem!important}.mn summary{padding:5px 6px}}
 @media(min-width:860px){.barra .caja .marca{font-size:.9rem}.barra .caja{column-gap:12px}.barra .caja nav{gap:4px 5px;font-size:.79rem}.barra .mn summary{padding:5px 7px}.barra .caja>.btn{padding:7px 10px}}
 @media(prefers-reduced-motion:reduce){.mn summary{transition:none}}
+/* todos los botones del mismo tamaño */
+.barra .caja nav{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px!important;align-items:stretch}
+.barra .mn summary{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.15;height:100%;min-height:42px;padding:4px 3px;border-radius:9px;font-size:.76rem}
+@media(min-width:860px){.barra .caja nav{grid-template-columns:repeat(8,1fr);order:3;width:100%}}
+@media(min-width:1040px){.barra .caja nav{order:0;width:auto;flex:1}}
+/* botones cuadrados y parejos: todos del mismo tamaño */
+.barra .caja nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;align-items:stretch}
+.barra .mn summary{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.15;height:100%;min-height:42px;padding:4px 2px;border-radius:8px}
+@media(min-width:860px){.barra .caja nav{grid-template-columns:repeat(8,minmax(0,1fr));flex:1 1 600px;font-size:.76rem}}
 .mn>div{position:absolute;left:8px;right:8px;top:100%;background:#fff;border:1px solid #0000002b;border-radius:14px;box-shadow:0 12px 28px #0003;padding:6px;z-index:30}
 .barra .mn>div a{display:block;padding:12px 10px;border-radius:9px;font-size:.95rem}
 .barra .mn>div a:hover,.barra .mn>div a:focus-visible{background:#fff6a8}
