@@ -56,21 +56,20 @@ section,[id]{scroll-margin-top:var(--alto,125px)!important}
 .barra nav{align-items:center}
 .mn summary{list-style:none;cursor:pointer;white-space:nowrap;font-weight:600}
 .mn summary::-webkit-details-marker{display:none}
-.mn summary{padding:5px 9px;line-height:1.35;border:1.5px solid #2d327759;border-radius:999px;background:linear-gradient(#ffffffd9,#ffffff73);box-shadow:0 2px 5px #2d327726,inset 0 1px 0 #fff;color:#1f2356;transition:background .18s,color .18s,transform .18s,box-shadow .18s}
-.mn summary:hover,.mn[open] summary{background:#2d3277;border-color:#2d3277;color:#fff;transform:translateY(-1px);box-shadow:0 5px 12px #2d327740}
-.mn summary:focus-visible{outline:2px solid #2d3277;outline-offset:2px}
-@media(max-width:859px){.barra nav{justify-content:center;gap:6px 4px!important;font-size:.74rem!important}.mn summary{padding:5px 6px}}
-@media(min-width:860px){.barra .caja .marca{font-size:.9rem}.barra .caja{column-gap:12px}.barra .caja nav{gap:4px 5px;font-size:.79rem}.barra .mn summary{padding:5px 7px}.barra .caja>.btn{padding:7px 10px}}
-@media(prefers-reduced-motion:reduce){.mn summary{transition:none}}
-/* todos los botones del mismo tamaño */
-.barra .caja nav{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px!important;align-items:stretch}
-.barra .mn summary{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.15;height:100%;min-height:42px;padding:4px 3px;border-radius:9px;font-size:.76rem}
-@media(min-width:860px){.barra .caja nav{grid-template-columns:repeat(8,1fr);order:3;width:100%}}
-@media(min-width:1040px){.barra .caja nav{order:0;width:auto;flex:1}}
+/* mismo texto de siempre, con líneas que separan cada nombre */
+.mn[open] summary,.mn summary:hover{text-decoration:underline;text-underline-offset:4px}
+.barra .caja nav{gap:0!important}
+.barra nav .mn{border-left:1.5px solid #1f235666;padding:0 8px}
+.barra nav .mn:first-child{border-left:0;padding-left:0}
+.barra nav .mn summary{padding:4px 0}
+@media(max-width:859px){.barra .caja nav{display:grid!important;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:stretch!important}
+.barra nav .mn{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 6px}
+.barra nav .mn:nth-child(4n+1){border-left:0}
+.barra nav .mn:nth-child(n+5){border-top:1.5px solid #1f235640}
+.barra nav .mn summary{white-space:normal;line-height:1.2;padding:8px 0}}
+.mn>div{text-align:left}
+@media(min-width:860px){.barra .caja nav{font-size:.8rem}.barra nav .mn{padding:0 6px}.barra .caja{column-gap:12px}.barra .caja>.btn{padding:7px 10px}.barra .caja .marca{font-size:.9rem}}
 /* botones cuadrados y parejos: todos del mismo tamaño */
-.barra .caja nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;align-items:stretch}
-.barra .mn summary{display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.15;height:100%;min-height:42px;padding:4px 2px;border-radius:8px}
-@media(min-width:860px){.barra .caja nav{grid-template-columns:repeat(8,minmax(0,1fr));flex:1 1 600px;font-size:.76rem}}
 .mn>div{position:absolute;left:8px;right:8px;top:100%;background:#fff;border:1px solid #0000002b;border-radius:14px;box-shadow:0 12px 28px #0003;padding:6px;z-index:30}
 .barra .mn>div a{display:block;padding:12px 10px;border-radius:9px;font-size:.95rem}
 .barra .mn>div a:hover,.barra .mn>div a:focus-visible{background:#fff6a8}
