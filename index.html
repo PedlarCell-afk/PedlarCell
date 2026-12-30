@@ -355,7 +355,7 @@ body.est-ecologico #eco{display:block;width:100%;max-width:520px;margin:0 auto 2
 body:is(.est-minimalista,.est-ecologico).est-claro .hero{background:none}
 body.est-ecologico .columnas .col>strong{color:#fff!important}
 body.est-ecologico .hero h1{margin-bottom:22px}
-.recicServ{margin-top:16px;border:2px solid var(--verde)}.recicServ .acciones{display:flex;flex-wrap:wrap;gap:8px}
+.recicCard{border:2px solid var(--verde);cursor:pointer}#dlgRecic{width:min(340px,calc(100vw - 24px))}.opRecic{display:grid;gap:8px;margin:12px 0 8px;text-align:center}.opRecic[hidden]{display:none}.opRecic form,.opRecic .caja{display:grid;gap:8px;border:1px solid var(--borde);border-radius:12px;padding:10px}.opRecic input{width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--borde);background:var(--fondo);color:var(--texto);font:inherit;font-size:1rem}
 .recic{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0 26px}#reciclaje h3{margin:18px 0 6px}#reciclaje p{max-width:65ch}
 #barraEstilo{position:relative;height:0;z-index:8}#barraEstilo[hidden]{display:none}
 #tuEstilo{position:absolute;right:8px;top:6px;width:32px;height:32px;min-height:0;padding:0;border-radius:8px;color:#fff;font:700 1rem/1 sans-serif;cursor:pointer;background:var(--rojo);border:2px solid #ffffffb3;box-shadow:0 3px 10px #0006;transition:background .3s}
@@ -414,6 +414,12 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
 <button type="button" id="toast" hidden></button>
 <dialog id="carro"><button data-cerrar>✕ Cerrar</button><h3>Tu pedido</h3><div id="lineas"></div><p id="total"></p><a class="btn wsp" id="enviar" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a></dialog>
 <button class="btn" id="bot" aria-label="Abrir asistente">💬 Ayuda</button>
+<dialog id="dlgRecic" data-fijo aria-label="Reciclaje"><h3>♻️ Reparar antes que tirar</h3>
+  <div class="opRecic" id="recicInicio"><p>¿Qué querés hacer con tu equipo?</p><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=Hola,%20quiero%20saber%20si%20mi%20equipo%20tiene%20arreglo">🔧 ¿Tiene arreglo?</a><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=Hola,%20quiero%20vender%20un%20equipo%20para%20que%20lo%20reparen">💵 Quiero venderlo</a><button type="button" class="btn wsp" id="irReciclar">♻️ Quiero reciclar</button><a class="btn linea" href="#reciclaje">Ver más sobre reciclaje</a></div>
+  <div class="opRecic" id="recicEntrega" hidden><form id="formRetiro"><strong>🚚 Retiro a domicilio</strong><input id="recicEquipo" required maxlength="80" placeholder="Qué equipo es" aria-label="Qué equipo es"><input id="recicDir" required maxlength="120" placeholder="Tu dirección y barrio" aria-label="Tu dirección y barrio"><button class="btn wsp">Pedir retiro por WhatsApp</button></form>
+    <div class="caja"><strong>📍 Traelo al local</strong><span>Rivadavia y Edison, Venado Tuerto</span><a class="btn linea" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Rivadavia+y+Edison,+Venado+Tuerto,+Santa+Fe">Cómo llegar</a></div>
+    <a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/5493462575559?text=Hola,%20quiero%20dejar%20un%20equipo%20para%20reciclar">💬 Consultar por WhatsApp</a><button type="button" class="btn linea" id="recicAtras">← Atrás</button></div>
+  <button type="button" class="btn linea" data-x>✕ Cerrar</button></dialog>
 <dialog id="chat"><button data-x>✕ Cerrar</button><h3>Asistente automático</h3><div id="charla"><p>¡Hola! Elegí una pregunta o escribí la tuya.</p></div><div id="rapidas"></div><p data-fijo><button type="button" class="btn linea" id="abrirReporte2">⚠️ Reportar un problema</button></p><p><input id="pregunta" placeholder="Escribí tu consulta" aria-label="Tu consulta"></p></dialog>
 <dialog id="cotizar"><button type="button" data-x>✕ Cerrar</button><h3>Cotizar mi equipo</h3>
 <form id="cotForm" class="alta"><label>Marca y modelo<input id="cModelo" required></label><label>Estado<select id="cEstado"><option>Muy bueno</option><option>Bueno</option><option>Con detalles</option><option>No enciende</option></select></label><label>Batería (si la sabés)<input id="cBat"></label><label>Detalles<textarea id="cDet" rows="3"></textarea></label><button class="btn wsp">Enviar por WhatsApp</button></form></dialog>
@@ -629,8 +635,6 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
 <section id="servicio">
   <h2>Servicio técnico</h2>
   <div class="grilla" id="servicios"></div>
-  <div class="item recicServ" data-fijo><h3>♻️ Reciclaje: reparar antes que tirar</h3><p>Si tu equipo no va más, no lo tires a la basura: vemos si se arregla, te hacemos una oferta para recuperarlo o lo dejás para reciclar.</p>
-    <p class="acciones"><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20vender%20un%20equipo%20para%20que%20lo%20reparen">Quiero venderlo</a> <a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20dejar%20un%20equipo%20para%20reciclar">Quiero reciclar</a> <a class="btn linea" href="#reciclaje">Ver más</a></p></div>
 </section>
 
 <section id="reciclaje" data-fijo>
@@ -639,7 +643,7 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <div class="recic">
     <div class="item"><h3>🔧 ¿Tiene arreglo?</h3><p>Te pasamos un presupuesto antes de que decidas tirarlo.</p><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20saber%20si%20mi%20equipo%20tiene%20arreglo">Consultar</a></div>
     <div class="item"><h3>💵 Vendelo</h3><p>Lo evaluamos y te hacemos una oferta para repararlo y darle otra vida.</p><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20vender%20un%20equipo%20para%20que%20lo%20reparen">Quiero venderlo</a></div>
-    <div class="item"><h3>♻️ Dejalo para reciclar</h3><p>Sin costo. Traelo al local y te damos un comprobante de entrega.</p><a class="btn wsp" href="https://wa.me/5493462575559?text=Hola,%20quiero%20dejar%20un%20equipo%20para%20reciclar">Quiero reciclar</a></div>
+    <div class="item"><h3>♻️ Dejalo para reciclar</h3><p>Traelo al local sin costo o pedí retiro a domicilio. Te damos un comprobante de entrega.</p><button type="button" class="btn wsp" data-reciclar>Quiero reciclar</button></div>
   </div>
   <h3>Qué recibimos</h3>
   <p>Celulares, tablets, notebooks, PC, monitores, teclados, mouses, cargadores, cables, auriculares, parlantes y baterías de celular o notebook.</p>
@@ -693,6 +697,8 @@ const servicios = [
 ];
 function dibujar(id, lista){
   document.getElementById(id).innerHTML = lista.map(([icono, nombre, texto]) => `<article class="item"><span aria-hidden="true">${icono}</span><h3>${nombre}</h3><p>${texto}</p><a class="btn linea" target="_blank" rel="noopener" href="https://wa.me/${window.WSP || "5493462575559"}?text=${encodeURIComponent("Hola, quiero consultar por: " + nombre)}">Consultar</a></article>`).join("");
+  // la tarjeta de reciclaje va siempre al final, del mismo tamaño que los demás servicios
+  if (id == "servicios") document.getElementById(id).insertAdjacentHTML("beforeend", '<article class="item recicCard" data-fijo><span aria-hidden="true">♻️</span><h3>Reciclaje</h3><p>Reparar antes que tirar.</p><button type="button" class="btn linea">Ver opciones</button></article>');
 }
 dibujar("servicios", servicios);
 document.getElementById("cinta").textContent = "Celulares ◆ Reparaciones ◆ PC y notebooks ◆ Accesorios ◆ ".repeat(8);
@@ -2911,6 +2917,19 @@ function soloSeccion(){
   else { delete document.body.dataset.solo; if (antes) document.getElementById(h)?.scrollIntoView({behavior:"instant"}); }
 }
 addEventListener("hashchange", soloSeccion); soloSeccion();
+const vistaRecic = entrega => { $("recicInicio").hidden = entrega; $("recicEntrega").hidden = !entrega; };
+function abrirRecic(entrega){ vistaRecic(entrega); $("dlgRecic").showModal(); }
+$("servicios").addEventListener("click", e => { if (e.target.closest(".recicCard")) abrirRecic(false); });
+$("reciclaje").addEventListener("click", e => { if (e.target.closest("[data-reciclar]")) abrirRecic(true); });
+$("irReciclar").onclick = () => vistaRecic(true);
+$("recicAtras").onclick = () => vistaRecic(false);
+// el retiro se coordina por WhatsApp; la dirección no se guarda en la web
+$("formRetiro").onsubmit = e => {
+  e.preventDefault();
+  const t = `Hola, quiero pedir retiro a domicilio para reciclar.\nEquipo: ${$("recicEquipo").value.trim()}\nDirección: ${$("recicDir").value.trim()}`;
+  window.open(`https://wa.me/${window.WSP || "5493462575559"}?text=${encodeURIComponent(t)}`, "_blank", "noopener"); $("dlgRecic").close();
+};
+$("dlgRecic").addEventListener("click", e => { if (e.target == $("dlgRecic") || e.target.closest("a[target], [data-x]")) $("dlgRecic").close(); });
 addEventListener("hashchange", ver); ver(); panel(); catalogo(); window.listo = cargar(); window.listo.then(traerDolar);
 </script>
 <script>
