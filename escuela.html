@@ -30,6 +30,7 @@ body.grande main{font-size:1.25rem}body.grande button,body.grande .btn,body.gran
 .wsp{background:#128c4a;border-color:#128c4a}.enlace{display:block;margin:8px 0}
 button.redondo{position:absolute;width:38px;height:38px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid #ddd;border-radius:50%;background:#fff;color:#3483fa;box-shadow:0 2px 6px #0006;cursor:pointer;flex:none;z-index:2}
 main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relative;display:grid}.tarjeta button.redondo{top:8px;right:8px}
+.campo{display:block;margin:8px 0}.campo input{display:block;width:100%;box-sizing:border-box}
 .sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
 </style>
 </head>
@@ -366,6 +367,31 @@ mas:`<a class="btn enlace" href="https://www.hablalo.app" target="_blank" rel="n
 M.celular.mas=`<a class="enlace" href="ayuda.html">Guía para localizar y proteger tu celular, con videos</a>`;
 M.seguridad.mas=`<a class="enlace" href="ayuda.html#familylink">Guía de Family Link, con videos</a>`;
 M.finanzas.mas=`<a class="enlace" href="https://www.bcra.gob.ar/programas-de-educacion-financiera/" target="_blank" rel="noopener">Educación financiera del Banco Central</a>`;
+M.finanzas.mod.push({t:"Controlar tu negocio",l:[
+["Caja diaria","Anotá cada venta y cada gasto del día. Al cerrar, lo contado tiene que coincidir con lo anotado."],
+["Costo y precio","El precio tiene que cubrir lo que te costó, los gastos del negocio, el costo de cobrar y dejarte ganancia."],
+["Stock","Saber qué tenés evita comprar de más y perder ventas por faltantes."],
+["Deudas de clientes","Si vendés fiado, anotá quién, cuánto y cuándo paga."],
+["Automatizar con Dojo","Un sistema de gestión ordena tu negocio y te ahorra cuentas a mano. Te recomendamos <a href=\"https://wa.me/5493462306001?text=Hola%20Dojo%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20sistema%20de%20gesti%C3%B3n.\" target=\"_blank\" rel=\"noopener\">Dojo, nuestro sistema</a>."]],
+q:["¿Para qué sirve cerrar la caja cada día?|Para ver que coincida con lo anotado|Para gastar lo que hay|Para cambiar precios al azar",
+"¿Qué tiene que cubrir el precio?|Costo, gastos y ganancia|Solo lo que te costó|Solo el alquiler",
+"Controlar el stock evita…|Comprar de más y quedarse sin nada|Que entren clientes|Pagar con tarjeta",
+"Si vendés fiado conviene…|Anotar quién, cuánto y cuándo|Confiar en la memoria|No anotar",
+"Comprás a $1.000 y vendés a $1.500 sin otros gastos. ¿Cuánto ganás?|$500|$1.500|$1.000",
+"¿Para qué ayuda un sistema de gestión?|Para ordenar ventas y controlar el negocio|Para no atender clientes|Para pagar impuestos solo",
+"Mucha venta siempre es mucha ganancia…|No, depende de los costos|Sí, siempre|Solo en verano",
+"La plata del negocio y la de casa conviene…|Separarlas|Mezclarlas|Guardarlas en un bolsillo"]});
+const campo=(id,t)=>`<label class="campo">${t}<input id="${id}" type="number" inputmode="decimal" min="0" placeholder="0"></label>`;
+M.finanzas.extra=`<div class="mod"><h2>🧮 Practicá con tus números</h2><details><summary>Mi presupuesto del mes</summary>${campo("p-ing","Lo que entra")}${campo("p-viv","Vivienda")}${campo("p-com","Comida")}${campo("p-ser","Servicios")}${campo("p-deu","Cuotas y deudas")}${campo("p-otr","Otros gastos")}<p id="p-res"><b>Completá los casilleros.</b></p></details><details><summary>¿A cuánto lo vendo?</summary>${campo("v-cos","Cuánto te costó ($)")}${campo("v-gan","Ganancia que querés sobre el costo (%)")}${campo("v-cob","Costo de cobrar (%)")}<p id="v-res"><b>Completá los casilleros.</b></p></details><small>Los números no se guardan ni se envían. Es una guía: sumá también tus otros gastos e impuestos.</small></div>`;
+M.finanzas.activar=()=>{
+  const n=id=>Math.max(0,+$(id).value||0), plata=x=>"$"+Math.round(x).toLocaleString("es-AR");
+  const pre=()=>{const ing=n("p-ing"),gas=["p-viv","p-com","p-ser","p-deu","p-otr"].reduce((s,i)=>s+n(i),0),r=ing-gas;
+    $("p-res").innerHTML=`<b>Gastás ${plata(gas)}. ${r>=0?`Te sobran ${plata(r)}: separá una parte apenas cobres.`:`Te faltan ${plata(-r)}: revisá qué gasto podés bajar.`}</b>`};
+  const ven=()=>{const c=n("v-cos"),cob=n("v-cob");
+    $("v-res").innerHTML=!c?"<b>Completá cuánto te costó.</b>":cob>=100?"<b>El costo de cobrar tiene que ser menor a 100 %.</b>":`<b>Precio sugerido: ${plata(c*(1+n("v-gan")/100)/(1-cob/100))}</b>`};
+  ["p-ing","p-viv","p-com","p-ser","p-deu","p-otr"].forEach(i=>$(i).oninput=pre);["v-cos","v-gan","v-cob"].forEach(i=>$(i).oninput=ven);
+};
+M.finanzas.mas+=`<a class="enlace" href="https://wa.me/5493462306001?text=Hola%20Dojo%2C%20quiero%20informaci%C3%B3n%20sobre%20el%20sistema%20de%20gesti%C3%B3n." target="_blank" rel="noopener">💼 Controlá tu negocio con Dojo: pedí información</a>`;
 const $=i=>document.getElementById(i), traer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const mezclar=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const ICONO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
@@ -414,10 +440,11 @@ function ver(){
 function materia(k,barra){
   const m=M[k], h=avance(), hechos=m.mod.filter((_,i)=>h[k+i]).length, total=m.mod.length;
   $("materia").innerHTML=`<h1>${m.t}</h1>${barra}<p>Leé cada módulo y aprobá sus preguntas. Después viene el examen final y tu reconocimiento.</p><div class="barra"><i style="width:${(hechos+(h[k]?1:0))/(total+1)*100}%"></i></div>
-  ${m.mod.map((md,i)=>`<div class="mod"><h2>Módulo ${i+1}: ${md.t} ${h[k+i]?"✅":""}</h2>${md.l.map(([t,x],j)=>`<details data-l="${i}-${j}"><summary>${t}</summary><p>${x}</p><button type="button" class="oir">🔊 Escuchar</button></details>`).join("")}<div class="examen" id="ex${i}"><p>6 preguntas: necesitás 5 bien.</p><button type="button" data-mod="${i}">${h[k+i]?"Repetir preguntas":"Responder preguntas"}</button></div></div>`).join("")}
+  ${m.mod.map((md,i)=>`<div class="mod"><h2>Módulo ${i+1}: ${md.t} ${h[k+i]?"✅":""}</h2>${md.l.map(([t,x],j)=>`<details data-l="${i}-${j}"><summary>${t}</summary><p>${x}</p><button type="button" class="oir">🔊 Escuchar</button></details>`).join("")}<div class="examen" id="ex${i}"><p>6 preguntas: necesitás 5 bien.</p><button type="button" data-mod="${i}">${h[k+i]?"Repetir preguntas":"Responder preguntas"}</button></div></div>`).join("")}${m.extra||""}
   <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi reconocimiento":"Rendir el examen"}</button>`}</div></div>${m.mas?`<div class="mod"><h2>🔎 ¿Querés saber más?</h2>${m.mas}</div>`:""}`;
   $("materia").querySelectorAll(".oir").forEach(b=>b.onclick=()=>{const d=b.closest("details");voz(b,d.querySelector("summary").textContent+". "+d.querySelector("p").textContent)});
   $("materia").querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mod;examen($("ex"+i),m.mod[i].q,6,5,()=>{anotar(k+i);const y=scrollY;ver();scrollTo(0,y);$("ex"+i).insertAdjacentHTML("afterbegin","<p>⭐ ¡Módulo aprobado!</p>")},"Repasá las lecciones de este módulo y probá otra vez.")});
+  m.activar?.();
   const r=$("rendir");if(r)r.onclick=()=>h[k]?diplomaEn($("final"),k):examen($("final"),m.mod.flatMap(x=>x.q),20,16,bien=>{anotar(k,bien/2);diplomaEn($("final"),k)},"Repasá la materia y volvé a rendir: las preguntas cambian.");
 }
 // preguntas al azar; la primera opción de cada una es la correcta
