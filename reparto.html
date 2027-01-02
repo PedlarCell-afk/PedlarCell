@@ -31,9 +31,9 @@ import * as THREE from "./vendor/three.module.min.js";
 const $=i=>document.getElementById(i), traer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const CARRIL=[-3,0,3];
 const ENTREGAS=[
- {lugar:"la plaza",largo:520,vel:19,cielo:0x8ecbff,luz:1,noche:false,lluvia:false,cada:19},
- {lugar:"la terminal",largo:620,vel:21,cielo:0xf59e6b,luz:.8,noche:false,lluvia:false,cada:17},
- {lugar:"el hospital",largo:720,vel:23,cielo:0x0b1030,luz:.45,noche:true,lluvia:true,cada:16}];
+ {lugar:"el Parque",meta:"PARQUE BELGRANO",calles:["CENTRO","COLÓN","CHACO"],parque:true,largo:520,vel:19,cielo:0x8ecbff,luz:1,noche:false,lluvia:false,cada:19},
+ {lugar:"Villa Casey",meta:"VILLA CASEY",calles:["QUINTANA","AV. SANTA FE","VILLA CASEY"],largo:620,vel:21,cielo:0xf59e6b,luz:.8,noche:false,lluvia:false,cada:17},
+ {lugar:"Tiro Federal",meta:"TIRO FEDERAL",calles:["CENTRO","RUTA 8","TIRO FEDERAL"],largo:720,vel:23,cielo:0x0b1030,luz:.45,noche:true,lluvia:true,cada:16}];
 const hoy=new Date(), DIA=hoy.getFullYear()*10000+(hoy.getMonth()+1)*100+hoy.getDate();
 // mismo recorrido para todos cada día
 const azar=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -92,6 +92,10 @@ function puerta(lado){const a=auto(0x475569);a.position.x=lado*5.3;const p=new T
 function moneda(){const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.1,20),mat(0xfacc15,{emissive:0x7a5c00}));m.rotation.x=Math.PI/2;m.position.y=.9;return grupo(m)}
 const meta=grupo(cil(.16,5,0xffffff,-5.4,2.5,0),cil(.16,5,0xffffff,5.4,2.5,0)); const metaCartel=plano(cartelTex("ENTREGA","#15803d"),10.6,1.5); metaCartel.position.y=4.6; meta.add(metaCartel); S.add(meta);
 
+// carteles con calles y barrios de Venado
+const carteles=[0,1,2].map(()=>{const t=plano(cartelTex(" ","#0f5132"),7,1.75);t.position.y=4.7;const g=grupo(cil(.09,5.4,0x777777,-5.5,2.7,0),cil(.09,5.4,0x777777,5.5,2.7,0),caja(11,.12,.12,0x777777,0,5.4,0),t);S.add(g);return {g,t,d:0}});
+const arboles=new THREE.Group(); {const ra=azar(33);for(let i=0;i<70;i++){const x=(i%2?1:-1)*(8.2+ra()*2),z=-ra()*46;const copa=new THREE.Mesh(new THREE.IcosahedronGeometry(1+ra()*.8,1),mat([0x2f7d32,0x3e9142,0x256029][i%3],{flatShading:true}));copa.position.set(x,2.2+ra(),z);arboles.add(cil(.2,2,0x6b4423,x,1,z,8),copa)}} S.add(arboles);
+
 // lluvia
 const gotas=new THREE.BufferGeometry(); {const p=new Float32Array(900*3);for(let i=0;i<900;i++)p.set([Math.random()*30-15,Math.random()*14,-Math.random()*50+6],i*3);gotas.setAttribute("position",new THREE.BufferAttribute(p,3))}
 const lluvia=new THREE.Points(gotas,new THREE.PointsMaterial({color:0xaac8ff,size:.09,transparent:true,opacity:.75})); S.add(lluvia); lluvia.visible=false;
@@ -120,6 +124,8 @@ function preparar(n){
     if(r()<.75){const x=libre[Math.floor(r()*libre.length)];for(let k=0;k<3;k++)J.cosas.push({tipo:"moneda",g:moneda(),x,d:d-3+k*2.4})}
   }
   for(const o of J.cosas){o.g.visible=false;S.add(o.g)}
+  carteles.forEach((c,i)=>{c.d=e.largo*[.12,.42,.72][i];c.t.material.map.dispose();c.t.material.map=cartelTex(e.calles[i],"#0f5132")});
+  metaCartel.material.map.dispose(); metaCartel.material.map=cartelTex("📦 "+e.meta,"#15803d"); metaCartel.material.needsUpdate=true;
   S.background=new THREE.Color(e.cielo); S.fog=new THREE.Fog(e.cielo,45,150); hemi.intensity=1.6*e.luz; sol.intensity=1.8*e.luz;
   for(const g of fondo){g.userData.m.map=ventanas[g.userData.v][e.noche?1:0];g.userData.m.emissive.set(e.noche?0x555555:0);g.userData.m.emissiveMap=e.noche?g.userData.m.map:null;g.userData.m.needsUpdate=true}
   lluvia.visible=e.lluvia; local.visible=true; dibujarHud(); mover(0);
@@ -129,6 +135,8 @@ function dibujarHud(){const e=ENTREGAS[J.n];$("h-ent").textContent=`📦 ${J.n+1
 function mover(dz){
   for(const r of rayas){r.position.z+=dz;if(r.position.z>12)r.position.z-=240}
   for(const g of fondo){g.position.z+=dz;if(g.position.z>16)g.position.z-=176}
+  for(const c of carteles){const z=-(c.d-J.rec);c.g.position.z=z;c.g.visible=z>-140&&z<8}
+  {const en=ENTREGAS[J.n],z=-(en.largo-60-J.rec);arboles.position.z=z;arboles.visible=!!en.parque&&z>-140&&z<60}
   local.position.z+=dz; if(local.position.z>20)local.visible=false; if(J.rec==0)local.position.z=-7;
   const e=ENTREGAS[J.n]; meta.position.z=-(e.largo-J.rec); meta.visible=meta.position.z>-160;
   for(const o of J.cosas){const z=-(o.d-J.rec);o.g.visible=!o.fuera&&z>-130&&z<10;o.g.position.z=z;
@@ -171,7 +179,7 @@ function llegar(){
 }
 function inicio(){
   preparar(0); const m=traer("reparto",{});
-  cartel(`<h1>🛵 Reparto en Venado</h1><p>Salís de Pedlar Cell con un celular recién reparado. Hacé <b>3 entregas</b> lo más rápido posible.</p><p>👈 👉 Tocá a un lado u otro para cambiar de carril.<br>🪙 Con 5 monedas tenés <b>turbo</b>.<br>📱 Al tercer golpe se rompe.</p><p>Recorrido de hoy: ${hoy.toLocaleDateString("es-AR")}${m.dia==DIA?` · tu mejor: <b>${reloj(m.mejor)}</b>`:""}</p><button id="b-ya">¡Arrancar!</button><a href="./">← Volver a Pedlar Cell</a>`,{"b-ya":()=>{J.tiempo=0;arrancar(0)}});
+  cartel(`<h1>🛵 Reparto en Venado</h1><p>Salís de Pedlar Cell, en Rivadavia y Edison, con un celular recién reparado. Hacé <b>3 entregas</b> lo más rápido posible.</p><p>👈 👉 Tocá a un lado u otro para cambiar de carril.<br>🪙 Con 5 monedas tenés <b>turbo</b>.<br>📱 Al tercer golpe se rompe.</p><p>Recorrido de hoy: ${hoy.toLocaleDateString("es-AR")}${m.dia==DIA?` · tu mejor: <b>${reloj(m.mejor)}</b>`:""}</p><button id="b-ya">¡Arrancar!</button><a href="./">← Volver a Pedlar Cell</a>`,{"b-ya":()=>{J.tiempo=0;arrancar(0)}});
 }
 R.domElement.addEventListener("pointerdown",e=>cambiar(e.clientX<innerWidth/2?-1:1));
 addEventListener("keydown",e=>{if(e.key=="ArrowLeft")cambiar(-1);if(e.key=="ArrowRight")cambiar(1);if(e.key==" ")usarTurbo()});
