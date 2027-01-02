@@ -76,7 +76,7 @@ body{background:#0b0b0f}button{background:#16161d;border-color:#2c2c37;border-ra
 <p><button class="rojo" id="enviar">Enviar pedido por WhatsApp</button> <button id="volver">← Seguir comprando</button></p><div id="tarjeta" class="c" hidden><h2 style="margin:14px 0 8px">Tu tarjeta de recuerdo</h2><img id="tarjImg" alt="Tu personaje de Pedlar Cell" style="width:min(270px,80%);border-radius:14px"><p><button id="compartir">🖼️ Enviar o guardar mi tarjeta</button></p><p id="nota" role="status"></p></div>
 </section>
 </main>
-<div id="visorFoto" role="dialog" aria-modal="true" aria-label="Tu avatar completo" hidden><button type="button" id="cerrarFoto" aria-label="Cerrar">✕</button><img id="fotoGrande" alt="Tu avatar de Pedlar Cell"><div id="fotoBotones"><p id="fotoAyuda"></p><button type="button" class="rojo" id="fotoCompartir">📲 Guardar o subir</button><button type="button" id="fotoBajar">⬇️ Descargar</button><button type="button" id="fotoSola">📸 Solo la foto (para captura)</button></div></div>
+<div id="visorFoto" role="dialog" aria-modal="true" aria-label="Tu avatar completo" hidden><button type="button" id="cerrarFoto" aria-label="Cerrar">✕</button><img id="fotoGrande" alt="Tu avatar de Pedlar Cell"><div id="fotoBotones"><p id="fotoAyuda"></p><button type="button" class="rojo" id="fotoCompartir">📲 Guardar o subir</button><button type="button" id="fotoBajar">⬇️ Descargar</button><button type="button" id="fotoEditar">✏️ Editar todo</button><button type="button" id="fotoSola">📸 Solo la foto (para captura)</button></div></div>
 <div id="adentro" hidden></div><button id="mochila" hidden></button>
 <div class="barra" id="barra" hidden><div><b id="premio"></b><div class="tramos" id="tramos"></div></div><button class="rojo" id="ver"></button></div>
 <script>
@@ -600,6 +600,7 @@ for(const b of [...document.querySelectorAll(".bajar"),$("verGrande")])b.onclick
 };
 $("elegido").onclick=()=>$("verGrande").click();
 $("cerrarFoto").onclick=cerrarFoto;
+$("fotoEditar").onclick=()=>{ cerrarFoto(); if(paso!="p2")ir("p2"); if($("editor").hidden)$("editar").click(); };
 $("fotoSola").onclick=()=>$("visorFoto").classList.add("sola");
 $("fotoGrande").onclick=()=>$("visorFoto").classList.remove("sola");
 $("fotoCompartir").onclick=async()=>{ try{ await navigator.share({files:[archivo]}); }catch(e){} };
