@@ -36,6 +36,8 @@ main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relat
 #s-grupos,#s-niveles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#materia button[aria-pressed=true]{border-color:#facc15;border-width:2px}
 #h-cartel{position:sticky;top:0;z-index:3;background:#fff;color:#111;border-radius:14px;padding:16px;font-size:1.7rem;font-weight:800;text-align:center;margin:10px 0;box-shadow:0 4px 12px #0008}
 #h-texto{flex:1;min-width:0}.picto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picto button{margin:0;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem;line-height:1.15;background:#fff;color:#111}.picto i{font-style:normal;font-size:2.4rem}
+#c-cartel{position:sticky;top:0;z-index:3;background:#fff;color:#111;border-radius:14px;padding:16px;font-size:1.6rem;font-weight:800;text-align:center;margin:10px 0;box-shadow:0 4px 12px #0008}
+.picto img{width:64px;height:64px;border-radius:10px;object-fit:cover}#c-temas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fila{flex-wrap:wrap}[hidden]{display:none!important}
 .sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
 </style>
 </head>
@@ -54,6 +56,7 @@ main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relat
 <a class="materia" href="#inclusion" style="background:#7e22ce"><i>🤟</i><b>Inclusión</b><span>Señas, personas ciegas y comunicación</span><em id="av-inclusion">Empezar</em></a>
 <a class="materia" href="#senas" style="background:#0e7490"><i>✋</i><b>Aprendé señas</b><span>El alfabeto con dibujos</span><em>Jugar</em></a>
 <a class="materia" href="#hablar" style="background:#c2410c"><i>🗣️</i><b>Tocá y hablá</b><span>Dibujos que hablan</span><em>Usar</em></a>
+<a class="materia" href="#comunicador" style="background:#4338ca"><i>💬</i><b>Mi comunicador</b><span>Más dibujos, frases y fotos</span><em>Usar</em></a>
 <a class="materia" href="#cursos" style="background:#15803d"><i>🚀</i><b>Capacitate con Google</b><span>Cursos para tu trabajo</span><em>Ir a los cursos</em></a>
 <a class="materia" href="#mp" style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y cuidar tu cuenta</span><em id="av-mp">Empezar</em></a>
 <a class="materia" href="#compu" style="background:#475569"><i>💻</i><b>Computación</b><span>Desde cero</span><em id="av-compu">Empezar</em></a>
@@ -477,6 +480,50 @@ GUIAS.hablar.activar=()=>{
   $("h-decir").onclick=escrito; $("h-texto").onkeydown=e=>{if(e.key=="Enter")escrito()};
 };
 M.inclusion.mas='<a class="btn enlace" href="#hablar">🗣️ Tocá y hablá: comunicate con dibujos</a>'+M.inclusion.mas;
+// icono|palabra|frase completa
+const COMUNICADOR={
+"Empezar":"🙋|Yo|Yo;👍|Quiero|Quiero;🙅|No quiero|No quiero;✋|Necesito|Necesito;🤲|Tengo|Tengo;🚶|Vamos a|Vamos a;❤️|Me gusta|Me gusta;👎|No me gusta|No me gusta;🤕|Me duele|Me duele;➕|Más|Quiero más;✅|Sí|Sí;❌|No|No;🙏|Por favor|Por favor;😊|Gracias|Gracias;👋|Hola|Hola;👋|Chau|Chau",
+"Me siento":"😋|Hambre|Tengo hambre;🥤|Sed|Tengo sed;😴|Sueño|Tengo sueño;🥶|Frío|Tengo frío;🥵|Calor|Tengo calor;😀|Feliz|Estoy feliz;😢|Triste|Estoy triste;😠|Enojado|Estoy enojado;😨|Miedo|Tengo miedo;🤒|Enfermo|Me siento mal;😫|Cansado|Estoy cansado;😌|Tranquilo|Estoy tranquilo",
+"Acciones":"🍽️|Comer|Quiero comer;🥛|Tomar|Quiero tomar algo;🛌|Dormir|Quiero dormir;🚽|Ir al baño|Quiero ir al baño;🛁|Bañarme|Quiero bañarme;⚽|Jugar|Quiero jugar;📺|Mirar tele|Quiero mirar tele;🎵|Escuchar música|Quiero escuchar música;📖|Leer|Quiero leer;✏️|Dibujar|Quiero dibujar;🚶|Salir|Quiero salir;🤗|Abrazo|Quiero un abrazo;🆘|Ayuda|Necesito ayuda;⏹️|Parar|Quiero parar",
+"Comida":"💧|Agua|agua;🥛|Leche|leche;🧃|Jugo|jugo;🍞|Pan|pan;🥩|Carne|carne;🍗|Pollo|pollo;🍝|Fideos|fideos;🍚|Arroz|arroz;🍕|Pizza|pizza;🥪|Sándwich|un sándwich;🍎|Manzana|una manzana;🍌|Banana|una banana;🍦|Helado|helado;🍪|Galletitas|galletitas;🥣|Sopa|sopa;🧉|Mate|mate",
+"Casa":"🏠|Casa|casa;🪜|Escalera|la escalera;🚪|Puerta|la puerta;🪟|Ventana|la ventana;🛏️|Cama|la cama;🪑|Silla|la silla;🛋️|Sillón|el sillón;🚽|Baño|el baño;🚿|Ducha|la ducha;💡|Luz|la luz;📺|Televisor|la televisión;📱|Celular|el celular;🔑|Llave|la llave;🧸|Juguete|un juguete;👕|Ropa|la ropa;👟|Zapatillas|las zapatillas",
+"Vehículos":"🚗|Auto|el auto;🏍️|Moto|la moto;🚲|Bicicleta|la bicicleta;🚌|Colectivo|el colectivo;🚚|Camión|el camión;🚑|Ambulancia|la ambulancia;🚒|Bomberos|los bomberos;🚓|Policía|la policía;🚂|Tren|el tren;✈️|Avión|el avión;🚜|Tractor|el tractor;🚕|Taxi|un taxi",
+"Personas":"👩|Mamá|mamá;👨|Papá|papá;👦|Hermano|mi hermano;👧|Hermana|mi hermana;👵|Abuela|la abuela;👴|Abuelo|el abuelo;🧑‍🏫|Seño o profe|la seño;🧑‍⚕️|Médico|el médico;🧑‍🤝‍🧑|Amigo|mi amigo",
+"Lugares":"🏫|Escuela|la escuela;🏥|Hospital|el hospital;🌳|Plaza|la plaza;🏪|Negocio|el negocio;🛒|Súper|el supermercado;⛪|Iglesia|la iglesia;🏊|Pileta|la pileta;🏠|Mi casa|mi casa",
+"Animales":"🐶|Perro|el perro;🐱|Gato|el gato;🐦|Pájaro|el pájaro;🐟|Pez|el pez;🐴|Caballo|el caballo;🐮|Vaca|la vaca;🐔|Gallina|la gallina;🐰|Conejo|el conejo"};
+GUIAS.comunicador={t:"💬 Mi comunicador",h:`<p>Más dibujos para el día a día. Podés decir una palabra, armar frases y agregar tus propios botones.</p><div id="c-cartel" aria-live="polite">👇 Tocá un dibujo</div><div class="fila"><button type="button" id="c-modo"></button><button type="button" id="c-lento"></button></div><div class="fila" id="c-frase" hidden><button type="button" id="c-decir">🔊 Decir la frase</button><button type="button" id="c-atras">⌫ Borrar una</button><button type="button" id="c-nada">🗑️ Borrar todo</button></div><div class="fila" id="c-temas"></div><div class="picto" id="c-dibujos"></div><div id="c-nuevo" hidden><h2>➕ Agregar mi botón</h2><label class="campo">Nombre<input id="c-nombre" maxlength="30"></label><label class="campo">Foto (opcional)<input id="c-foto" type="file" accept="image/*"></label><button type="button" id="c-guardar">Guardar botón</button><p id="c-aviso" aria-live="polite"></p><p><small>Tus botones y fotos quedan solo en este celular.</small></p></div>`};
+GUIAS.comunicador.activar=()=>{
+  let tema="Empezar", armar=false, frase=[], lento=traer("comLento",false), borrar=false;
+  const MIOS="⭐ Mis botones";
+  function hablar(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="es-AR";u.rate=lento?.65:.95;speechSynthesis.speak(u)}catch{}}
+  const cartel=t=>$("c-cartel").textContent=t||"👇 Tocá los dibujos para armar la frase";
+  function tocar(palabra,entera){if(armar){frase.push(frase.length?palabra.toLowerCase():palabra);cartel(frase.join(" "));hablar(palabra)}else{cartel(entera);hablar(entera)}}
+  function boton(donde,icono,nombre,al){const b=document.createElement("button");b.type="button";const i=document.createElement(icono.startsWith("data:image/")?"img":"i");if(i.tagName=="IMG"){i.src=icono;i.alt=""}else i.textContent=icono;b.append(i,nombre);b.onclick=al;donde.append(b);return b}
+  function pintar(){
+    $("c-modo").textContent=armar?"🧩 Armando frases":"👆 Decir al tocar"; $("c-lento").textContent=lento?"🐢 Voz lenta":"🐇 Voz normal"; $("c-frase").hidden=!armar;
+    $("c-temas").innerHTML=""; [...Object.keys(COMUNICADOR),MIOS].forEach(t=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed",t==tema);b.onclick=()=>{tema=t;borrar=false;pintar()};$("c-temas").append(b)});
+    const d=$("c-dibujos"); d.innerHTML=""; $("c-nuevo").hidden=tema!=MIOS;
+    if(tema!=MIOS){COMUNICADOR[tema].split(";").forEach(x=>{const [i,n,f]=x.split("|");boton(d,i,n,()=>tocar(n,f))});return}
+    const mios=traer("comMios",[]);
+    mios.forEach((m,k)=>boton(d,m.f||"⭐",m.n,()=>{if(!borrar)return tocar(m.n,m.n);mios.splice(k,1);guardar("comMios",mios);borrar=false;pintar()}));
+    if(mios.length)boton(d,"🗑️",borrar?"Tocá el que querés borrar":"Borrar un botón",()=>{borrar=!borrar;pintar()});
+  }
+  const achicar=archivo=>new Promise((ok,mal)=>{const img=new Image(),u=URL.createObjectURL(archivo);img.onload=()=>{const c=document.createElement("canvas"),l=Math.min(img.width,img.height);c.width=c.height=160;c.getContext("2d").drawImage(img,(img.width-l)/2,(img.height-l)/2,l,l,0,0,160,160);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.75))};img.onerror=mal;img.src=u});
+  $("c-modo").onclick=()=>{armar=!armar;frase=[];cartel(armar?"":"👇 Tocá un dibujo");pintar()};
+  $("c-lento").onclick=()=>{lento=!lento;guardar("comLento",lento);pintar()};
+  $("c-decir").onclick=()=>frase.length&&hablar(frase.join(" "));
+  $("c-atras").onclick=()=>{frase.pop();cartel(frase.join(" "))};
+  $("c-nada").onclick=()=>{frase=[];cartel("")};
+  $("c-guardar").onclick=async()=>{
+    const n=$("c-nombre").value.trim(), a=$("c-foto").files[0]; if(!n){$("c-aviso").textContent="Escribí un nombre.";return}
+    let f=""; if(a){try{f=await achicar(a)}catch{$("c-aviso").textContent="No pude abrir esa foto. Probá con otra.";return}}
+    const mios=traer("comMios",[]); mios.push({n,f}); guardar("comMios",mios);
+    if(traer("comMios",[]).length<mios.length){$("c-aviso").textContent="No hay lugar para más botones. Borrá alguno.";return}
+    $("c-nombre").value="";$("c-foto").value="";$("c-aviso").textContent="¡Guardado!";pintar();
+  };
+  pintar();
+};
+M.inclusion.mas='<a class="btn enlace" href="#comunicador">💬 Mi comunicador: más dibujos y frases</a>'+M.inclusion.mas;
 function compartir(titulo,url){
   const texto=`${titulo} ${url}`;
   if(navigator.share)return navigator.share({title:"Escuela Digital Pedlar",text:titulo,url}).catch(()=>{});
