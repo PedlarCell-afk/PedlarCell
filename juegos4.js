@@ -90,7 +90,7 @@ function neon(campo){
       trafico.push(carro((k*877) % FIN, k*P + R*.68, 0, col[k], 95 + k*7), carro(k*P + R*.32, (k*1433 + 400) % FIN, Math.PI/2, col[(k+3) % 6], 85 + k*9));
     }
     const gente = Array.from({length:18}, (_, k) => ({i:k % N, j:(k*2 + 1) % N, p:k*97 % 1300, v:18 + k % 4 * 6, color:CN.remera[k % 8], piel:CN.piel[k % 6]}));
-    let auto = null, mis = null, paso = 0, quedan = [], reloj = 0, corre = false, palanca = null, antes_ = null, msg = `Hola, ${s.nombre}. Movete con la palanca y tocá 🎯 Misiones`, tMsg = 5;
+    let auto = null, mis = null, paso = 0, quedan = [], reloj = 0, corre = false, palanca = null, antes_ = null, msg = `Hola, ${s.nombre}. Tu objetivo: completar las misiones. Movete con la palanca y tocá 🎯 Misiones`, tMsg = 5;
     const teclas = {}, dedos = new Map(); let pellizco = null;
     const zoom = k => { s.zoom = Math.max(.5, Math.min(2.2, k)); salvar(); };
     const hud = nodo("div"); hud.style.cssText = "position:absolute;left:10px;top:54px;background:#000b;border-radius:14px;padding:8px 12px;max-width:58%;font-size:.85rem;pointer-events:none";

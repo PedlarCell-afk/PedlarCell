@@ -58,6 +58,14 @@ function celubichos(campo){
   let d = leer("pj_celu", null);
   if (!d || !d.eq || !d.eq.length) d = {eq:[], act:0};
   const grabar = () => guardar("pj_celu", d);
+  let pociones = 3, cofre = true, audio = null;
+  const bip = (f, t = .09, tipo = "square", cuando = 0) => {
+    if (leer("pj_mudo", false)) return;
+    try { audio = audio || new AudioContext(); audio.resume(); const o = audio.createOscillator(), v = audio.createGain(), a = audio.currentTime + cuando; o.type = tipo; o.frequency.value = f; v.gain.setValueAtTime(.06, a); v.gain.exponentialRampToValueAtTime(.001, a + t); o.connect(v).connect(audio.destination); o.start(a); o.stop(a + t); } catch {}
+  };
+  const fanfarria = () => [523, 659, 784, 1046].forEach((f, i) => bip(f, .16, "triangle", i * .11));
+  api.on(window, "pagehide", () => audio?.close()); api.on(window, "hashchange", () => audio?.close(), {once:true});
+  const falta = m => 8 + m.nv * 3;
   const evo = m => m.nv >= 9, nombre = m => CB[m.id][evo(m) ? 1 : 0], tope = m => 30 + m.nv * 5;
   let atrapados = 0, fin = false, modo = "mapa";
   const caja_ = nodo("div"); campo.append(caja_);
@@ -75,7 +83,9 @@ function celubichos(campo){
   M[1][1] = M[1][8] = "c";
   for (let y = 3; y < 10; y++) for (let x = 0; x < 10; x++) if (M[y][x] == ".") { const r = alea(); if ((x > 4 && y > 3 && y < 8) || (x < 4 && y > 5) || r < .16) M[y][x] = "m"; else if (r > .9) M[y][x] = E == 4 ? "a" : "t"; }
   for (const x of [3, 5, 6]) M[0][x] = "t";
-  let px = 4, py = 3;
+  let px = 4, py = 3, vx = 4, vy = 3, cv = null, cuadro = 0, apretado = null, espera = 0;
+  const GENTE = [[2, 4, "#0d9488", "#fff", "Vecina: «Bajale la vida antes de tirar el chip, así no se escapa»."], [7, 9, "#d97706", "#365314", "Pescador: «El agua le gana al fuego, el fuego a las plantas y las plantas al agua»."]], COFRE = [9, 3];
+  for (const [x, y] of [...GENTE, COFRE]) M[y][x] = ".";
 
   function pintarMapa(cv){
     const g = cv.getContext("2d"), R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -89,13 +99,16 @@ function celubichos(campo){
       if (k == "a") { R(X, Y, T, T, "#3b9bd8"); R(X + 6, Y + 10, 12, 2, "#bfe6ff"); R(X + 18, Y + 24, 12, 2, "#bfe6ff"); }
       if (k == "t") { C(X + 18, Y + 31, 11, "rgba(0,0,0,.25)"); R(X + 15, Y + 20, 7, 13, "#7a4a22"); C(X + 18, Y + 15, 15, "#1f5e2a"); C(X + 14, Y + 11, 9, "#2f8a3d"); C(X + 11, Y + 8, 3, "#54b364"); }
     }
+    for (const [gx, gy, r, go] of GENTE) persona(g, gx * T + 18, gy * T + 18, r, go);
+    if (cofre) { const X = COFRE[0] * T, Y = COFRE[1] * T; R(X + 7, Y + 14, 22, 16, "#92400e"); R(X + 7, Y + 11, 22, 6, "#b45309"); R(X + 16, Y + 16, 4, 6, "#facc15"); }
     // local Pedlar (cura) y rival
     const [lx, ly] = LOCAL; R(lx * T - 22, ly * T - 12, 80, 46, "#f5f5f4"); R(lx * T - 26, ly * T - 20, 88, 14, "#e3202b"); R(lx * T + 8, ly * T + 10, 20, 24, "#334155");
     g.textAlign = "center"; g.fillStyle = "#111"; g.font = "bold 12px system-ui"; g.fillText("PEDLAR", lx * T + 18, ly * T + 5);
     persona(g, RIVAL[0] * T + 18, RIVAL[1] * T + 18, "#7c3aed", "#111");
     g.font = "bold 16px system-ui"; g.fillStyle = atrapados >= META ? "#facc15" : "rgba(255,255,255,.6)"; g.fillText(atrapados >= META ? "!" : "…", RIVAL[0] * T + 18, RIVAL[1] * T - 6);
-    persona(g, px * T + 18, py * T + 18, "#e3202b", "#1d4ed8");
-    if (M[py][px] == "m") R(px * T + 3, py * T + 24, 30, 10, mata);
+    const camina = Math.abs(vx - px) + Math.abs(vy - py) > .01, salto = camina ? Math.abs(Math.sin(cuadro * .9)) * 4 : 0;
+    persona(g, vx * T + 18, vy * T + 18 - salto, "#e3202b", "#1d4ed8");
+    if (M[py][px] == "m") for (let i = 0; i < 6; i++) { const mece = Math.sin(cuadro * .35 + i) * 3; g.strokeStyle = mata; g.lineWidth = 3; g.beginPath(); g.moveTo(vx * T + 5 + i * 5, vy * T + 35); g.lineTo(vx * T + 5 + i * 5 + mece, vy * T + 22); g.stroke(); }
   }
   function persona(g, x, y, remera, gorra){
     const R = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(x + a, y + b, w, h); };
@@ -113,7 +126,7 @@ function celubichos(campo){
     const f = nodo("div"); f.style.cssText = "display:grid;grid-template-columns:repeat(3,1fr);gap:8px";
     for (const id of [0, 2, 4]) {
       const b = nodo("button", "opcion", `${cbDibujo(id, false, 96)}<b style="display:block">${CB[id][0]}</b><span style="font-size:.75rem">${CB_TIPO[CB[id][2]].slice(0, 2).join(" ")}</span>`);
-      b.style.cssText = OSCURO + "padding:6px 2px;text-align:center"; b.onclick = () => { d = {eq:[{id, nv:5}], act:0}; grabar(); mapa(); };
+      b.style.cssText = OSCURO + "padding:6px 2px;text-align:center"; b.onclick = () => { d = {eq:[{id, nv:5}], act:0}; grabar(); fanfarria(); mapa(`¡${CB[id][0]} va con vos! Los Celubichos se escaparon de los celulares: salí a juntarlos`); };
       f.append(b);
     }
     caja_.append(f);
@@ -122,29 +135,40 @@ function celubichos(campo){
   function mapa(msg){
     if (fin) return; modo = "mapa"; hud(); api.aviso(msg || "");
     caja_.innerHTML = "";
-    const cv = nodo("canvas"); cv.width = cv.height = 360; cv.style.cssText = "display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;border:2px solid #333;touch-action:none";
+    cv = nodo("canvas"); cv.width = cv.height = 360; cv.style.cssText = "display:block;width:100%;max-width:420px;margin:0 auto;border-radius:14px;border:2px solid #333;touch-action:none";
     caja_.append(cv); pintarMapa(cv);
     cv.onclick = e => { const r = cv.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width * 360 - (px * T + 18), dy = (e.clientY - r.top) / r.height * 360 - (py * T + 18); mover(...(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)])); };
     const cruz = nodo("div"); cruz.style.cssText = "display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin-top:10px";
     [["", 0, 0], ["▲", 0, -1], ["", 0, 0], ["◀", -1, 0], ["▼", 0, 1], ["▶", 1, 0]].forEach(([t, x, y]) => {
       if (!t) return cruz.append(nodo("span"));
-      const b = nodo("button", "opcion", t); b.style.cssText = OSCURO + "height:52px;font-size:1.3rem;text-align:center;touch-action:manipulation"; b.onclick = () => mover(x, y); cruz.append(b);
+      const b = nodo("button", "opcion", t); b.style.cssText = OSCURO + "height:52px;font-size:1.3rem;text-align:center;touch-action:none;user-select:none";
+      b.onpointerdown = e => { e.preventDefault(); apretado = [x, y]; espera = 6; mover(x, y); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = () => apretado = null;
+      b.onclick = e => { if (!e.detail) mover(x, y); }; cruz.append(b);
     });
-    const acc = nodo("div", "acciones"); acc.append(boton("🎒 Mis Celubichos", coleccion, "r")); caja_.append(cruz, acc);
+    const acc = nodo("div", "acciones"); const son = boton(leer("pj_mudo", false) ? "🔇" : "🔊", () => { guardar("pj_mudo", !leer("pj_mudo", false)); son.textContent = leer("pj_mudo", false) ? "🔇" : "🔊"; }, "opcion"); son.style.cssText = OSCURO + "width:auto;padding:8px 14px;margin:0";
+    acc.append(boton("🎒 Mis Celubichos", coleccion, "r"), son);
+    const bolso = nodo("p", "aviso", `🧪 Pociones: ${pociones} · Curan media vida en la pelea`); bolso.style.fontSize = ".85rem"; caja_.append(cruz, acc, bolso);
   }
 
   function mover(dx, dy){
-    if (modo != "mapa" || fin) return;
+    if (modo != "mapa" || fin || Math.abs(vx - px) + Math.abs(vy - py) > .05) return;
     const x = px + dx, y = py + dy;
     if (x < 0 || y < 0 || x > 9 || y > 9 || "ta".includes(M[y][x])) return;
-    px = x; py = y; pintarMapa(caja_.querySelector("canvas")); api.aviso("");
+    const g_ = GENTE.find(p => p[0] == x && p[1] == y); if (g_) { bip(330); return api.aviso(g_[4]); }
+    px = x; py = y; api.aviso("");
+    if (cofre && x == COFRE[0] && y == COFRE[1]) { cofre = false; pociones += 2; fanfarria(); const p = caja_.lastChild; p.textContent = `🧪 Pociones: ${pociones} · Curan media vida en la pelea`; return api.aviso("🎁 ¡Encontraste 2 pociones!"); }
     if (x == LOCAL[0] && y == LOCAL[1]) { curar(); return api.aviso("🔧 En Pedlar quedaron todos como nuevos"); }
     if (x == RIVAL[0] && y == RIVAL[1]) {
       if (atrapados < META) return api.aviso(`Rival: «Volvé cuando atrapes ${META - atrapados} más»`);
       const n = E < 4 ? 1 : E < 8 ? 2 : 3;
       return pelea(Array.from({length:n}, () => ({id:azar(Math.min(12, 4 + E)), nv:Math.round(2 + E * 1.4)})), true);
     }
-    if (M[y][x] == "m" && Math.random() < .25) pelea([{id:azar(Math.min(12, 4 + E)), nv:Math.max(2, Math.round(1 + E * 1.2 + azar(3) - 1))}], false);
+    if (M[y][x] == "m" && Math.random() < .25) {
+      modo = "encuentro"; apretado = null; bip(220, .12); bip(330, .12, "square", .12); bip(440, .2, "square", .24);
+      cv.animate([{filter:"none"}, {filter:"brightness(3)"}, {filter:"brightness(.2)"}, {filter:"brightness(3)"}, {filter:"brightness(.1)", transform:"scale(1.08)"}], {duration:500, fill:"forwards"});
+      api.after(520, () => pelea([{id:azar(Math.min(12, 4 + E)), nv:Math.max(2, Math.round(1 + E * 1.2 + azar(3) - 1))}], false));
+    }
   }
 
   function pelea(rivales, jefe){
@@ -152,32 +176,53 @@ function celubichos(campo){
     if (vida(d.act) <= 0) d.act = d.eq.findIndex((_, i) => vida(i) > 0);
     if (d.act < 0) { curar(); d.act = 0; }
     caja_.innerHTML = "";
-    const arena = nodo("div"); arena.style.cssText = `background:linear-gradient(#9fd8ff 0 45%,${pasto} 45% 100%);border-radius:14px;padding:8px;color:#111;border:2px solid #333`;
+    const arena = nodo("div"); const noche = E >= 9;
+    const colinas = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" preserveAspectRatio="none"><path d="M0 140Q60 80 130 135T280 125T360 120V300H0Z" fill="${mata}"/><path d="M0 160Q120 130 220 162T360 150V300H0Z" fill="${pasto}"/><ellipse cx="282" cy="150" rx="66" ry="16" fill="#000" opacity=".15"/><ellipse cx="86" cy="270" rx="80" ry="20" fill="#000" opacity=".15"/><circle cx="180" cy="34" r="18" fill="${noche ? "#f8fafc" : "#fde047"}"/><g fill="#fff" opacity="${noche ? .15 : .8}"><ellipse cx="80" cy="95" rx="30" ry="10"/><ellipse cx="210" cy="75" rx="36" ry="11"/></g></svg>`)}')`;
+    arena.style.cssText = "position:relative;overflow:hidden;border-radius:14px;padding:8px;color:#111;border:2px solid #333";
+    arena.style.background = `${colinas} center/100% 100% no-repeat, linear-gradient(${noche ? "#0b1b3a,#243b6b" : E > 7 ? "#fb923c,#fde68a" : "#7cc8ff,#d6f0ff"})`;
     const acc = nodo("div"); acc.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px";
     const msg = nodo("p", "aviso"); caja_.append(arena, msg, acc);
-    const cartel = (m, v) => `<div style="background:#fff;border-radius:10px;padding:5px 9px;min-width:130px;box-shadow:0 2px 0 #0004"><div style="font-weight:800;font-size:.85rem">${CB_TIPO[CB[m.id][2]][0]} ${nombre(m)} <span style="font-weight:600">nv ${m.nv}</span></div><div style="height:8px;border-radius:4px;background:#ddd;margin-top:3px"><div style="height:8px;border-radius:4px;width:${Math.max(0, v / tope(m)) * 100}%;background:${v / tope(m) > .5 ? "#22c55e" : v / tope(m) > .2 ? "#eab308" : "#ef4444"};transition:width .4s"></div></div></div>`;
+    const cartel = (m, v) => `<div style="background:#fff;border-radius:10px;padding:5px 9px;min-width:130px;box-shadow:0 2px 0 #0004"><div style="font-weight:800;font-size:.85rem">${CB_TIPO[CB[m.id][2]][0]} ${nombre(m)} <span style="font-weight:600">nv ${m.nv}</span></div><div style="font-size:.72rem;font-weight:700">Vida ${Math.max(0, Math.round(v))} / ${tope(m)}</div><div style="height:8px;border-radius:4px;background:#ddd;margin-top:3px"><div style="height:8px;border-radius:4px;width:${Math.max(0, v / tope(m)) * 100}%;background:${v / tope(m) > .5 ? "#22c55e" : v / tope(m) > .2 ? "#eab308" : "#ef4444"};transition:width .4s"></div></div>${m.xp != null ? `<div style="height:4px;border-radius:2px;background:#ddd;margin-top:3px"><div style="height:4px;width:${Math.min(100, m.xp / falta(m) * 100)}%;background:#3b82f6"></div></div>` : ""}</div>`;
     const pintar = () => {
-      const m = d.eq[d.act];
+      const m = d.eq[d.act]; m.xp = m.xp || 0;
       arena.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start">${cartel(r, vr)}<div class="cb-r">${cbDibujo(r.id, evo(r), 120)}</div></div>
         <div style="display:flex;justify-content:space-between;align-items:flex-end"><div class="cb-y">${cbDibujo(m.id, evo(m), 140)}</div>${cartel(m, vida(d.act))}</div>`;
+      arena.querySelectorAll(".cb-r svg, .cb-y svg").forEach((s, i) => s.animate([{transform:"translateY(0) scale(1,1)"}, {transform:"translateY(-5px) scale(.98,1.03)"}], {duration:850 + i * 120, iterations:Infinity, direction:"alternate", easing:"ease-in-out"}));
     };
     const golpe = (sel, x) => arena.querySelector(sel)?.animate([{transform:"none"}, {transform:`translate(${x}px,${-x / 2}px)`}, {transform:"none"}], {duration:320});
     const parpadeo = sel => arena.querySelector(sel)?.animate([{opacity:1}, {opacity:.15}, {opacity:1}, {opacity:.15}, {opacity:1}], {duration:450});
+    const efecto = (aMio, icono, n, fuerte) => {
+      const desde = arena.querySelector(aMio ? ".cb-y" : ".cb-r"), hasta = arena.querySelector(aMio ? ".cb-r" : ".cb-y"); if (!desde || !hasta) return;
+      const x1 = desde.offsetLeft + 55, y1 = desde.offsetTop + 55, x2 = hasta.offsetLeft + 55, y2 = hasta.offsetTop + 55;
+      const chispa = (t, css) => { const s = nodo("div", "", t); s.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;" + css; arena.append(s); return s; };
+      for (let i = 0; i < (fuerte ? 7 : 1); i++) chispa(icono, "font-size:28px").animate([{transform:`translate(${x1}px,${y1}px) scale(.5)`, opacity:0}, {opacity:1, offset:.15}, {transform:`translate(${x2 + (i - 3) * 9}px,${y2 + (i % 3 - 1) * 16}px) scale(1.3)`, opacity:0}], {duration:360, delay:i * 25, fill:"both"});
+      chispa("-" + n, "font:900 26px system-ui;color:#fff;-webkit-text-stroke:1.5px #b91c1c").animate([{transform:`translate(${x2 - 20}px,${y2}px)`, opacity:0}, {opacity:1, offset:.2}, {transform:`translate(${x2 - 20}px,${y2 - 48}px)`, opacity:0}], {duration:520, delay:180, fill:"both"});
+      if (fuerte) api.after(260, () => arena.animate([{transform:"translateX(0)"}, {transform:"translateX(-6px)"}, {transform:"translateX(6px)"}, {transform:"translateX(0)"}], {duration:220}));
+      bip(fuerte ? 180 : 140, .14, "sawtooth", .22);
+    };
     const dano = (a, b, fuerte) => { const t = CB[a.id][2], k = fuerte && CB_GANA[t] == CB[b.id][2] ? 1.6 : 1; return [Math.round((7 + a.nv * 1.5) * (fuerte ? 1.25 : 1) * k * (.85 + Math.random() * .3)), k > 1]; };
     const botones = () => {
       acc.innerHTML = ""; const m = d.eq[d.act], tipo = CB_TIPO[CB[m.id][2]];
       const b = (t, f) => { const x = boton(t, () => { if (turno && !fin) f(); }, "opcion"); x.style.textAlign = "center"; acc.append(x); };
       b("👊 Golpe", () => atacar(false));
+      const pocion = () => b(`🧪 Poción (${pociones})`, () => {
+        if (!pociones) return void (msg.textContent = "No te quedan pociones");
+        if (vida(d.act) >= tope(m)) return void (msg.textContent = `${nombre(m)} ya tiene toda la vida`);
+        turno = false; pociones--; vidas[d.act] = Math.min(tope(m), vida(d.act) + Math.round(tope(m) / 2)); bip(660, .2, "sine"); bip(880, .2, "sine", .14); pintar(); botones(); msg.textContent = `${nombre(m)} recuperó vida`; api.after(900, contra);
+      });
       b(`${tipo[0]} ${tipo[2]}`, () => atacar(true));
       b(jefe ? "🔁 Cambiar" : "📱 Atrapar", jefe ? cambiar : atrapar);
       b(jefe ? "🏃 Salir" : "🔁 Cambiar", jefe ? () => mapa("Saliste de la pelea") : cambiar);
+      pocion();
       if (!jefe) b("🏃 Huir", () => mapa("Escapaste"));
+      const pista = nodo("p", "aviso", `Tu ataque ${tipo[2]} es muy fuerte contra ${CB_TIPO[CB_GANA[CB[m.id][2]]][0]} ${CB_TIPO[CB_GANA[CB[m.id][2]]][1]}`); pista.style.cssText = "grid-column:1/-1;font-size:.8rem;margin:0"; acc.append(pista);
     };
     function atacar(especial){
       turno = false; const m = d.eq[d.act];
       if (especial && Math.random() < .2) { msg.textContent = "¡El ataque especial falló!"; return api.after(800, contra); }
-      const [x, super_] = dano(m, r, especial); golpe(".cb-y", 40); api.after(220, () => parpadeo(".cb-r"));
-      vr -= x; msg.textContent = `${nombre(m)} hizo ${x} de daño${super_ ? " · ¡súper efectivo!" : ""}`;
+      let [x, super_] = dano(m, r, especial); const critico = Math.random() < .1; if (critico) x = Math.round(x * 1.5);
+      golpe(".cb-y", 40); api.after(220, () => parpadeo(".cb-r")); efecto(true, especial ? CB_TIPO[CB[m.id][2]][0] : "💥", x, especial);
+      vr -= x; msg.textContent = `${nombre(m)} hizo ${x} de daño${critico ? " · ¡golpe crítico!" : ""}${super_ ? " · ¡súper efectivo!" : ""}`;
       api.after(550, () => { pintar(); if (vr <= 0) return cae(); api.after(500, contra); });
     }
     function atrapar(){
@@ -188,20 +233,23 @@ function celubichos(campo){
         if (Math.random() > prob) { pintar(); msg.textContent = "¡Se escapó del chip! Debilitalo más"; return api.after(700, contra); }
         const ya = d.eq.find(m => m.id == r.id);
         if (ya) ya.nv = Math.min(30, Math.max(ya.nv, r.nv) + 1); else d.eq.push({id:r.id, nv:r.nv});
-        atrapados++; grabar(); msg.textContent = `¡Atrapaste a ${nombre(r)}!`; acc.innerHTML = "";
+        atrapados++; grabar(); fanfarria(); msg.textContent = `¡Atrapaste a ${nombre(r)}!`; acc.innerHTML = "";
         api.after(1500, () => mapa(atrapados == META ? "¡Ya podés enfrentar al rival! Está arriba a la derecha" : ""));
       });
     }
     function cae(){
       const m = d.eq[d.act], antes = nombre(m);
-      m.nv = Math.min(30, m.nv + 1); grabar(); n++;
-      msg.textContent = nombre(m) != antes ? `✨ ¡${antes} evolucionó a ${nombre(m)}!` : `¡Ganaste! ${nombre(m)} sube a nivel ${m.nv}`;
+      const xp = 14 + r.nv * 6, previo = m.nv; m.xp = (m.xp || 0) + xp; n++;
+      while (m.nv < 30 && m.xp >= falta(m)) { m.xp -= falta(m); m.nv++; vidas[d.act] = vida(d.act) + 5; }
+      grabar(); pintar(); arena.querySelector(".cb-r").style.opacity = 0;
+      msg.textContent = nombre(m) != antes ? `✨ ¡${antes} evolucionó a ${nombre(m)}!` : `¡Ganaste! +${xp} de experiencia${m.nv > previo ? ` · ${nombre(m)} sube a nivel ${m.nv}` : ""}`;
+      if (m.nv > previo) fanfarria();
       if (n < rivales.length) return api.after(1300, () => { r = rivales[n]; vr = tope(r); pintar(); msg.textContent = `El rival manda a ${nombre(r)}`; turno = true; });
       acc.innerHTML = "";
       api.after(1500, () => { if (!jefe) return mapa(); fin = true; msg.textContent = "🏆 ¡Le ganaste al rival de la zona!"; api.fin(true); });
     }
     function contra(){
-      const [x, super_] = dano(r, d.eq[d.act], Math.random() < .4); golpe(".cb-r", -40); api.after(220, () => parpadeo(".cb-y"));
+      const fuerte = Math.random() < .4, [x, super_] = dano(r, d.eq[d.act], fuerte); golpe(".cb-r", -40); api.after(220, () => parpadeo(".cb-y")); efecto(false, fuerte ? CB_TIPO[CB[r.id][2]][0] : "💥", Math.round(x * .75), fuerte);
       vidas[d.act] = vida(d.act) - Math.round(x * .75);
       msg.textContent = `${nombre(r)} te hizo ${Math.round(x * .75)}${super_ ? " · ¡súper efectivo!" : ""}`;
       api.after(550, () => {
@@ -210,7 +258,7 @@ function celubichos(campo){
         if (i >= 0) { d.act = i; pintar(); botones(); msg.textContent = `Entra ${nombre(d.eq[i])}`; return void (turno = true); }
         acc.innerHTML = ""; curar();
         if (jefe) { fin = true; msg.textContent = "El rival te ganó"; return api.fin(false); }
-        px = 1; py = 2; api.after(1400, () => mapa("Tus bichos se cansaron. Volvieron curados desde Pedlar"));
+        px = 1; py = 2; vx = 1; vy = 2; api.after(1400, () => mapa("Tus bichos se cansaron. Volvieron curados desde Pedlar"));
       });
     }
     function cambiar(){
@@ -238,6 +286,14 @@ function celubichos(campo){
   }
 
   api.on(window, "keydown", e => { const v = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key]; if (v && modo == "mapa") { e.preventDefault(); mover(...v); } });
+  api.every(33, () => {
+    if (modo != "mapa" || !cv?.isConnected) { apretado = null; return; }
+    cuadro++;
+    const paso = v => Math.abs(v) <= .22 ? v : Math.sign(v) * .22;
+    vx += paso(px - vx); vy += paso(py - vy);
+    if (apretado && --espera <= 0) mover(...apretado);
+    if (modo == "mapa") pintarMapa(cv);
+  });
   api.meta(`atrapá ${META} y ganale al rival`);
   hud(); d.eq.length ? mapa() : elegirInicial();
   ayuda(campo, "Caminá por el pasto alto para encontrar Celubichos. Debilitalos antes de atraparlos. En Pedlar se curan.");

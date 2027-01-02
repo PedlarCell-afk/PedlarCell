@@ -92,11 +92,12 @@ body.lleno #escala .ayuda{display:none}body.lleno #otra{padding:8px 14px}
 <script src="visitas.js"></script>
 <script src="juegos2.js?v=20270102"></script>
 <script src="juegos3.js?v=20270102"></script>
-<script src="juegos4.js?v=20270102"></script>
+<script src="juegos4.js?v=20270102b"></script>
 <script src="juegos5.js?v=20270102"></script>
 <script src="juegos6.js?v=20270102b"></script>
 <script src="juegos7.js?v=20270102"></script>
-<script src="juegos8.js?v=20270102"></script>
+<script src="juegos8.js?v=20270102b"></script>
+<script src="ayuda-juegos.js?v=20270102"></script>
 <script>
 const $ = id => document.getElementById(id);
 const azar = n => Math.floor(Math.random() * n);
@@ -559,6 +560,19 @@ function pantalla(si){
 $("pantalla").onclick = () => pantalla(!document.body.classList.contains("lleno"));
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && actual != "neon") pantalla(false); });
 addEventListener("resize", ajustar); new ResizeObserver(ajustar).observe($("escala"));
+// botón "¿Cómo se juega?" con el objetivo de cada juego
+function pintarAyuda(id){
+  let b = $("como");
+  if (!b) { b = document.createElement("div"); b.id = "como"; b.style.cssText = "text-align:center;margin:4px 0 8px"; $("campo").before(b); }
+  const a = AYUDA_JUEGOS[id]; b.innerHTML = ""; if (!a) return;
+  const boton_ = document.createElement("button"), hoja = document.createElement("div");
+  boton_.type = "button"; boton_.textContent = "❓ ¿Cómo se juega?"; boton_.setAttribute("aria-expanded", "false");
+  boton_.style.cssText = "background:#17171f;color:#fff;border:1px solid #444;border-radius:999px;padding:7px 14px;font:700 .85rem system-ui;cursor:pointer";
+  hoja.hidden = true; hoja.style.cssText = "text-align:left;background:#17171f;color:#eee;border:1px solid #facc15;border-radius:14px;padding:12px 14px;margin-top:8px;line-height:1.45;font-size:.92rem";
+  hoja.innerHTML = `<b style="color:#facc15">🎯 Objetivo</b><div>${a[0]}</div><b style="color:#facc15;display:block;margin-top:8px">🎮 Cómo se juega</b><div>${a[1]}</div>`;
+  boton_.onclick = () => { hoja.hidden = !hoja.hidden; boton_.textContent = hoja.hidden ? "❓ ¿Cómo se juega?" : "✕ Cerrar ayuda"; boton_.setAttribute("aria-expanded", String(!hoja.hidden)); };
+  b.append(boton_, hoja);
+}
 function mostrar(){
   limpiar.forEach(f => f()); limpiar = [];
   const j = JUEGOS.find(x => x[0] == location.hash.slice(1));
@@ -578,6 +592,7 @@ function mostrar(){
   if (j) pintarOpciones(); else $("opciones").innerHTML = "";
   if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
   $("otra").hidden = false;
+  pintarAyuda(actual);
   if (j) { j[3]($("campo")); window.contarVisita?.("j_" + j[0]); }
   else pintarMenu();
 }
