@@ -59,7 +59,7 @@ body{background:#0b0b0f}button{background:#16161d;border-color:#2c2c37;border-ra
 <div id="atrasBar" hidden><button type="button" id="atras">← Volver</button></div>
 <section id="p0"><p class="c" id="estado" role="status">Cargando el catálogo…</p></section>
 <section id="p1" hidden><p style="text-align:right;margin:0 0 6px"><a href="terminos.html#arrepentimiento" style="color:inherit;font-size:.72rem;font-weight:bold;border:1px solid #55555e;border-radius:8px;padding:6px 10px;display:inline-block;text-decoration:none">BOTÓN DE ARREPENTIMIENTO</a></p><h1>¿Cómo querés <em>comprar</em>?</h1><a class="c sorteoLink" href="sorteo.html" style="display:block;margin-top:12px;color:inherit">🔊 <b>Sorteamos un parlante.</b> Participá sin obligación de compra →</a><details id="promosJuego" class="c" style="margin-top:12px" hidden><summary style="cursor:pointer">🔥 Ver promociones</summary><div id="verPromos"></div></details><div class="modos"><button id="directo">🛒 Comprar directo<small>Elegí y mandá tu pedido, sin vueltas.</small></button><button id="jugar" class="rojo">🎮 Jugar y armar mi pedido<small>Elegí tu personaje, vestilo y sumá premios.</small></button></div><p class="c" style="margin:16px 0 10px">Crear el avatar es gratis. El celu nuevo todavía no lo regalamos 😅<br>¿Chusmeás los productos o solo venís por la foto?</p><div class="modos"><button id="soloAvatar">😎 Solo quiero mi avatar<small>Gratis. Elegilo, vestilo y descargalo.</small></button></div></section>
-<section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div class="campos" style="max-width:340px;margin:0 auto 10px"><label>✍️ Tu nombre (sale arriba en tu foto)<input id="nombre0" maxlength="30" autocomplete="given-name" placeholder="Ej.: Lara"></label></div><div id="visor"><button type="button" id="antes" aria-label="Personaje anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Personaje siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button> <button type="button" id="verGrande">🔍 Ver completo</button></p>
+<section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div class="campos" style="max-width:340px;margin:0 auto 10px"><label>✍️ Tu nombre (sale en tu foto)<input id="nombre0" maxlength="30" autocomplete="given-name" placeholder="Ej.: Lara"></label></div><div id="visor"><button type="button" id="antes" aria-label="Fondo anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Fondo siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button> <button type="button" id="verGrande">🔍 Ver completo</button></p>
 <p class="c" id="acciones"><button type="button" class="bajar">📥 Descargar avatar</button> <button type="button" class="rojo" id="seguir">🛒 Continuar con la compra</button></p>
 <div id="despuesDescarga" class="c" hidden><p>¡Quedaste genial! 📸 Y si algo te tienta, lo sumás a tu pedido 😉</p><p><button type="button" id="verProductos">🛒 Ver productos</button></p></div>
 <div id="editor" hidden><p class="c"><button type="button" id="azar">🎲 Sorprendeme</button> <button type="button" id="original">↺ Como estaba</button> <button type="button" class="rojo" id="listo">✓ Listo</button></p><div id="opciones"></div></div><div id="lista"></div>
@@ -457,9 +457,9 @@ function globo(x,texto){ if(!texto)return; x.save(); x.font="600 42px system-ui,
   for(let p of texto.split(/\s+/)){ const junto=l?l+" "+p:p; if(x.measureText(junto).width<=max){l=junto; continue;} if(l)lineas.push(l); l="";
     for(const c of p){ if(x.measureText(l+c).width>max){lineas.push(l); l="";} l+=c; } }
   if(l)lineas.push(l);
-  const w=Math.max(150,...lineas.map(t=>x.measureText(t).width))+56, h=lineas.length*54+44, cx=250, a=cx-w/2, b=esCumple()?400:320;
+  const w=Math.max(150,...lineas.map(t=>x.measureText(t).width))+56, h=lineas.length*54+44, cx=250, a=cx-w/2, b=esCumple()?330:260;
   x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=24; x.fillStyle="#fff";
-  x.beginPath(); x.moveTo(a+w-70,b+h-4); x.lineTo(468,Math.max(b+h+44,esCumple()?540:480)); x.lineTo(a+w-24,b+h-30); x.fill();
+  x.beginPath(); x.moveTo(a+w-70,b+h-4); x.lineTo(468,Math.max(b+h+44,420)); x.lineTo(a+w-24,b+h-30); x.fill();
   x.beginPath(); x.roundRect?x.roundRect(a,b,w,h,34):x.rect(a,b,w,h); x.fill();
   x.shadowBlur=0; x.fillStyle="#17171c"; lineas.forEach((t,i)=>x.fillText(t,cx,b+22+27+i*54)); x.restore(); }
 function neon(x,k){ x.save(); x.textAlign="center"; x.textBaseline="middle"; x.font='112px Neon, cursive';
@@ -474,14 +474,13 @@ async function lienzo(k,soloFrente){
   if(!soloFrente)fondoTarjeta(x,2.5);
   if(estilo=="clasico"){x.strokeStyle="#e10312"; x.lineWidth=20; x.strokeRect(10,10,1060,1330);}
   neon(x,k); x.textBaseline="middle";
-  const nombreArriba=(y,tam)=>{x.save(); x.textAlign="center"; x.font=`${tam}px Nombre, Georgia, serif`; x.lineJoin="round"; x.lineWidth=10; x.strokeStyle="rgba(0,0,0,.55)"; x.strokeText(apodo(),540,y,960); x.fillStyle="#fff"; x.fillText(apodo(),540,y,960); x.restore();};
-  if(esCumple()){ x.drawImage(fig,328,372,424,830); x.save(); x.textAlign="center"; x.font="100px Nombre, Georgia, serif"; x.lineJoin="round"; x.lineWidth=14; x.strokeStyle="rgba(0,0,0,.6)"; x.strokeText(textoCumple(),540,238,960); x.fillStyle="#ffe27a"; x.fillText(textoCumple(),540,238,960); x.restore(); nombreArriba(335,64); }
-  else { nombreArriba(232,80); x.drawImage(fig,309,290,462,905); }
+  if(esCumple()){ x.drawImage(fig,324,292,432,846); x.save(); x.textAlign="center"; x.font="100px Nombre, Georgia, serif"; x.lineJoin="round"; x.lineWidth=14; x.strokeStyle="rgba(0,0,0,.6)"; x.strokeText(textoCumple(),540,252,960); x.fillStyle="#ffe27a"; x.fillText(textoCumple(),540,252,960); x.restore(); }
+  else x.drawImage(fig,290,200,500,979);
   // marca de agua suave, por encima del personaje
   x.save(); x.globalAlpha=.055; /* sin pisar el título ni la dirección */ x.fillStyle="#fff"; x.font="900 44px system-ui,Arial"; x.textAlign="center"; x.translate(540,690); x.rotate(-Math.PI/7);
   for(let f=-2;f<=2;f++) for(const c of [-1,0,1]) { const px=c*470+(f%2)*235, y=690-.434*px+.901*f*200; if(y>330&&y<1180)x.fillText("PEDLAR CELL",px,f*200); } // solo palabras enteras, lejos del título y la dirección
   x.restore();
-  x.textAlign="center";
+  x.textAlign="center"; x.fillStyle="#fff"; x.font="70px Nombre, Georgia, serif"; x.fillText(apodo(),540,1205,960);
   globo(x,miFrase.trim());
   x.fillStyle="#ddd"; x.font="30px system-ui,Arial"; x.fillText("Rivadavia y Edison · WhatsApp 3462 575559",540,1305);
   return c;
@@ -554,7 +553,7 @@ function pintar(){
   }
 }
 $("lista").innerHTML=modelos.map((m,i)=>`<button data-av="${i}" aria-pressed="${i==0}">${figura(i,new Set(),true,false)}${m.n}</button>`).join("");
-function mostrarElegido(){ muestra(); $("elegidoNom").innerHTML=`<b>${esc(modelos[av].n)}</b> · ${av+1} de ${modelos.length}`; }
+function mostrarElegido(){ muestra(); const f=FONDOS().find(f=>f[0]==estilo); $("elegidoNom").innerHTML=`<b>${esc(modelos[av].n)}</b>${f?` · Fondo: ${f[1].replace(/^\S*[^\p{L}\s]\S*\s+/u,"")}`:""}<br><small>Flechas: cambiar fondo · Imágenes de abajo: cambiar personaje</small>`; }
 function elegir(i){ av=(i+modelos.length)%modelos.length; ropaMia={}; for(const x of $("lista").children)x.setAttribute("aria-pressed",+x.dataset.av==av); cambio(); guardar(); }
 $("lista").onclick=e=>{const b=e.target.closest("[data-av]"); if(!b)return; elegir(+b.dataset.av); $("visor").scrollIntoView({block:"nearest",behavior:"smooth"});};
 const abrirEditor=si=>{ $("editor").hidden=!si; $("editar").setAttribute("aria-expanded",si); $("p2").classList.toggle("editando",si); muestra(); if(si){pintarEditor(); $("visor").scrollIntoView({block:"start",behavior:"smooth"});} };
@@ -568,11 +567,13 @@ $("opciones").onclick=ev=>{const b=ev.target.closest("button"); if(!b)return; co
   if(d.anios){anios=d.anios; if(!esCumple())estilo="c-fiesta";} else if(d.idea!=null){miFrase=d.idea;} else if(d.fondo){fondo=d.fondo; if(estilo=="clasico"||esPaisaje()||esAnim())estilo="liso";} else if(d.estilo){estilo=d.estilo;} else { const e=edits[av]||={}; e[d.k]=d.k=="piel"?+d.v:d.v; if(d.k=="top")delete ropaMia.top; if(d.k=="pant")delete ropaMia.pant; if(d.k=="gorra"&&!SOMBREROS[actual("gorro")])e.gorro="gorra"; if(d.k=="marco"&&actual("lentes")=="no")e.lentes="ver"; }
   cambio(); };
 $("opciones").oninput=ev=>{if(ev.target.id=="anios"){anios=ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,3); if(!esCumple())estilo="c-fiesta"; guardarAvatar(); muestra(); return;} if(ev.target.id=="frase"){miFrase=ev.target.value; guardarAvatar(); muestra();}};
-$("antes").onclick=()=>elegir(av-1); $("despues").onclick=()=>elegir(av+1);
+const FONDOS=()=>[["liso","Liso"],["clasico","Clásico"],...PAISAJES,...ANIMADOS.filter(a=>a[0].startsWith("a-")),["luces","Luces"],["noche","Estrellas"],["rayas","Rayas"],["confeti","Confeti"],["corazones","Corazones"],["lunares","Lunares"],["rayos","Rayos"],["ondas","Ondas"],["burbujas","Burbujas"]];
+function cambiarFondo(d){ const l=FONDOS(), i=l.findIndex(f=>f[0]==estilo); estilo=l[i<0?(d>0?0:l.length-1):(i+d+l.length)%l.length][0]; cambio(); guardar(); }
+$("antes").onclick=()=>cambiarFondo(-1); $("despues").onclick=()=>cambiarFondo(1);
 // también se cambia deslizando el dedo
 let dedoX=null;
 $("visor").addEventListener("touchstart",e=>dedoX=e.touches[0].clientX,{passive:true});
-$("visor").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-dedoX; if(dedoX!=null&&Math.abs(d)>45)elegir(av+(d<0?1:-1)); dedoX=null;});
+$("visor").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-dedoX; if(dedoX!=null&&Math.abs(d)>45)cambiarFondo(d<0?1:-1); dedoX=null;});
 $("directo").onclick=()=>{modo="directo"; conAv=false; ir("p3");};
 $("jugar").onclick=()=>{modo="jugar"; conAv=true; ir("p2");};
 $("soloAvatar").onclick=()=>$("jugar").click();
