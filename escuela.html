@@ -28,6 +28,8 @@ canvas{width:100%;border-radius:12px;margin-top:10px}input{width:100%;box-sizing
 .mod{background:#16161d;border:1px solid #2c2c36;border-radius:16px;padding:4px 12px 12px;margin:14px 0}
 body.grande main{font-size:1.25rem}body.grande button,body.grande .btn,body.grande summary{font-size:1.1rem}
 .wsp{background:#128c4a;border-color:#128c4a}.enlace{display:block;margin:8px 0}
+button.redondo{position:absolute;width:38px;height:38px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid #ddd;border-radius:50%;background:#fff;color:#3483fa;box-shadow:0 2px 6px #0006;cursor:pointer;flex:none;z-index:2}
+main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relative;display:grid}.tarjeta button.redondo{top:8px;right:8px}
 .sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
 </style>
 </head>
@@ -37,16 +39,17 @@ body.grande main{font-size:1.25rem}body.grande button,body.grande .btn,body.gran
 <div id="portada">
 <h1>🎓 Escuela Digital Pedlar</h1>
 <p>Aprendé gratis, a tu ritmo, desde el celular. Completá una materia y llevate tu reconocimiento.</p>
-<div class="fila"><button type="button" data-compartir>📤 Compartir la escuela</button><button type="button" data-letra>🔎 Letra grande</button></div>
+<button type="button" class="redondo arriba" data-compartir aria-label="Compartir la escuela" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button><div class="fila"><button type="button" data-letra>🔎 Letra grande</button></div>
 <div class="materias">
 <a class="materia" href="ingles.html" style="background:#1d4ed8"><i>🔤</i><b>Inglés</b><span>Palabras, frases y juegos</span><em id="av-ingles">14 temas</em></a>
 <a class="materia" href="#celular" style="background:#0f766e"><i>📱</i><b>Tu celular</b><span>Usarlo, cuidarlo y encontrarlo</span><em id="av-celular">Empezar</em></a>
 <a class="materia" href="#seguridad" style="background:#b91c1c"><i>🛡️</i><b>Seguridad y familia</b><span>Estafas, claves y chicos</span><em id="av-seguridad">Empezar</em></a>
 <a class="materia" href="#finanzas" style="background:#a16207"><i>💰</i><b>Educación financiera</b><span>Organizar tu plata y tus deudas</span><em id="av-finanzas">Empezar</em></a>
-<a class="materia" href="#inclusion" style="background:#7e22ce"><i>🤟</i><b>Inclusión</b><span>Señas, personas ciegas y comunicación</span><em>Guías y apps</em></a>
+<a class="materia" href="#inclusion" style="background:#7e22ce"><i>🤟</i><b>Inclusión</b><span>Señas, personas ciegas y comunicación</span><em id="av-inclusion">Empezar</em></a>
 <a class="materia" href="#cursos" style="background:#15803d"><i>🚀</i><b>Capacitate con Google</b><span>Cursos para tu trabajo</span><em>Ir a los cursos</em></a>
-<button class="materia" disabled style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y pagar sin miedo</span><em>Próximamente</em></button>
-<button class="materia" disabled style="background:#475569"><i>💻</i><b>Computación</b><span>Desde cero</span><em>Próximamente</em></button>
+<a class="materia" href="#mp" style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y cuidar tu cuenta</span><em id="av-mp">Empezar</em></a>
+<a class="materia" href="#compu" style="background:#475569"><i>💻</i><b>Computación</b><span>Desde cero</span><em id="av-compu">Empezar</em></a>
+<a class="materia" href="#trabajo" style="background:#9d174d"><i>📈</i><b>Trabajo y ventas</b><span>Vender, currículum e IA</span><em id="av-trabajo">Empezar</em></a>
 </div>
 <a class="btn sos" href="ayuda.html">📍 ¿Perdiste tu celular? Entrá acá</a>
 </div>
@@ -195,20 +198,183 @@ q:["¿Qué muestra el CFT?|El costo total de un préstamo|El saldo de la cuenta|
 "¿Dónde hacés primero un reclamo por un cobro raro?|En el banco o la billetera|En un grupo de chat|En ningún lado",
 "Antes de firmar algo…|Lo leo y pregunto lo que no entiendo|Firmo rápido|Firmo en blanco"]}]}};
 
+Object.assign(M,{
+mp:{t:"💳 Mercado Pago",mod:[
+{t:"Cobrar",l:[
+["Código QR","El cliente escanea tu código con su celular y paga. Tené el QR impreso a la vista y revisá que nadie le haya pegado otro encima."],
+["Link de pago","Creás un enlace con el monto y lo mandás por WhatsApp. Sirve para vender a distancia."],
+["Lector Point","Es el aparato para cobrar con tarjeta. Mantenelo cargado y con señal."],
+["Confirmar el cobro","Entregá el producto solo cuando veas el pago acreditado en tu cuenta. Una captura de pantalla no alcanza."]],
+q:["¿Cuándo entregás el producto?|Cuando veo el pago en mi cuenta|Cuando me muestran una captura|Cuando dicen que ya pagaron",
+"¿Qué sirve para cobrar a distancia?|Un link de pago|Un QR pegado en el local|Decirle tu clave",
+"¿Qué hace el cliente con tu QR?|Lo escanea y paga|Lo imprime|Lo borra",
+"¿Para qué sirve el Point?|Para cobrar con tarjeta|Para sacar fotos|Para cargar el celular",
+"¿Por qué mirar el QR impreso cada tanto?|Pueden pegar uno falso encima|Porque se vence cada hora|Para que brille",
+"Un comprobante llega por WhatsApp. ¿Alcanza?|No, reviso la cuenta|Sí, siempre|Sí, si tiene colores",
+"¿Qué conviene antes de mandar un link?|Revisar el monto|Mandar tu clave junto|Mandarlo a cualquiera",
+"El Point, ¿cómo conviene tenerlo?|Cargado y con señal|Apagado todo el día|Sin batería"]},
+{t:"Cuidar la cuenta",l:[
+["Clave y códigos","Nunca des tu clave ni los códigos que te llegan, aunque digan ser de Mercado Pago."],
+["Celular protegido","Poné bloqueo de pantalla y no prestes el celular con la app abierta."],
+["Si te roban","Entrá a la ayuda de Mercado Pago desde otro equipo, cerrá las sesiones, avisá lo que pasó y hacé la denuncia."],
+["Enlaces falsos","Entrá desde la app o escribiendo la dirección. Desconfiá de mensajes que apuran."]],
+q:["Alguien «de Mercado Pago» pide tu código. ¿Qué hacés?|No lo doy|Se lo dicto|Le mando una foto",
+"¿Qué protege la app si pierdo el celular?|El bloqueo de pantalla|El fondo de pantalla|El volumen",
+"Te roban el celular. ¿Qué hacés?|Entro desde otro equipo y aviso|Espero una semana|No hago nada",
+"«Tu cuenta se cierra hoy, tocá acá». Es…|Sospechoso|Urgente y seguro|Un premio",
+"¿Desde dónde conviene entrar?|Desde la app oficial|Desde un enlace desconocido|Desde un anuncio raro",
+"¿Prestarías el celular con la app abierta?|No|Sí, a cualquiera|Sí, si está apurado",
+"¿Tu clave se comparte con un revendedor?|No, con nadie|Sí|Solo los lunes",
+"¿Qué revisar seguido?|Los movimientos de la cuenta|El color del ícono|La hora"]},
+{t:"Ordenar el negocio",l:[
+["Costos","Cada forma de cobro puede tener un costo y un plazo distinto. Miralo en la app antes de poner precios."],
+["Cuentas separadas","Separá la plata del negocio de la de tu casa para saber si ganás."],
+["Registro","Anotá cada venta y compará con los movimientos al cerrar el día."],
+["Consultá","En Pedlar Cell hay un consultor certificado de Mercado Pago que te puede orientar."]],
+q:["Antes de poner precios conviene…|Saber cuánto cuesta cobrar|Adivinar|Copiar sin mirar",
+"¿Dónde veo costos actualizados?|En la app o la ayuda oficial|En un rumor|En un volante viejo",
+"¿Para qué separar la plata del negocio?|Para saber si gano|Para gastar más|No sirve",
+"Al cerrar el día conviene…|Comparar ventas con movimientos|Borrar todo|No mirar nada",
+"¿Todos los cobros cuestan igual?|No, puede variar|Sí, siempre|Nunca cuestan nada",
+"Una venta sin anotar…|Desordena las cuentas|Da más ganancia|No importa",
+"Ganancia es…|Lo que queda después de los costos|Todo lo que entra|El precio de compra",
+"Si tengo dudas sobre cobrar…|Consulto a alguien certificado o a la ayuda oficial|Doy mi clave a un desconocido|Invento"]}],
+mas:`<a class="enlace" href="point.html">Asesoramiento Mercado Pago en Pedlar Cell</a><a class="enlace" href="https://www.mercadopago.com.ar/ayuda" target="_blank" rel="noopener">Centro de ayuda oficial de Mercado Pago</a>`},
+compu:{t:"💻 Computación",mod:[
+{t:"Primeros pasos",l:[
+["Las partes","La pantalla muestra, el teclado escribe, el mouse señala y la unidad central hace el trabajo."],
+["El mouse","Un clic selecciona. Doble clic abre. El botón derecho muestra más opciones."],
+["El teclado","Enter confirma, Borrar quita lo anterior y Mayús sirve para las mayúsculas."],
+["Apagar bien","Guardá tu trabajo y apagá desde el menú de inicio, no desenchufando."]],
+q:["¿Qué hace el doble clic?|Abre|Apaga|Imprime",
+"¿Con qué se escribe?|Con el teclado|Con la pantalla apagada|Con el parlante",
+"¿Qué muestra el botón derecho?|Más opciones|La hora solamente|Nada",
+"¿Qué tecla confirma?|Enter|Esc|Mayús",
+"¿Cómo se apaga bien?|Desde el menú de inicio|Desenchufando|Tapando la pantalla",
+"Antes de apagar conviene…|Guardar el trabajo|Borrar todo|Subir el volumen",
+"¿Para qué sirve Mayús?|Para las mayúsculas|Para apagar|Para borrar archivos",
+"¿Qué parte muestra las imágenes?|La pantalla|El mouse|El cable"]},
+{t:"Archivos",l:[
+["Archivos y carpetas","Un archivo es un documento o foto; una carpeta los agrupa."],
+["Guardar","Ctrl + G o Ctrl + S guarda, según el programa. Poné nombres claros."],
+["Copiar y pegar","Ctrl + C copia, Ctrl + V pega y Ctrl + Z deshace."],
+["Papelera","Lo borrado suele ir a la Papelera y se puede recuperar mientras no la vacíes."]],
+q:["¿Qué es una carpeta?|Un lugar para agrupar archivos|Un virus|Un cable",
+"¿Qué hace Ctrl + C?|Copia|Cierra la computadora|Imprime",
+"¿Qué hace Ctrl + V?|Pega|Borra|Apaga",
+"¿Qué hace Ctrl + Z?|Deshace|Guarda|Copia",
+"Borré algo sin querer. ¿Dónde miro?|En la Papelera|En el teclado|En el monitor",
+"¿Qué nombre ayuda más?|Factura luz enero|asdf|Nuevo 27",
+"¿Qué es un archivo?|Un documento o una foto|Un mueble|Una tecla",
+"¿Cuándo conviene guardar?|Seguido mientras trabajo|Nunca|Solo una vez al año"]},
+{t:"Internet y correo",l:[
+["Navegador","Es el programa para entrar a páginas, como Chrome o Edge."],
+["Buscar","Escribí pocas palabras claras. Compará más de una fuente."],
+["Correo","Lleva destinatario, asunto y mensaje. No abras adjuntos que no esperabas."],
+["Descargas","Bajá programas solo de sitios oficiales y mantené el equipo actualizado."]],
+q:["¿Qué es Chrome?|Un navegador|Una impresora|Un teclado",
+"Llega un adjunto que no esperaba. ¿Qué hago?|No lo abro y verifico|Lo abro ya|Lo reenvío",
+"¿Dónde bajo un programa?|Del sitio oficial|De una ventana con premios|De cualquier enlace",
+"¿Qué va en el asunto?|El tema del correo|La clave|Solo un emoji",
+"Para buscar mejor conviene…|Usar palabras claras|Escribir una sola letra|Escribir tu clave",
+"¿Todo lo de internet es cierto?|No, hay que comparar fuentes|Sí|Solo lo primero que aparece",
+"En una compu compartida, al terminar…|Cierro mi sesión|La dejo abierta|Guardo mi clave",
+"¿Para qué actualizar?|Corrige fallas|Cambia el teclado|Borra internet"]}],
+mas:`<a class="enlace" href="https://support.microsoft.com/es-es/windows" target="_blank" rel="noopener">Ayuda oficial de Windows</a>`},
+trabajo:{t:"📈 Trabajo y ventas",mod:[
+{t:"Vender por internet",l:[
+["La foto","Luz natural, fondo liso y el producto entero. Mostrá también los detalles y las marcas de uso."],
+["La descripción","Decí qué es, en qué estado está, qué incluye, el precio y cómo se entrega."],
+["Responder","Contestá pronto, con respeto y sin prometer lo que no podés cumplir."],
+["Cuidarte","Cobrá verificando la acreditación y, si te encontrás, que sea en un lugar concurrido."]],
+q:["¿Qué foto vende mejor?|Clara, con luz y fondo liso|Oscura y movida|Una sacada de otra página",
+"El producto tiene un raspón. ¿Qué hacés?|Lo muestro y lo aclaro|Lo escondo|Digo que es nuevo",
+"¿Qué no puede faltar en la descripción?|Estado y precio|Tu clave|Un chiste",
+"¿Cómo conviene responder?|Pronto y con respeto|Con enojo|Nunca",
+"¿Dónde encontrarse con un comprador?|En un lugar concurrido|En un descampado|Donde él diga, de noche",
+"No tenés stock. ¿Qué decís?|La verdad|Que sí y después ves|Nada y cobrás",
+"¿Cuándo entregás?|Con el pago verificado|Con la promesa|Antes de hablar",
+"¿Qué genera confianza?|Decir la verdad|Exagerar|Ocultar el precio"]},
+{t:"Conseguir trabajo",l:[
+["Currículum","Una página con tus datos de contacto, experiencia, estudios y habilidades. Sin errores."],
+["Adaptarlo","Destacá lo que sirve para ese puesto."],
+["Entrevista","Averiguá a qué se dedica el lugar, llegá temprano y contá ejemplos concretos."],
+["Ofertas falsas","Desconfiá si piden plata para darte el trabajo."]],
+q:["¿Qué largo conviene para un primer currículum?|Una página|Diez páginas|Una palabra",
+"¿Qué es infaltable?|Un contacto que funcione|Tu clave del banco|Una foto de fiesta",
+"Antes de la entrevista conviene…|Averiguar sobre el lugar|No dormir|Llegar tarde",
+"Piden plata para contratarte. Es…|Una señal de estafa|Lo normal|Un beneficio",
+"¿Qué hacer antes de enviarlo?|Revisar errores|Borrar tu nombre|Escribir todo en mayúsculas",
+"Sin experiencia, ¿qué podés contar?|Cursos, ayudas y habilidades|Inventar empleos|Nada",
+"¿A qué hora llegar?|Unos minutos antes|Una hora tarde|Cuando quieras",
+"Una buena respuesta tiene…|Un ejemplo concreto|Solo «no sé»|Una queja del jefe anterior"]},
+{t:"Inteligencia artificial",l:[
+["Qué es","Programas que generan textos, imágenes o respuestas a partir de lo que les pedís."],
+["Pedir bien","Contá qué necesitás, para quién y cómo lo querés. Si no sale, corregí y volvé a pedir."],
+["Verificar","Puede equivocarse con seguridad. Revisá los datos importantes."],
+["Privacidad","No le escribas claves, documentos ni datos de otras personas."]],
+q:["¿La inteligencia artificial puede equivocarse?|Sí, hay que revisar|No, nunca|Solo de noche",
+"¿Qué pedido es mejor?|Un aviso corto para vender una funda, tono amable|Hacé algo|Ya sabés",
+"¿Qué no le darías?|Tu clave|El color que te gusta|Un tema para un texto",
+"Si la respuesta no sirve…|Aclaro y pido de nuevo|Rompo el celular|La publico igual",
+"¿Para qué puede ayudar?|Para un borrador de texto|Para cargar la batería|Para arreglar la pantalla",
+"Un dato de salud importante se…|Confirma con un profesional|Toma como seguro|Reenvía sin leer",
+"Una imagen muy real puede ser…|Creada por computadora|Siempre verdadera|Imposible de falsear",
+"Antes de publicar lo que hizo…|Lo leo y corrijo|Lo copio sin mirar|Le agrego mi clave"]}],
+mas:`<a class="enlace" href="https://grow.google/intl/es/courses-and-tools/" target="_blank" rel="noopener">Cursos y herramientas de Google (gratis y pagos)</a><a class="enlace" href="https://grow.google/intl/es/ai-opportunity/" target="_blank" rel="noopener">Cursos de inteligencia artificial de Google</a>`},
+inclusion:{t:"🤟 Inclusión",mod:[
+{t:"Comunidad sorda",l:[
+["Lengua de señas","La Lengua de Señas Argentina (LSA) es una lengua completa, con su propia gramática, reconocida por la ley 27.710. No es mímica ni es igual en todo el mundo."],
+["Cómo llamar la atención","Un toque suave en el hombro o un gesto con la mano donde pueda verlo."],
+["Conversar","Hablá de frente, con buena luz y sin taparte la boca. Si no se entiende, escribilo."],
+["Intérprete","Mirá y hablale a la persona sorda, no al intérprete."]],
+q:["¿Qué es la LSA?|Una lengua con gramática propia|Mímica improvisada|Español deletreado siempre",
+"¿Las señas son iguales en todo el mundo?|No|Sí|Solo cambian en invierno",
+"¿Cómo llamás a una persona sorda de espaldas?|Con un toque suave en el hombro|Gritando|Tirándole algo",
+"Con intérprete, ¿a quién mirás?|A la persona sorda|Al intérprete|Al piso",
+"Para que lea tus labios conviene…|Hablar de frente y sin taparte|Hablar de costado|Taparte la boca",
+"Si no se entienden…|Escriben o usan el celular|Se va sin avisar|Grita más",
+"¿Con quién conviene aprender señas?|Con personas sordas|Inventando|Con nadie",
+"¿Qué ley reconoce la LSA?|La 27.710|La de tránsito|Ninguna"]},
+{t:"Personas ciegas o con baja visión",l:[
+["Lector de pantalla","TalkBack en Android y VoiceOver en iPhone leen en voz alta. Un toque selecciona y dos abren."],
+["Baja visión","Se puede agrandar la letra, subir el contraste y usar la lupa."],
+["Al acompañar","Presentate, preguntá si quiere ayuda y ofrecé tu brazo."],
+["Fotos con descripción","Cuando publiques, describí la imagen en el texto."]],
+q:["¿Qué hace TalkBack?|Lee la pantalla en voz alta|Saca fotos|Apaga el celular",
+"¿Cómo se llama el lector del iPhone?|VoiceOver|TalkBack|Lupa",
+"Con el lector activado, ¿cómo se abre algo?|Con dos toques|Sacudiendo|Soplando",
+"¿Qué hacés antes de ayudar?|Pregunto si quiere ayuda|La agarro y la llevo|Hablo con otro",
+"Al guiar a una persona ciega…|Ofrezco mi brazo|La empujo|Tiro del bastón",
+"¿Qué ayuda con baja visión?|Letra grande y contraste|Letra chica gris|Bajar el brillo al mínimo",
+"¿Para qué describir una foto?|Para que todos sepan qué muestra|Para gastar datos|No sirve",
+"Si llegás a hablarle, conviene…|Decir quién sos|Que adivine|Tocarle la cara"]},
+{t:"Comunicación",l:[
+["Pictogramas","Son dibujos que representan acciones, cosas o emociones y ayudan a expresarse."],
+["Háblalo","App argentina gratuita: lee en voz alta, pasa voz a texto y tiene pictogramas."],
+["Paciencia","Dales tiempo, no termines sus frases y confirmá que entendiste."],
+["Apoyo profesional","Una app ayuda, pero no reemplaza a la fonoaudiología ni a otros profesionales."]],
+q:["¿Qué es un pictograma?|Un dibujo que comunica una idea|Una clave|Un cargador",
+"¿Qué puede hacer Háblalo?|Leer en voz alta lo escrito|Reparar pantallas|Cobrar ventas",
+"Un chico tarda en expresarse. ¿Qué hacés?|Le doy tiempo|Termino sus frases|Lo ignoro",
+"¿La app reemplaza a un profesional?|No|Sí|Siempre",
+"¿Cómo confirmás que entendiste?|Repito y pregunto|Digo que sí y listo|Cambio de tema",
+"¿Quién puede acompañar el uso de la app?|La familia y la escuela|Nadie|Un desconocido",
+"Comunicarse sin hablar…|También es comunicarse|No vale|Es no querer",
+"Mostrar emociones con dibujos…|Ayuda a decir cómo se siente|Confunde siempre|Está prohibido"]}],
+mas:`<a class="btn enlace" href="https://www.hablalo.app" target="_blank" rel="noopener">🗣️ Conocer la app Háblalo</a><a class="enlace" href="https://cas.org.ar/senario-de-terminos-y-expresiones-en-lengua-de-senas-argentina/" target="_blank" rel="noopener">Señas: señario de la Confederación Argentina de Sordos</a><a class="enlace" href="https://bnm.educacion.gob.ar/digital/documentos/EL003876.pdf" target="_blank" rel="noopener">Diccionario de LSA (PDF del Ministerio de Educación)</a><a class="enlace" href="https://support.google.com/accessibility/android/answer/6007100?hl=es-419" target="_blank" rel="noopener">Ayuda oficial de TalkBack</a>`}});
+M.celular.mas=`<a class="enlace" href="ayuda.html">Guía para localizar y proteger tu celular, con videos</a>`;
+M.seguridad.mas=`<a class="enlace" href="ayuda.html#familylink">Guía de Family Link, con videos</a>`;
+M.finanzas.mas=`<a class="enlace" href="https://www.bcra.gob.ar/programas-de-educacion-financiera/" target="_blank" rel="noopener">Educación financiera del Banco Central</a>`;
 const $=i=>document.getElementById(i), traer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const mezclar=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const ICONO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
 const URL_ESCUELA="https://pedlarcell.com.ar/escuela";
 const partes=q=>q.split("|");
 const avance=()=>traer("escuela2",{});
 const anotar=(clave,valor=1)=>{const h=avance();h[clave]=valor;guardar("escuela2",h)};
 
 const GUIAS={
-inclusion:{t:"🤟 Inclusión",h:`
-<p>Herramientas para que todos puedan aprender y comunicarse.</p>
-<details open><summary>🗣️ Háblalo: comunicarse sin barreras</summary><p>Es una app argentina y gratuita para personas que tienen dificultades para hablar o para oír. Lee en voz alta lo que escribís, pasa a texto lo que te dicen y tiene pictogramas. La recomendamos para chicos con problemas de comunicación, acompañados por su familia.</p><p><a class="btn" href="https://www.hablalo.app" target="_blank" rel="noopener">Conocer Háblalo</a></p></details>
-<details><summary>🤟 Lengua de Señas Argentina</summary><p>La LSA es la lengua de la comunidad sorda y está reconocida por la ley 27.710. Cada país tiene la suya. Lo mejor es aprenderla con personas sordas.</p><a class="enlace" href="https://cas.org.ar/senario-de-terminos-y-expresiones-en-lengua-de-senas-argentina/" target="_blank" rel="noopener">Señario de la Confederación Argentina de Sordos</a><a class="enlace" href="https://bnm.educacion.gob.ar/digital/documentos/EL003876.pdf" target="_blank" rel="noopener">Diccionario de LSA (PDF del Ministerio de Educación)</a><ul><li>Para llamar la atención, un toque suave en el hombro.</li><li>Hablá de frente, sin taparte la boca.</li><li>Si hay intérprete, mirá y hablale a la persona sorda.</li></ul></details>
-<details><summary>👁️ Personas ciegas o con baja visión</summary><p>El celular ya trae un lector de pantalla que lee todo en voz alta.</p><ul><li><b>Android (TalkBack):</b> Ajustes → Accesibilidad → TalkBack. En muchos equipos se activa manteniendo apretados los dos botones de volumen unos segundos.</li><li><b>iPhone (VoiceOver):</b> Configuración → Accesibilidad → VoiceOver, o decí «Siri, activá VoiceOver».</li><li>Con el lector activado, un toque selecciona y dos toques abren.</li><li>Para baja visión: en Accesibilidad podés agrandar la letra y usar la lupa.</li></ul><p>Si te cuesta configurarlo, vení al local y te ayudamos.</p></details>
-<details><summary>🤝 Cómo ayudar mejor</summary><ul><li>Preguntá si necesita ayuda antes de ayudar.</li><li>A una persona ciega, ofrecele tu brazo: no la empujes.</li><li>Dales tiempo para expresarse y no termines sus frases.</li></ul></details>`},
 cursos:{t:"🚀 Capacitate con Google",h:`
 <p>Google tiene cursos en internet para mejorar en el trabajo: marketing digital, inteligencia artificial, comercio electrónico y más. Hay cursos gratis y otros pagos, así que mirá el precio antes de anotarte. Suelen pedir una cuenta de Google.</p>
 <a class="btn enlace" href="https://grow.google/intl/es/courses-and-tools/" target="_blank" rel="noopener">📚 Cursos y herramientas de Google</a>
@@ -240,7 +406,7 @@ function ver(){
   $("portada").hidden=!!(m||g); $("materia").hidden=!(m||g);
   $("volver").textContent=m||g?"← Escuela":"← Volver a Pedlar Cell"; $("volver").href=m||g?"#":"./";
   scrollTo(0,0); if(!m&&!g)return portada();
-  const barra=`<div class="fila"><button type="button" id="comp">📤 Compartir</button><button type="button" data-letra>🔎 Letra grande</button></div>`;
+  const barra=`<button type="button" class="redondo arriba" id="comp" aria-label="Compartir" title="Compartir">${ICONO}</button><div class="fila"><button type="button" data-letra>🔎 Letra grande</button></div>`;
   if(g){$("materia").innerHTML=`<h1>${g.t}</h1>${barra}${g.h}`}else materia(k,barra);
   $("comp").onclick=()=>compartir(`Mirá «${(m||g).t.replace(/^\S+ /,"")}» en la Escuela Digital Pedlar:`,URL_ESCUELA+"#"+k);
   $("materia").querySelector("[data-letra]").onclick=()=>letra(true); letra();
@@ -249,7 +415,7 @@ function materia(k,barra){
   const m=M[k], h=avance(), hechos=m.mod.filter((_,i)=>h[k+i]).length, total=m.mod.length;
   $("materia").innerHTML=`<h1>${m.t}</h1>${barra}<p>Leé cada módulo y aprobá sus preguntas. Después viene el examen final y tu reconocimiento.</p><div class="barra"><i style="width:${(hechos+(h[k]?1:0))/(total+1)*100}%"></i></div>
   ${m.mod.map((md,i)=>`<div class="mod"><h2>Módulo ${i+1}: ${md.t} ${h[k+i]?"✅":""}</h2>${md.l.map(([t,x],j)=>`<details data-l="${i}-${j}"><summary>${t}</summary><p>${x}</p><button type="button" class="oir">🔊 Escuchar</button></details>`).join("")}<div class="examen" id="ex${i}"><p>6 preguntas: necesitás 5 bien.</p><button type="button" data-mod="${i}">${h[k+i]?"Repetir preguntas":"Responder preguntas"}</button></div></div>`).join("")}
-  <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi reconocimiento":"Rendir el examen"}</button>`}</div></div>`;
+  <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi reconocimiento":"Rendir el examen"}</button>`}</div></div>${m.mas?`<div class="mod"><h2>🔎 ¿Querés saber más?</h2>${m.mas}</div>`:""}`;
   $("materia").querySelectorAll(".oir").forEach(b=>b.onclick=()=>{const d=b.closest("details");voz(b,d.querySelector("summary").textContent+". "+d.querySelector("p").textContent)});
   $("materia").querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mod;examen($("ex"+i),m.mod[i].q,6,5,()=>{anotar(k+i);const y=scrollY;ver();scrollTo(0,y);$("ex"+i).insertAdjacentHTML("afterbegin","<p>⭐ ¡Módulo aprobado!</p>")},"Repasá las lecciones de este módulo y probá otra vez.")});
   const r=$("rendir");if(r)r.onclick=()=>h[k]?diplomaEn($("final"),k):examen($("final"),m.mod.flatMap(x=>x.q),20,16,bien=>{anotar(k,bien/2);diplomaEn($("final"),k)},"Repasá la materia y volvé a rendir: las preguntas cambian.");
@@ -295,6 +461,12 @@ function diploma(materia,nombre,nota){
   t(materia,500,44,"#1d4ed8",800);t(`Tu puntaje: ${nota} de 10`,565,40,"#111",800);
   t(new Date().toLocaleDateString("es-AR")+" · Venado Tuerto",625,24,"#777",400);
 }
+document.querySelectorAll("#portada a.materia").forEach(a=>{
+  const caja=document.createElement("div"), b=document.createElement("button"), t=a.querySelector("b").textContent, h=a.getAttribute("href");
+  caja.className="tarjeta"; b.type="button"; b.className="redondo"; b.title="Compartir"; b.setAttribute("aria-label","Compartir "+t); b.innerHTML=ICONO;
+  b.onclick=()=>compartir(`Mirá «${t}» en la Escuela Digital Pedlar:`,h.startsWith("#")?URL_ESCUELA+h:"https://pedlarcell.com.ar/ingles");
+  a.replaceWith(caja); caja.append(a,b);
+});
 document.querySelector("#portada [data-compartir]").onclick=()=>compartir("Aprendé gratis en la Escuela Digital Pedlar:",URL_ESCUELA);
 document.querySelector("#portada [data-letra]").onclick=()=>letra(true);
 addEventListener("hashchange",ver); letra(); ver();
