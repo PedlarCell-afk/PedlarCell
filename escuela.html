@@ -200,7 +200,7 @@ const mezclar=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])
 const URL_ESCUELA="https://pedlarcell.com.ar/escuela";
 const partes=q=>q.split("|");
 const avance=()=>traer("escuela2",{});
-const anotar=clave=>{const h=avance();h[clave]=1;guardar("escuela2",h)};
+const anotar=(clave,valor=1)=>{const h=avance();h[clave]=valor;guardar("escuela2",h)};
 
 const GUIAS={
 inclusion:{t:"🤟 Inclusión",h:`
@@ -252,7 +252,7 @@ function materia(k,barra){
   <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi diploma":"Rendir el examen"}</button>`}</div></div>`;
   $("materia").querySelectorAll(".oir").forEach(b=>b.onclick=()=>{const d=b.closest("details");voz(b,d.querySelector("summary").textContent+". "+d.querySelector("p").textContent)});
   $("materia").querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mod;examen($("ex"+i),m.mod[i].q,6,5,()=>{anotar(k+i);const y=scrollY;ver();scrollTo(0,y);$("ex"+i).insertAdjacentHTML("afterbegin","<p>⭐ ¡Módulo aprobado!</p>")},"Repasá las lecciones de este módulo y probá otra vez.")});
-  const r=$("rendir");if(r)r.onclick=()=>h[k]?diplomaEn($("final"),k):examen($("final"),m.mod.flatMap(x=>x.q),20,16,()=>{anotar(k);diplomaEn($("final"),k)},"Repasá la materia y volvé a rendir: las preguntas cambian.");
+  const r=$("rendir");if(r)r.onclick=()=>h[k]?diplomaEn($("final"),k):examen($("final"),m.mod.flatMap(x=>x.q),20,16,bien=>{anotar(k,bien/2);diplomaEn($("final"),k)},"Repasá la materia y volvé a rendir: las preguntas cambian.");
 }
 // preguntas al azar; la primera opción de cada una es la correcta
 function examen(c,banco,cuantas,minimo,aprobar,consejo){
@@ -268,15 +268,15 @@ function examen(c,banco,cuantas,minimo,aprobar,consejo){
     };caja.append(b)});
   })();
   function fin(){
-    if(bien>=minimo)return aprobar();
+    if(bien>=minimo)return aprobar(bien);
     c.innerHTML=`<p>Acertaste ${bien} de ${ps.length} y necesitás ${minimo}. ${consejo}</p><button type="button">Otra vez</button>`;
     c.querySelector("button").onclick=()=>examen(c,banco,cuantas,minimo,aprobar,consejo);
   }
 }
 function diplomaEn(c,k){
   const nombreMateria=M[k].t.replace(/^\S+ /,"");
-  c.innerHTML=`<p style="font-size:1.2rem">🎓 ¡Materia aprobada!</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el diploma" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar" class="wsp">📲 Compartir diploma</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
-  const dibujar=()=>diploma(nombreMateria,$("nombre").value.trim());
+  c.innerHTML=`<p style="font-size:1.2rem">🎓 ¡Materia aprobada! Tu puntaje: ${puntos(k)} de 10</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el diploma" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar" class="wsp">📲 Compartir diploma</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
+  const dibujar=()=>diploma(nombreMateria,$("nombre").value.trim(),puntos(k));
   $("nombre").oninput=dibujar; dibujar();
   $("enviar").onclick=()=>$("dip").toBlob(async b=>{
     const f=new File([b],"diploma-pedlar.png",{type:"image/png"});
@@ -284,13 +284,16 @@ function diplomaEn(c,k){
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
   });
 }
-function diploma(materia,nombre){
+const puntos=k=>String(avance()[k]).replace(".",",");
+function diploma(materia,nombre,nota){
   const g=$("dip").getContext("2d"), t=(x,y,s,c,peso=700)=>{g.fillStyle=c;g.font=`${peso} ${s}px system-ui,sans-serif`;g.fillText(x,500,y,880)};
   g.fillStyle="#fffdf6";g.fillRect(0,0,1000,700);g.strokeStyle="#e3202b";g.lineWidth=22;g.strokeRect(20,20,960,660);g.strokeStyle="#c9a227";g.lineWidth=5;g.strokeRect(48,48,904,604);
   g.textAlign="center";
-  t("ESCUELA DIGITAL PEDLAR",140,44,"#e3202b",800);t("Diploma",245,90,"#111",800);t("Este diploma es para",320,30,"#555",400);
-  t(nombre||"Tu nombre",400,64,nombre?"#111":"#bbb",800);g.fillStyle="#c9a227";g.fillRect(220,425,560,3);
-  t("por aprobar la materia",480,30,"#555",400);t(materia,540,48,"#1d4ed8",800);t(new Date().toLocaleDateString("es-AR")+" · Venado Tuerto",615,26,"#777",400);
+  t("ESCUELA DIGITAL PEDLAR",130,44,"#e3202b",800);t("Diploma",220,84,"#111",800);
+  t(nombre||"Tu nombre",320,64,nombre?"#111":"#bbb",800);g.fillStyle="#c9a227";g.fillRect(220,345,560,3);
+  t("Gracias por participar de nuestro",400,32,"#444",400);t("espacio de aprendizaje",440,32,"#444",400);
+  t(materia,500,44,"#1d4ed8",800);t(`Tu puntaje: ${nota} de 10`,565,40,"#111",800);
+  t(new Date().toLocaleDateString("es-AR")+" · Venado Tuerto",625,24,"#777",400);
 }
 document.querySelector("#portada [data-compartir]").onclick=()=>compartir("Aprendé gratis en la Escuela Digital Pedlar:",URL_ESCUELA);
 document.querySelector("#portada [data-letra]").onclick=()=>letra(true);
