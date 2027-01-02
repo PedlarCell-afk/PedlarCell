@@ -31,6 +31,9 @@ body.grande main{font-size:1.25rem}body.grande button,body.grande .btn,body.gran
 button.redondo{position:absolute;width:38px;height:38px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:1px solid #ddd;border-radius:50%;background:#fff;color:#3483fa;box-shadow:0 2px 6px #0006;cursor:pointer;flex:none;z-index:2}
 main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relative;display:grid}.tarjeta button.redondo{top:8px;right:8px}
 .campo{display:block;margin:8px 0}.campo input{display:block;width:100%;box-sizing:border-box}
+.senas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.senas figure{margin:0;text-align:center;font-weight:800;font-size:1.3rem}
+.sena{display:block;width:100%;aspect-ratio:1200/988;background:#fff url(senas.webp) no-repeat;background-size:400% 700%;border-radius:10px}.senas button{margin:0;padding:6px;width:100%}
+#s-grupos,#s-niveles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#materia button[aria-pressed=true]{border-color:#facc15;border-width:2px}
 .sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
 </style>
 </head>
@@ -47,6 +50,7 @@ main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relat
 <a class="materia" href="#seguridad" style="background:#b91c1c"><i>🛡️</i><b>Seguridad y familia</b><span>Estafas, claves y chicos</span><em id="av-seguridad">Empezar</em></a>
 <a class="materia" href="#finanzas" style="background:#a16207"><i>💰</i><b>Educación financiera</b><span>Organizar tu plata y tus deudas</span><em id="av-finanzas">Empezar</em></a>
 <a class="materia" href="#inclusion" style="background:#7e22ce"><i>🤟</i><b>Inclusión</b><span>Señas, personas ciegas y comunicación</span><em id="av-inclusion">Empezar</em></a>
+<a class="materia" href="#senas" style="background:#0e7490"><i>✋</i><b>Aprendé señas</b><span>El alfabeto con dibujos</span><em>Jugar</em></a>
 <a class="materia" href="#cursos" style="background:#15803d"><i>🚀</i><b>Capacitate con Google</b><span>Cursos para tu trabajo</span><em>Ir a los cursos</em></a>
 <a class="materia" href="#mp" style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y cuidar tu cuenta</span><em id="av-mp">Empezar</em></a>
 <a class="materia" href="#compu" style="background:#475569"><i>💻</i><b>Computación</b><span>Desde cero</span><em id="av-compu">Empezar</em></a>
@@ -409,6 +413,47 @@ cursos:{t:"🚀 Capacitate con Google",h:`
 <a class="btn enlace" href="https://www.bcra.gob.ar/programas-de-educacion-financiera/" target="_blank" rel="noopener">🏦 Educación financiera del Banco Central</a>
 <p><small>Son sitios de Google y del Banco Central, ajenos a Pedlar Cell.</small></p>`}};
 
+const ABC="A B C CH D E F G H I J K L M N Ñ O P Q R S T U V W X Y Z".split(" ");
+const GRUPOS=[["A – F",0,7],["G – M",7,14],["N – S",14,21],["T – Z",21,28]];
+const PALABRAS="HOLA MAMA PAPA CASA AMIGO GATO LUNA FELIZ CHICO NIÑO SOL MESA PAN FLOR".split(" ");
+const dibujo=l=>{const i=ABC.indexOf(l);return `<span class="sena" role="img" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*100/6}%"></span>`};
+GUIAS.senas={t:"🤟 Aprendé señas",h:`<p>El alfabeto de la Lengua de Señas Argentina (dactilológico). Sirve para deletrear nombres y palabras. Las flechas muestran el movimiento.</p><div class="fila" id="s-grupos"></div><div class="fila" id="s-niveles"></div><div id="s-juego"></div><h2>✍️ Deletreá tu nombre</h2><input id="s-nombre" maxlength="20" placeholder="Escribí tu nombre" aria-label="Tu nombre"><div class="senas" id="s-deletreo"></div><p><small>Dibujos: EMALSA, Municipalidad de Paraná (dominio público, vía Openclipart). Para conversar se usan además señas propias para cada palabra: aprendelas con personas sordas.</small></p>`};
+GUIAS.senas.activar=()=>{
+  let grupo=0, nivel=0; const J=()=>$("s-juego");
+  const NIVELES=["1 · Aprender","2 · ¿Qué letra es?","3 · Buscá la seña","4 · Parejas","5 · Leer palabras"];
+  function barras(){
+    for(const [id,lista,act,poner] of [["s-grupos",GRUPOS.map(g=>g[0]),grupo,i=>grupo=i],["s-niveles",NIVELES,nivel,i=>nivel=i]]){
+      $(id).innerHTML=""; lista.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.textContent=(id=="s-niveles"&&traer("senas",{})[grupo+"-"+i]?"⭐ ":"")+t;b.setAttribute("aria-pressed",i==act);b.onclick=()=>{poner(i);barras();jugar()};$(id).append(b)});
+    }
+  }
+  const letras=()=>ABC.slice(GRUPOS[grupo][1],GRUPOS[grupo][2]);
+  function ganar(){const h=traer("senas",{});h[grupo+"-"+nivel]=1;guardar("senas",h);barras();J().innerHTML="<p>⭐ ¡Nivel superado! Elegí otro nivel o grupo.</p>"}
+  function jugar(){
+    if(nivel==0){J().innerHTML=`<div class="senas">${letras().map(l=>`<figure>${dibujo(l)}<figcaption>${l}</figcaption></figure>`).join("")}</div>`;return}
+    if(nivel==3)return parejas();
+    const items=mezclar(nivel==4?PALABRAS:letras()).slice(0,6); let i=0, bien=0;
+    (function una(){
+      if(i==items.length){if(bien>=items.length-1)return ganar();J().innerHTML=`<p>Acertaste ${bien} de ${items.length}. Repasá y probá otra vez.</p><button type="button">Otra vez</button>`;J().querySelector("button").onclick=jugar;return}
+      const x=items[i], otras=mezclar((nivel==4?PALABRAS:ABC).filter(o=>o!=x)).slice(0,nivel==2?3:2);
+      J().innerHTML=`<div class="caja"><p><small>${i+1} de ${items.length}</small><br><b>${nivel==1?"¿Qué letra es?":nivel==2?`¿Cuál es la seña de la ${x}?`:"¿Qué palabra dice?"}</b></p><div class="senas">${nivel==1?dibujo(x):nivel==4?x.match(/CH|./g).map(dibujo).join(""):""}</div><div class="${nivel==2?"senas":""}" id="s-ops"></div></div>`;
+      let listo=false;
+      mezclar([x,...otras]).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="op";b.dataset.v=o;b.innerHTML=nivel==2?dibujo(o):o;b.onclick=()=>{
+        if(listo)return; listo=true; $("s-ops").querySelector(`[data-v="${x}"]`).classList.add("si"); if(o==x)bien++;else b.classList.add("no");
+        const caja=b.closest(".caja"); setTimeout(()=>{if(caja.isConnected){i++;una()}},o==x?900:2200);
+      };$("s-ops").append(b)});
+    })();
+  }
+  function parejas(){
+    const cuatro=mezclar(letras()).slice(0,4); let elegido=null, van=0;
+    J().innerHTML=`<p>Tocá un dibujo y después su letra.</p><div class="senas" id="s-d"></div><div class="fila" id="s-l"></div>`;
+    const boton=(donde,l,html)=>{const b=document.createElement("button");b.type="button";b.className="op";b.dataset.v=l;b.innerHTML=html;$(donde).append(b);return b};
+    mezclar(cuatro).forEach(l=>{const b=boton("s-d",l,dibujo(l));b.onclick=()=>{$("s-d").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));elegido=b}});
+    mezclar(cuatro).forEach(l=>{const b=boton("s-l",l,l);b.onclick=()=>{if(!elegido)return;if(elegido.dataset.v==l){for(const x of [b,elegido]){x.classList.add("si");x.disabled=true}elegido=null;if(++van==4)setTimeout(()=>{if(b.isConnected)ganar()},700)}else{b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600)}}});
+  }
+  $("s-nombre").oninput=e=>{const t=e.target.value.toUpperCase().replace(/[ÁÉÍÓÚÜ]/g,c=>"AEIOUU"["ÁÉÍÓÚÜ".indexOf(c)]);$("s-deletreo").innerHTML=(t.match(/CH|./g)||[]).filter(l=>ABC.includes(l)).map(l=>`<figure>${dibujo(l)}<figcaption>${l}</figcaption></figure>`).join("")};
+  barras(); jugar();
+};
+M.inclusion.mas='<a class="btn enlace" href="#senas">🤟 Aprendé el alfabeto en señas</a>'+M.inclusion.mas;
 function compartir(titulo,url){
   const texto=`${titulo} ${url}`;
   if(navigator.share)return navigator.share({title:"Escuela Digital Pedlar",text:titulo,url}).catch(()=>{});
@@ -433,7 +478,7 @@ function ver(){
   $("volver").textContent=m||g?"← Escuela":"← Volver a Pedlar Cell"; $("volver").href=m||g?"#":"./";
   scrollTo(0,0); if(!m&&!g)return portada();
   const barra=`<button type="button" class="redondo arriba" id="comp" aria-label="Compartir" title="Compartir">${ICONO}</button><div class="fila"><button type="button" data-letra>🔎 Letra grande</button></div>`;
-  if(g){$("materia").innerHTML=`<h1>${g.t}</h1>${barra}${g.h}`}else materia(k,barra);
+  if(g){$("materia").innerHTML=`<h1>${g.t}</h1>${barra}${g.h}`;g.activar?.()}else materia(k,barra);
   $("comp").onclick=()=>compartir(`Mirá «${(m||g).t.replace(/^\S+ /,"")}» en la Escuela Digital Pedlar:`,URL_ESCUELA+"#"+k);
   $("materia").querySelector("[data-letra]").onclick=()=>letra(true); letra();
 }
