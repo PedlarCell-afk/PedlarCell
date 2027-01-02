@@ -553,7 +553,7 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
   <div data-pane="repuestos" hidden><div id="adminResenas" class="alta"></div><div id="adminRep" class="alta"></div></div>
   <div data-pane="contactos" hidden><input type="search" id="buscarContacto" placeholder="🔍 Nombre, teléfono o publicación" aria-label="Buscar contacto"><div id="listaContactos"></div></div>
   <div data-pane="estadisticas" hidden><div id="estadisticas"></div></div>
-  <div data-pane="juegos" hidden><div id="juegosOn"><h3>🕹️ Juegos activos</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios.</small></p><div id="listaJuegosOn"></div></div><div id="votosCaja"><h3>👍 Qué juegos gustan</h3><p><small>Un voto por juego en cada celular o PC. Arriba quedan los que tienen más «no me gusta».</small></p><div id="votosJuegos"></div></div><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
+  <div data-pane="juegos" hidden><div id="juegosOn"><h3>🕹️ Juegos activos</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios.</small></p><div id="listaJuegosOn"></div></div><div id="escuelaOn"><h3>🎓 Escuela Digital</h3><p><small>Desmarcá lo que no quieras mostrar y tocá Guardar cambios. Las visitas de cada sección están en Visitas.</small></p><div id="listaEscuelaOn"></div><p><a class="btn linea" href="escuela.html" target="_blank">Ver la escuela</a></p></div><div id="votosCaja"><h3>👍 Qué juegos gustan</h3><p><small>Un voto por juego en cada celular o PC. Arriba quedan los que tienen más «no me gusta».</small></p><div id="votosJuegos"></div></div><div id="sugerenciasCaja"><h3>💡 Sugerencias de juegos</h3><p><small>Lo que escriben desde el botón «Sugerir juegos».</small></p><div id="listaSugerencias"></div></div></div>
   <div data-pane="reportes" hidden><button type="button" class="btn" id="copiarReportes">📋 Copiar pendientes para Claude</button><textarea id="textoReportes" rows="6" readonly hidden aria-label="Reporte para copiar"></textarea><div id="listaReportes"></div></div>
   <div data-pane="productos" hidden>
   <div class="botonesAlta"><button class="btn" id="abrirAlta" type="button" aria-controls="altaCaja">➕ Agregar producto</button><button class="btn linea" id="escanear" type="button">📷 Escanear código de barras</button></div>
@@ -1205,9 +1205,11 @@ function aplicarInicio(){
 const JUEGOS_WEB = [["celubichos","Celubichos"],["ruleta","Ruleta Sabia"],["futbol3d","Fútbol 3D"],["bolos","Bowling"],["pool","Pool"],["futbol","Fútbol"],["blanco","Tiro al blanco"],["turbo","Turbo: carrera"],["arena","Arena de robots"],["viborita","Viborita"],["bloques","Bloques que caen"],["sopa","Sopa de letras"],["encaje","Encaje de cuadrados"],["diamantes","Diamantes"],["dulces","Dulces"],["penales","Penales"],["truco","Truco"],["ciudad","Reparto en la ciudad"], ["2048","2048"], ["sudoku","Sudoku"], ["unir","Unir frutas"], ["palabra","Palabra del día"], ["ahorcado","Ahorcado"], ["trivia","Trivia"], ["taller","Armá tu taller"], ["correr","Correr y saltar"], ["ritmo","Ritmo"], ["damas","Damas"], ["solitario","Solitario"], ["memotest","Memotest"], ["ajedrez","Ajedrez"], ["colorear","Colorear"], ["rompecabezas","Rompecabezas"], ["quince","Ordená los números"], ["cables","Conectá los cables"], ["laberinto","Laberinto"], ["buscar","Buscando a Pedro y Lara"], ["bomberos","Bomberos"], ["caracoles","Caracoles en la playa"], ["cocina","Cocina"], ["carreras","Carreras"], ["pinball","Pinball"], ["tubos","Ordená los colores"], ["mascota","Mi mascota"], ["pintureria","La pinturería"], ["neon","Costa Neón"], ["gemas","Las Gemas de Ra"]];
 function pintarJuegosOn(){
   const fila = (id, n) => `<label style="display:flex;gap:8px;align-items:center;padding:7px 0"><input type="checkbox" data-jon="${id}" ${apagado(id) ? "" : "checked"}> ${n}</label>`;
-  $("listaJuegosOn").innerHTML = fila("juegos", "<b>Toda la sección de juegos</b>") + JUEGOS_WEB.map(([id, n]) => fila("juego-" + id, n)).join("");
+  $("listaJuegosOn").innerHTML = fila("juegos", "<b>Toda la sección de juegos</b>") + fila("juego-reparto", "🛵 Reparto en Venado") + JUEGOS_WEB.map(([id, n]) => fila("juego-" + id, n)).join("");
+  $("listaEscuelaOn").innerHTML = fila("esc-todo", "<b>Toda la escuela</b>") + fila("esc-ingles", "Inglés") + ESCUELA_WEB.map(([id, n]) => fila("esc-" + id, n)).join("");
 }
-$("listaJuegosOn").onchange = e => {
+const ESCUELA_WEB = [["celular","Tu celular"],["seguridad","Seguridad y familia"],["finanzas","Educación financiera"],["inclusion","Inclusión"],["senas","Aprendé señas"],["hablar","Tocá y hablá"],["comunicador","Mi comunicador"],["cursos","Capacitate con Google"],["mp","Mercado Pago"],["compu","Computación"],["trabajo","Trabajo y ventas"]];
+$("listaEscuelaOn").onchange = $("listaJuegosOn").onchange = e => {
   const id = e.target.dataset.jon; if (!id) return;
   D.ed.apagados = (D.ed.apagados || []).filter(x => x != id);
   if (!e.target.checked) D.ed.apagados.push(id);
@@ -2072,6 +2074,7 @@ async function votosJuegos(){
 function porPagina(suma){
   const tabla = (titulo, filas) => `<h3>${titulo}</h3><table><tr><th></th><th>Hoy</th><th>7 días</th><th>30 días</th></tr>${filas.map(([e, n]) => `<tr><td>${n}</td><td>${suma(1,e)}</td><td>${suma(7,e)}</td><td>${suma(30,e)}</td></tr>`).join("")}</table>`;
   return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_escuela","Escuela Digital"],["pag_reparto","Reparto en Venado"],["pag_ayuda","Ayuda con el celular"],["pag_ingles","Aprendé inglés"],["pag_legales","Términos y privacidad"]])
+    + tabla("Secciones de la Escuela Digital", ESCUELA_WEB.map(([id, n]) => ["esc_" + id, n]))
     + tabla("Partidas abiertas por juego", JUEGOS_WEB.map(([id, n]) => ["j_" + id, n]));
 }
 const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});

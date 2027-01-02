@@ -541,6 +541,10 @@ function portada(){
   if(n)$("av-ingles").textContent=`⭐ ${n} niveles superados`;
   for(const k in M){const m=M[k].mod.filter((_,i)=>h[k+i]).length;$("av-"+k).textContent=h[k]?"🎓 Completada":m?`${m} de ${M[k].mod.length} módulos`:"Empezar"}
 }
+// lo que el dueño apagó en el panel
+let apagados=[];
+const cerrada=k=>apagados.includes("esc-todo")||apagados.includes("esc-"+k);
+const AVISO='<p style="font-size:1.2rem">🛠️ Esta parte está en mantenimiento. Volvé pronto.</p>';
 function ver(){
   try{speechSynthesis.cancel()}catch{}
   const k=location.hash.slice(1), m=M[k], g=GUIAS[k];
@@ -548,6 +552,8 @@ function ver(){
   $("volver").textContent=m||g?"← Escuela":"← Volver a Pedlar Cell"; $("volver").href=m||g?"#":"./";
   scrollTo(0,0); if(!m&&!g)return portada();
   const barra=`<button type="button" class="redondo arriba" id="comp" aria-label="Compartir" title="Compartir">${ICONO}</button><div class="fila"><button type="button" data-letra>🔎 Letra grande</button></div>`;
+  if(cerrada(k)){$("materia").innerHTML=AVISO;return}
+  window.contarVisita?.("esc_"+k);
   if(g){$("materia").innerHTML=`<h1>${g.t}</h1>${barra}${g.h}`;g.activar?.()}else materia(k,barra);
   $("comp").onclick=()=>compartir(`Mirá «${(m||g).t.replace(/^\S+ /,"")}» en la Escuela Digital Pedlar:`,URL_ESCUELA+"#"+k);
   $("materia").querySelector("[data-letra]").onclick=()=>letra(true); letra();
@@ -611,7 +617,16 @@ document.querySelectorAll("#portada a.materia").forEach(a=>{
 });
 document.querySelector("#portada [data-compartir]").onclick=()=>compartir("Aprendé gratis en la Escuela Digital Pedlar:",URL_ESCUELA);
 document.querySelector("#portada [data-letra]").onclick=()=>letra(true);
+function esconder(){
+  document.querySelectorAll("#portada a.materia").forEach(a=>{const h=a.getAttribute("href");a.parentElement.hidden=cerrada(h.startsWith("#")?h.slice(1):"ingles")});
+  if(apagados.includes("esc-todo")&&!$("aviso-todo")){const d=document.createElement("div");d.id="aviso-todo";d.innerHTML=AVISO;$("portada").querySelector(".materias").before(d)}
+}
 addEventListener("hashchange",ver); letra(); ver();
+fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/tienda?id=eq.1&select=datos",{headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV"},cache:"no-store"}).then(r=>r.json()).then(([f])=>{
+  apagados=f?.datos?.ed?.apagados||[];
+  if(!apagados.some(x=>x.startsWith("esc-")))return;
+  esconder(); if(cerrada(location.hash.slice(1)))ver();
+}).catch(()=>{});
 </script>
 </body>
 </html>

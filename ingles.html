@@ -319,5 +319,11 @@ function jugar(){
 }
 pintar();
 </script>
+<script>
+// si el dueño apagó la escuela o inglés en el panel
+fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/tienda?id=eq.1&select=datos",{headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV"},cache:"no-store"}).then(r=>r.json()).then(([f])=>{
+  if((f?.datos?.ed?.apagados||[]).some(x=>x=="esc-todo"||x=="esc-ingles"))document.body.innerHTML='<p style="padding:24px;font-size:1.2rem">🛠️ Inglés está en mantenimiento. Volvé pronto.</p><p style="padding:0 24px"><a href="./">← Volver a Pedlar Cell</a></p>';
+}).catch(()=>{});
+</script>
 </body>
 </html>

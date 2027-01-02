@@ -192,6 +192,9 @@ R.setAnimationLoop(t=>{const dt=Math.min(.05,(t-antes)/1000||0);antes=t;if(!wind
   C.position.set(moto.position.x*.55,4.3,6.4);C.lookAt(moto.position.x*.7,1.2,-7);R.render(S,C)});
 window.__r={J,paso,cambiar,usarTurbo,CARRIL};
 inicio();
+fetch("https://dnflxnpnjixjynlsinyj.supabase.co/rest/v1/tienda?id=eq.1&select=datos",{headers:{apikey:"sb_publishable_z-qR-yNzEVGt3TZx6SQqWQ_-2nQTbrV"},cache:"no-store"}).then(r=>r.json()).then(([f])=>{
+  if((f?.datos?.ed?.apagados||[]).some(x=>x=="juegos"||x=="juego-reparto")){parar();cartel('<h1>🛠️ En mantenimiento</h1><p>Volvé pronto.</p><a href="./">← Volver a Pedlar Cell</a>')}
+}).catch(()=>{});
 </script>
 </body>
 </html>
