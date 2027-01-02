@@ -19,7 +19,7 @@ button,.btn{font:700 .95rem system-ui;background:#17171f;color:#fff;border:1px s
 .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .grilla button{display:flex;flex-direction:column;align-items:center;gap:2px}.grilla b{font-size:1.15rem}.grilla i{color:#facc15;font-weight:400;font-size:.85rem}.grilla span:last-child{font-weight:400;color:#b9b9c4}
 .dibujo{font-size:2.4rem;line-height:1.2}.dibujo.num{font-weight:800;color:#5aa2ff}.color{display:inline-block;width:46px;height:46px;border-radius:50%;border:2px solid #fff}
-.marca{color:#facc15;font-weight:800}.ej{display:block;width:100%;text-align:left;margin:6px 0}.ej span{display:block;font-weight:400;color:#b9b9c4}
+#temas,#niveles{gap:6px}#temas button,#niveles button{font-size:.82rem;padding:7px 10px}.marca{color:#facc15;font-weight:800}.ej{display:block;width:100%;text-align:left;margin:6px 0}.ej span{display:block;font-weight:400;color:#b9b9c4}
 .pares{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pares>div{display:grid;gap:8px;align-content:start}.pares button{min-height:84px}.pares span{display:block}.pares .dibujo{font-size:1.6rem}.pares .color{width:28px;height:28px;display:inline-block}.pares .si{opacity:.45}.pares .no{background:#b91c1c}
 .centro{justify-content:center}.wsp{background:#128c4a;border-color:#128c4a}.frase{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:48px;border-bottom:2px dashed #555;padding-bottom:6px}button:disabled{cursor:default}#fichas button:disabled{opacity:.25}
 .preg{text-align:center}.preg .op{display:block;width:100%;margin:8px 0}.op.si{background:#16a34a}.op.no{background:#b91c1c}
@@ -240,7 +240,7 @@ function anotar(p,ok){
   if(m.dia!=hoy()){m.racha=m.dia==hoy(1)?m.racha+1:1;m.dia=hoy()}
   if(ok)m.puntos+=10; guardar("ingles_marca",m); marcador(); pintarTemas();
 }
-function marcador(){const m=traer("ingles_marca",{puntos:0,racha:0,dia:""});const r=m.dia==hoy()||m.dia==hoy(1)?m.racha:0;$("marca").textContent=`⭐ ${m.puntos} puntos · 🔥 ${r} ${r==1?"día":"días"} seguidos`}
+function marcador(){const m=traer("ingles_marca",{puntos:0,racha:0,dia:""});const r=m.dia==hoy()||m.dia==hoy(1)?m.racha:0;$("marca").textContent=`⭐ ${m.puntos} puntos · 🔥 ${r} ${r==1?"día seguido":"días seguidos"}`}
 const dibujo=p=>p.d[0]=="#"?`<span class="color" style="background:${p.d}"></span>`:`<span class="dibujo${/^\d+$/.test(p.d)?" num":""}">${p.d}</span>`;
 function decir(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch{}}
 function botones(id,lista,activo,f){const c=$(id);c.innerHTML="";lista.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed",activo(t,i));b.onclick=()=>f(t,i);c.append(b)})}
