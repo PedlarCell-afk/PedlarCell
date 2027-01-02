@@ -619,7 +619,8 @@ function pintarMenu(){
   $("buscador").hidden = apagados.includes("juegos");
   if (apagados.includes("juegos")) return $("hub").innerHTML = '<p class="aviso">🛠️ Los juegos están en mantenimiento. Volvé pronto.</p>';
   const q = llano($("buscador").value.trim()), coincide = (t, id) => !q || llano(t + " " + JUEGOS.find(j => j[0] == id)[2]).includes(q);
-  $("hub").innerHTML = CATEGORIAS.map(([t, ids]) => [t, ids.filter(id => !cerrado(id) && coincide(t, id))]).filter(c => c[1].length).map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("") || '<p class="aviso">No hay juegos con ese nombre. Podés pedirlo en «Sugerir juegos».</p>';
+  const reparto = !q || llano("reparto en venado moto").includes(q) ? '<h2>Hecho en Venado</h2><div class="fila"><a class="tarj" href="reparto.html" style="--c1:#e3202b;--c2:#5b0d0d"><span>🛵</span>Reparto en Venado</a></div>' : "";
+  $("hub").innerHTML = reparto + CATEGORIAS.map(([t, ids]) => [t, ids.filter(id => !cerrado(id) && coincide(t, id))]).filter(c => c[1].length).map(([t, ids]) => `<h2>${t}</h2><div class="fila">` + ids.map(id => { const [, i, n] = JUEGOS.find(j => j[0] == id); return `<a class="tarj" href="#${id}" style="--c1:${FONDO[id][0]};--c2:${FONDO[id][1]}"><span>${i}</span>${n}</a>`; }).join("") + "</div>").join("") || '<p class="aviso">No hay juegos con ese nombre. Podés pedirlo en «Sugerir juegos».</p>';
 }
 $("buscador").oninput = pintarMenu;
 $("buscador").onkeydown = e => { if (e.key == "Enter") e.target.blur(); };

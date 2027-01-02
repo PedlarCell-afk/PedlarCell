@@ -2071,7 +2071,7 @@ async function votosJuegos(){
 }
 function porPagina(suma){
   const tabla = (titulo, filas) => `<h3>${titulo}</h3><table><tr><th></th><th>Hoy</th><th>7 días</th><th>30 días</th></tr>${filas.map(([e, n]) => `<tr><td>${n}</td><td>${suma(1,e)}</td><td>${suma(7,e)}</td><td>${suma(30,e)}</td></tr>`).join("")}</table>`;
-  return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_escuela","Escuela Digital"],["pag_ayuda","Ayuda con el celular"],["pag_ingles","Aprendé inglés"],["pag_legales","Términos y privacidad"]])
+  return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_escuela","Escuela Digital"],["pag_reparto","Reparto en Venado"],["pag_ayuda","Ayuda con el celular"],["pag_ingles","Aprendé inglés"],["pag_legales","Términos y privacidad"]])
     + tabla("Partidas abiertas por juego", JUEGOS_WEB.map(([id, n]) => ["j_" + id, n]));
 }
 const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});
