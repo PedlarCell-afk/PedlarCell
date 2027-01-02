@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pedlarcell.com.ar/sitemap.xml
