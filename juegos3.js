@@ -6,7 +6,8 @@ const IMAGENES = [
   svg('<rect width="300" height="300" fill="#0b0a2a"/><circle cx="60" cy="70" r="30" fill="#e5e7eb"/><circle cx="50" cy="62" r="8" fill="#9ca3af"/><circle cx="245" cy="235" r="26" fill="#f59e0b"/><ellipse cx="245" cy="235" rx="44" ry="10" fill="none" stroke="#fde68a" stroke-width="5"/><path d="M115 190L65 255L125 235Z" fill="#e3202b"/><path d="M185 190L235 255L175 235Z" fill="#e3202b"/><path d="M120 235Q90 110 150 28Q210 110 180 235Z" fill="#f8fafc"/><circle cx="150" cy="112" r="28" fill="#e3202b"/><circle cx="150" cy="112" r="18" fill="#35e0ff"/><rect x="122" y="180" width="56" height="16" fill="#2563eb"/><path d="M128 236Q150 310 172 236Z" fill="#ff7a00"/><path d="M140 236Q150 280 160 236Z" fill="#facc15"/><g fill="#fff"><circle cx="220" cy="50" r="4"/><circle cx="270" cy="120" r="3"/><circle cx="35" cy="200" r="4"/><circle cx="95" cy="280" r="3"/><circle cx="200" cy="285" r="3"/></g>')];
 
 function rompecabezas(campo){
-  const L = [3,4,5][api.nivel()], img = IMAGENES[api.tema()], orden = mezclar([...Array(L*L).keys()]);
+  const L = api.t([3,3,3,4,4,4,4,5,5,5]), TOPE = Math.round(L * L * (2.4 - api.etapa() * .12)); api.meta(`armala en ${TOPE} cambios o menos`);
+  const img = IMAGENES[api.tema()], orden = mezclar([...Array(L*L).keys()]);
   if (orden.every((v, i) => v == i)) orden.reverse();
   const g = grilla(L); g.style.gap = "2px";
   let sel = null, mov = 0, fin = false;
@@ -16,29 +17,31 @@ function rompecabezas(campo){
     if (fin) return;
     if (sel == null || sel == i) { sel = sel == i ? null : i; return pintar(); }
     [orden[sel], orden[i]] = [orden[i], orden[sel]]; sel = null; mov++; pintar();
-    if (orden.every((v, k) => v == k)) { fin = true; api.aviso(`¡Armado en ${mov} cambios! 🎉`); api.fin(); }
+    if (orden.every((v, k) => v == k)) { fin = true; api.aviso(`¡Armado en ${mov} cambios! 🎉`); api.fin(true); }
+    else if (mov >= TOPE) { fin = true; api.aviso("Se acabaron los cambios"); api.fin(); }
   };
   const muestra = nodo("img"); muestra.src = img; muestra.alt = "Imagen a armar"; muestra.style.cssText = "display:block;width:90px;margin:10px auto 0;border-radius:8px";
   campo.append(g, muestra); ayuda(campo, "Tocá dos piezas para cambiarlas de lugar. Abajo está la imagen completa."); pintar();
 }
 
 function quince(campo){
-  const L = [3,4,5][api.nivel()], N = L*L, m = [...Array(N).keys()].map(i => (i + 1) % N);
+  const L = api.t([3,3,3,3,4,4,4,4,5,5]), MEZCLA = api.t([8,16,30,60,40,80,150,320,150,500]), N = L*L, m = [...Array(N).keys()].map(i => (i + 1) % N);
+  api.meta("ordená los números");
   const vecinos = i => [i - L, i + L, i % L ? i - 1 : -1, i % L < L-1 ? i + 1 : -1].filter(j => j >= 0 && j < N);
   // se mezcla con movimientos válidos, así siempre tiene solución
   let hueco = N - 1, antes = -1;
   const lista = () => m.every((v, i) => v == (i + 1) % N);
   const correr_ = j => { [m[hueco], m[j]] = [m[j], m[hueco]]; hueco = j; };
-  do for (let k = 0; k < N * 20; k++) { const op = vecinos(hueco).filter(j => j != antes), j = op[azar(op.length)]; antes = hueco; correr_(j); } while (lista());
+  do for (let k = 0; k < MEZCLA; k++) { const op = vecinos(hueco).filter(j => j != antes), j = op[azar(op.length)]; antes = hueco; correr_(j); } while (lista());
   const g = grilla(L); let mov = 0, fin = false;
   const celdas = m.map((_, i) => { const e = nodo("button", "c"); e.type = "button"; e.style.cssText = "border:0;font-size:1.6rem"; e.onclick = () => tocar(i); g.append(e); return e; });
   const pintar = () => { celdas.forEach((e, i) => { e.textContent = m[i] || ""; e.style.background = !m[i] ? "#101016" : m[i] == (i + 1) % N ? "#1f7a43" : "#2b4a8a"; }); api.puntos(0, `Movimientos: ${mov}`); };
-  const tocar = i => { if (fin || !vecinos(hueco).includes(i)) return; correr_(i); mov++; pintar(); if (lista()) { fin = true; api.aviso(`¡Ordenado en ${mov} movimientos! 🎉`); api.fin(); } };
+  const tocar = i => { if (fin || !vecinos(hueco).includes(i)) return; correr_(i); mov++; pintar(); if (lista()) { fin = true; api.aviso(`¡Ordenado en ${mov} movimientos! 🎉`); api.fin(true); } };
   campo.append(g); ayuda(campo, "Tocá un número al lado del hueco. Ordenalos del 1 en adelante."); pintar();
 }
 
 function cables(campo){
-  const L = [4,5,6][api.nivel()], N = L*L, D = [[0,-1],[1,0],[0,1],[-1,0]]; // arriba, derecha, abajo, izquierda
+  const L = api.t([3,4,4,5,5,5,6,6,7,7]), N = L*L, D = [[0,-1],[1,0],[0,1],[-1,0]]; // arriba, derecha, abajo, izquierda
   const al = (i, d) => { const x = i % L + D[d][0], y = (i / L | 0) + D[d][1]; return x < 0 || y < 0 || x >= L || y >= L ? -1 : y*L + x; };
   // red sin vueltas que pasa por todas las casillas
   const m = Array(N).fill(0), visto = new Set([0]), borde = [0];
@@ -62,13 +65,13 @@ function cables(campo){
       e.innerHTML = `<svg viewBox="0 0 40 40" width="100%" height="100%">${[0,1,2,3].filter(d => m[i] & 1 << d).map(d => `<path d="M20 20L${20 + D[d][0]*20} ${20 + D[d][1]*20}" stroke="${color}" stroke-width="7" stroke-linecap="round"/>`).join("")}<circle cx="20" cy="20" r="5" fill="${color}"/>${i == 0 || i == tel ? `<text x="20" y="28" font-size="22" text-anchor="middle">${i ? "📱" : "🔌"}</text>` : ""}</svg>`;
     });
     api.puntos(0, `Giros: ${giros} · Con energía: ${luz.size} de ${N}`);
-    if (luz.size == N && !fin) { fin = true; api.aviso(`¡Celular cargando! 🔋 ${giros} giros`); api.fin(); }
+    if (luz.size == N && !fin) { fin = true; api.aviso(`¡Celular cargando! 🔋 ${giros} giros`); api.fin(true); }
   };
-  campo.append(g); ayuda(campo, "Tocá las piezas para girarlas. Llevá la energía del cargador a todos los cables."); pintar();
+  api.meta("llevá energía a todos los cables"); campo.append(g); ayuda(campo, "Tocá las piezas para girarlas. Llevá la energía del cargador a todos los cables."); pintar();
 }
 
 function laberinto(campo){
-  const L = [9,13,19][api.nivel()], T = 360 / L, [c, g] = lienzo(campo, 360, 360), D = [[0,-1],[1,0],[0,1],[-1,0]];
+  const L = api.t([7,9,11,13,13,15,17,19,21,23]), T = 360 / L, [c, g] = lienzo(campo, 360, 360), D = [[0,-1],[1,0],[0,1],[-1,0]];
   const paredes = Array(L*L).fill(15), visto = new Set([0]), pila = [0];
   const al = (i, d) => { const x = i % L + D[d][0], y = (i / L | 0) + D[d][1]; return x < 0 || y < 0 || x >= L || y >= L ? -1 : y*L + x; };
   while (pila.length) {
@@ -99,11 +102,11 @@ function laberinto(campo){
     }
     if (!n) return;
     marcador(); pintar();
-    if (yo == meta) { fin = true; api.aviso(`¡Llegaste al celular! 🔋 ${seg}s`); api.fin(); }
+    if (yo == meta) { fin = true; api.aviso(`¡Llegaste al celular! 🔋 ${seg}s`); api.fin(true); }
   };
   api.every(1000, () => { if (!fin && pasos) { seg++; marcador(); } });
   direcciones(c, mover); botonera(campo, [["izq","◀"],["arr","▲"],["aba","▼"],["der","▶"]], mover);
-  ayuda(campo, "Llevá el cargador hasta el celular. Deslizá el dedo o usá las flechas."); pintar(); marcador();
+  api.meta("llegá hasta el celular"); ayuda(campo, "Llevá el cargador hasta el celular. Deslizá el dedo o usá las flechas."); pintar(); marcador();
 }
 
 // buscando a Pedro, a Lara o al técnico: personajes propios entre mucha gente parecida
@@ -140,7 +143,7 @@ const PAISAJES = [
   (w, h) => `<rect y="${HORIZONTE - 14}" width="${w}" height="30" fill="#1f8fc4"/><path d="M0 ${HORIZONTE + 14}${Array.from({length:12}, () => `q${w/24} -7 ${w/12} 0`).join("")}V${h}H0Z" fill="#e8ce92"/><path d="M0 ${HORIZONTE + 13}${Array.from({length:12}, () => `q${w/24} -7 ${w/12} 0`).join("")}" stroke="#fff" stroke-width="2.5" fill="none"/>` + Array.from({length:w*h/500 | 0}, () => `<circle cx="${azar(w)}" cy="${HORIZONTE + 20 + azar(h - HORIZONTE)}" r="1" fill="#c9a86a"/>`).join("") + [.1,.45,.86].map((k, i) => `<g transform="translate(${w*k} ${HORIZONTE + 14})"><path d="M0 0V-32" stroke="#7a5a35" stroke-width="2"/><path d="M-22 -28Q0 -54 22 -28Z" fill="${["#e3202b","#2563eb","#ff7a00"][i]}"/><path d="M-7 -28Q0 -54 7 -28Z" fill="#fff"/></g>`).join(""),
   (w, h) => `<rect y="${HORIZONTE}" width="${w}" height="${h - HORIZONTE}" fill="#8d9099"/>` + Array.from({length:(h - HORIZONTE)/30 | 0}, (_, i) => `<path d="M0 ${HORIZONTE + 30*(i + 1)}H${w}" stroke="#7b7e87" stroke-width="1"/>`).join("") + Array.from({length:Math.ceil(w/44)}, (_, i) => { const alto = 34 + azar(34), x = i*44; return `<rect x="${x + 2}" y="${HORIZONTE - alto}" width="40" height="${alto}" fill="${["#b5654a","#5f7395","#c9a25c","#77886a","#8c6f8f"][azar(5)]}"/>` + Array.from({length:alto/16 | 0}, (_, f) => [8,24].map(dx => `<rect x="${x + 2 + dx}" y="${HORIZONTE - alto + 6 + f*16}" width="9" height="9" fill="#ffe9a6"/>`).join("")).join(""); }).join("") + `<rect y="${HORIZONTE - 2}" width="${w}" height="5" fill="#5b5e66"/>`];
 function buscar(campo){
-  const [cols, filas] = [[6,7],[8,10],[10,13]][api.nivel()], ancho = cols * 30, alto = HORIZONTE + filas * 46 + 6;
+  const [cols, filas] = api.t([[5,5],[6,6],[6,7],[7,8],[8,9],[8,10],[9,11],[10,11],[10,13],[11,14]]), ancho = cols * 30, alto = HORIZONTE + filas * 46 + 6;
   const quien = BUSCADOS[api.tema()] || BUSCADOS[0], piel = alguno(PIEL), buscado = {...quien, p:piel};
   let seg = 0, fin = false, errores = 0;
   const donde = azar(cols * filas), gente = [];
@@ -152,7 +155,7 @@ function buscar(campo){
       const colitas = Math.random() < .2;
       p = {r:alguno(ROPA), colitas, g:colitas || Math.random() < .5 ? "" : alguno(ROPA.concat("#a3e635")), a:alguno(Object.keys(COSAS)), p:alguno(PIEL)};
       // algunos son casi iguales: cambian una sola cosa
-      if (Math.random() < .25) {
+      if (Math.random() < api.n([.12,.25,.4])) {
         p = {...quien, p:alguno(PIEL)};
         const cambia = alguno(["r","a","cabeza"]);
         if (cambia == "r") p.r = alguno(ROPA.filter(v => v != quien.r));
@@ -171,10 +174,10 @@ function buscar(campo){
   escena.onclick = e => {
     const q = e.target.closest("[data-i]"); if (!q || fin) return;
     if (+q.dataset.i != donde) { errores++; marcador(); return api.aviso("Ahí no es, seguí buscando"); }
-    fin = true; q.insertAdjacentHTML("afterbegin", '<circle r="24" fill="none" stroke="#fff" stroke-width="3"/>'); api.aviso(`¡Encontraste a ${quien.nombre} en ${seg}s! 🎉`); api.fin();
+    fin = true; q.insertAdjacentHTML("afterbegin", '<circle r="24" fill="none" stroke="#fff" stroke-width="3"/>'); api.aviso(`¡Encontraste a ${quien.nombre} en ${seg}s! 🎉`); api.fin(true);
   };
   api.every(1000, () => { if (!fin) { seg++; marcador(); } });
-  campo.append(muestra, escena); marcador();
+  campo.append(muestra, escena); marcador(); api.meta(`encontrá a ${quien.nombre}`);
 }
 
 // escena a pantalla: dibuja en SVG y avisa dónde se tocó, en coordenadas del dibujo
@@ -187,7 +190,7 @@ const punto = (s, e) => { const r = s.getBoundingClientRect(), v = s.viewBox.bas
 function bomberos(campo){
   const W = 300, H = 400, s = escenario(campo, W, H), nv = api.nivel();
   const VENT = [0,1,2,3].flatMap(f => [0,1,2].map(c => ({x:52 + c*76, y:58 + f*62, f:0})));
-  let seg = 60, apagados_ = 0, dano = 0, agua = 100, chorro = null, andando = false, fin = false, prox = 0;
+  let seg = api.t([30,35,40,45,50,50,55,55,60,60]), apagados_ = 0, dano = 0, agua = 100, chorro = null, andando = false, fin = false, prox = 0;
   const marcador = () => { api.puntos(apagados_ * 10); $("puntos").textContent = `Apagados: ${apagados_} · Tiempo: ${seg}s`; };
   const llama = v => { const k = .45 + v.f / 100 * .75; return `<g transform="translate(${v.x + 22} ${v.y + 40}) scale(${k.toFixed(2)})"><path d="M0 0C-22 0 -24 -20 -12 -32C-12 -22 -6 -20 -5 -24C-10 -38 0 -48 6 -56C4 -42 22 -34 21 -16C21 -6 14 0 0 0Z" fill="#ff6a00"/><path d="M0 -1C-12 -1 -12 -13 -4 -22C-3 -14 3 -16 2 -26C12 -18 14 -1 0 -1Z" fill="#ffd21e"/><circle cx="-6" cy="-62" r="7" fill="#6669"/><circle cx="6" cy="-74" r="10" fill="#6665"/></g>`; };
   const pintar = () => {
@@ -213,32 +216,32 @@ function bomberos(campo){
   let paso = 0;
   api.every(200, () => {
     if (!andando || fin) return;
-    agua = Math.min(100, agua + [6,4.5,3.5][nv]);
-    if (--prox <= 0) { prender(); prox = [13,9,6][nv] + azar(4); }
-    for (const v of VENT) if (v.f) { v.f = Math.min(100, v.f + [1.4,2.2,3][nv]); if (v.f == 100) dano += .5; }
+    agua = Math.min(100, agua + api.n([6,4.5,3.5]));
+    if (--prox <= 0) { prender(); prox = api.r([14,9,6]) + azar(4); }
+    for (const v of VENT) if (v.f) { v.f = Math.min(100, v.f + api.n([1.3,2.2,3])); if (v.f == 100) dano += .5; }
     if (++paso % 5 == 0) { seg--; marcador(); }
-    if (dano >= 100 || seg <= 0) { fin = true; api.aviso(dano >= 100 ? `El fuego ganó. Apagaste ${apagados_}` : `¡Salvaste el edificio! 🚒 Apagaste ${apagados_}`); api.fin(); }
+    if (dano >= 100 || seg <= 0) { fin = true; api.aviso(dano >= 100 ? `El fuego ganó. Apagaste ${apagados_}` : `¡Salvaste el edificio! 🚒 Apagaste ${apagados_}`); api.fin(dano < 100); }
     pintar();
   });
-  ayuda(campo, "Tocá las ventanas con fuego para tirarles agua. Aguantá 60 segundos.");
+  ayuda(campo, "Tocá las ventanas con fuego para tirarles agua. Aguantá hasta que el reloj llegue a cero."); api.meta(`salvá el edificio ${seg} segundos`);
   prender(); prender(); marcador(); pintar(); api.aviso("Tocá para salir a apagar incendios");
 }
 
 function caracoles(campo){
   const W = 300, H = 400, s = escenario(campo, W, H), nv = api.nivel();
-  let cosas = [], n = 0, seg = [60,50,40][nv], andando = false, fin = false, ola = 0, paso = 0;
+  let cosas = [], n = 0, seg = api.r([55,50,40]), andando = false, fin = false, ola = 0, paso = 0;
   const marcador = () => { api.puntos(n); $("puntos").textContent = `Puntos: ${n} · Tiempo: ${seg}s`; };
   const COL_ = ["#f7b7a3","#fde0c0","#d9a7e0","#fff1d6"];
   const caracol = c => `<ellipse cy="9" rx="13" ry="3" fill="#0002"/><path d="M-13 6C-14 -8 -4 -15 6 -12C15 -9 16 4 8 8Z" fill="${c}" stroke="#8a5a3c" stroke-width="1.6"/><path d="M5 2C9 -4 0 -8 -3 -3C-5 2 1 5 3 1C4 -2 0 -3 0 0" fill="none" stroke="#8a5a3c" stroke-width="1.6"/>`;
   const cangrejo = `<ellipse cy="10" rx="15" ry="3" fill="#0002"/><path d="M-9 4L-16 10M-6 6L-10 12M9 4L16 10M6 6L10 12" stroke="#b3121c" stroke-width="2"/><ellipse rx="12" ry="9" fill="#e3202b"/><circle cx="-15" cy="-7" r="5" fill="#e3202b"/><circle cx="15" cy="-7" r="5" fill="#e3202b"/><circle cx="-4" cy="-10" r="2.5" fill="#fff"/><circle cx="4" cy="-10" r="2.5" fill="#fff"/><circle cx="-4" cy="-10" r="1.2"/><circle cx="4" cy="-10" r="1.2"/>`;
   const perla = `<path d="M-12 4Q-14 -12 0 -12Q14 -12 12 4Z" fill="#ffc7dd" stroke="#b0567f" stroke-width="1.5"/><path d="M0 4L-8 -9M0 4V-12M0 4L8 -9" stroke="#b0567f" stroke-width="1"/><circle cy="5" r="5" fill="#fff" stroke="#999"/>`;
   const crear = () => {
-    const r = Math.random(), t = r < [.1,.18,.26][nv] ? "cangrejo" : r > .94 ? "perla" : "caracol";
-    cosas.push({t, x:20 + azar(260), y:170 + azar(205), c:COL_[azar(4)], g:azar(60) - 30, v:t == "cangrejo" ? (Math.random() < .5 ? -1 : 1) * (2 + nv) : 0});
+    const r = Math.random(), t = r < api.n([.08,.18,.26]) ? "cangrejo" : r > .94 ? "perla" : "caracol";
+    cosas.push({t, x:20 + azar(260), y:170 + azar(205), c:COL_[azar(4)], g:azar(60) - 30, v:t == "cangrejo" ? (Math.random() < .5 ? -1 : 1) * api.n([2,3,4]) : 0});
   };
   const pintar = () => {
     // la ola sube y baja, y se lleva lo que moja
-    const orilla = 120 + Math.max(0, Math.sin(ola)) * [60,85,110][nv];
+    const orilla = 120 + Math.max(0, Math.sin(ola)) * api.n([55,85,110]);
     s.innerHTML = `<rect width="${W}" height="80" fill="#8fd0ff"/><circle cx="256" cy="28" r="15" fill="#ffe14d"/><g fill="#fffd"><ellipse cx="70" cy="30" rx="24" ry="9"/><circle cx="64" cy="24" r="10"/></g><rect y="80" width="${W}" height="${H - 80}" fill="#e8ce92"/>` +
       cosas.map((o, i) => `<g transform="translate(${o.x} ${o.y}) rotate(${o.t == "caracol" ? o.g : 0})" data-i="${i}">${o.t == "cangrejo" ? cangrejo : o.t == "perla" ? perla : caracol(o.c)}<circle r="22" fill="transparent"/></g>`).join("") +
       `<path d="M0 80V${orilla}q25 -12 50 0t50 0t50 0t50 0t50 0t50 0V80Z" fill="#1f8fc4" opacity=".93"/><path d="M0 ${orilla}q25 -12 50 0t50 0t50 0t50 0t50 0t50 0" stroke="#fff" stroke-width="5" fill="none"/>`;
@@ -252,15 +255,17 @@ function caracoles(campo){
     if (o.t == "cangrejo") { n = Math.max(0, n - 15); api.aviso("¡Ay, un cangrejo! −15"); }
     else { n += o.t == "perla" ? 50 : 10; api.aviso(o.t == "perla" ? "¡Una perla! +50" : ""); }
     marcador(); pintar();
+    if (n >= META) { fin = true; api.aviso(`¡Juntaste ${n} puntos! 🐚`); api.fin(true); }
   });
+  const META = api.t([80,110,140,170,190,210,230,250,270,290]); api.meta(`juntá ${META} puntos antes de que termine el día`);
   api.every(100, () => {
     if (!andando || fin) return;
-    ola += [.045,.06,.075][nv];
+    ola += api.n([.04,.06,.075]);
     for (const o of cosas) if (o.v) { o.x += o.v; if (o.x < 16 || o.x > 284) o.v *= -1; }
     if (++paso % 6 == 0 && cosas.length < 11) crear();
     if (paso % 10 == 0) { seg--; marcador(); }
     const orilla = pintar(); cosas = cosas.filter(o => o.y > orilla - 4);
-    if (seg <= 0) { fin = true; api.aviso(`¡Se terminó el día de playa! 🐚 ${n} puntos`); api.fin(); }
+    if (seg <= 0) { fin = true; api.aviso(`¡Se terminó el día de playa! 🐚 ${n} puntos`); api.fin(n >= META); }
   });
   ayuda(campo, "Tocá los caracoles antes de que se los lleve la ola. Las perlas valen más. ¡Cuidado con los cangrejos!");
   for (let i = 0; i < 7; i++) crear(); marcador(); pintar(); api.aviso("Tocá la playa para empezar");
@@ -297,15 +302,15 @@ function cocina(campo){
     };
     return ver();
   }
-  let errores = 0, halladas = 0, sig = 0;
+  let errores = 0, halladas = 0, sig = 0; const TOPE = api.t([9,8,7,6,5,4,3,2,1,0]); api.meta(`cociná con ${TOPE} errores como máximo`);
   const marcador = () => api.puntos(0, `Errores: ${errores}`);
   const ordenar = () => {
     zona.innerHTML = ""; api.aviso("Ahora tocá los pasos en orden");
     const hechos = nodo("ol"); hechos.style.cssText = "padding-left:22px;line-height:1.5"; zona.append(hechos);
     for (const t of mezclar([...r.pasos])) zona.append(boton(t, e => {
-      if (t != r.pasos[sig]) { errores++; marcador(); return api.aviso("Todavía no, va otro paso antes"); }
+      if (t != r.pasos[sig]) { errores++; marcador(); if (errores > TOPE) { zona.innerHTML = ""; api.aviso("Demasiados errores, probá de nuevo"); return api.fin(); } return api.aviso("Todavía no, va otro paso antes"); }
       hechos.append(nodo("li", "", t)); e.currentTarget.remove(); api.aviso("¡Bien!");
-      if (++sig == r.pasos.length) { api.aviso(`¡Te salió! ${r.plato} con ${errores} errores`); api.fin(); }
+      if (++sig == r.pasos.length) { api.aviso(`¡Te salió! ${r.plato} con ${errores} errores`); api.fin(true); }
     }, "opcion"));
   };
   const g = grilla(2); g.style.gap = "6px";
@@ -332,7 +337,7 @@ const PISTAS = [ // pasto, asfalto, borde, adorno, curva, largo, resbalón
   {pasto:"#5b4636", asfalto:"#77614c", borde:"#f4c7a1", adorno:"⛰️", curva:90, largo:6400, patina:0}];
 function carreras(campo){
   const W = 300, H = 400, [c, g] = lienzo(campo, W, H), p = PISTAS[api.tema()] || PISTAS[0], nv = api.nivel();
-  const tope = [5.5,7.5,9.5][nv], ANCHO = [170,150,132][nv];
+  const tope = api.n([5.2,7.5,9.5]), ANCHO = api.n([178,150,132]), MAXCH = api.t([8,7,6,5,4,3,3,2,2,1]); api.meta(`llegá con ${MAXCH} choques o menos`);
   const centro = d => W/2 + Math.sin(d / 520) * p.curva * .7 + Math.sin(d / 230) * p.curva * .3; // d = metros de pista
   let d = 0, x = centro(0), vx = 0, vel = 0, t = 0, choques = 0, andando = false, fin = false, dir = 0, rivales = [], prox = 500, golpe = 0;
   const autito = (cx, cy, color) => { g.fillStyle = "#111"; [[-17,-20],[11,-20],[-17,10],[11,10]].forEach(([a,b]) => g.fillRect(cx + a, cy + b, 6, 13)); caja(g, cx - 13, cy - 25, 26, 50, color, 8); caja(g, cx - 9, cy - 12, 18, 11, "#bfe6ff", 3); caja(g, cx - 9, cy + 9, 18, 7, "#0006", 2); };
@@ -373,10 +378,10 @@ function carreras(campo){
     const quiere = dedo != null ? Math.max(-5, Math.min(5, (dedo - x) * .2)) : dir * 4.6;
     vx = p.patina ? vx * p.patina + quiere * (1 - p.patina) : quiere;
     x = Math.max(14, Math.min(W - 14, x + vx)); d += vel;
-    if (d > prox && d < p.largo - 700) { rivales.push({d:d + 420, lado:(azar(3) - 1) * (ANCHO/2 - 24), v:1 + azar(2), color:["#2563eb","#facc15","#22a04f","#b36bff","#fff"][azar(5)]}); prox = d + [420,320,240][nv] + azar(150); }
+    if (d > prox && d < p.largo - 700) { rivales.push({d:d + 420, lado:(azar(3) - 1) * (ANCHO/2 - 24), v:1 + azar(2), color:["#2563eb","#facc15","#22a04f","#b36bff","#fff"][azar(5)]}); prox = d + api.n([460,320,240]) + azar(150); }
     for (const r of rivales) { r.d += r.v; if (!golpe && Math.abs(r.d - d) < 46 && Math.abs(centro(r.d) + r.lado - x) < 25) { choques++; golpe = 40; vel = 1; api.aviso("¡Choque! 💥"); api.after(700, () => { if (!fin) api.aviso(""); }); } }
     rivales = rivales.filter(r => r.d > d - 100);
-    if (d >= p.largo) { fin = true; const s = (t / 1000).toFixed(1); api.aviso(`🏁 ¡Llegaste en ${s}s con ${choques} choques!`); api.fin(); }
+    if (d >= p.largo) { fin = true; const s = (t / 1000).toFixed(1); api.aviso(`🏁 ¡Llegaste en ${s}s con ${choques} choques!`); if (choques > MAXCH) api.aviso(`Llegaste, pero con ${choques} choques (máximo ${MAXCH})`); api.fin(choques <= MAXCH); }
     marcador(); pintar();
   });
   ayuda(campo, "Mantené las flechas o arrastrá el dedo por la pista. Salirte del asfalto te frena."); marcador(); pintar(); api.aviso("Tocá para largar");
@@ -389,7 +394,7 @@ const MESAS = [
   {fondo:"#18181b", pared:"#ff3ea5", paleta:"#35e0ff", bochas:["#ff3ea5","#22c55e","#2563eb"], icono:["📱","🔋","🎧"]}];
 function pinball(campo){
   const W = 300, H = 400, [c, g] = lienzo(campo, W, H), m = MESAS[api.tema()] || MESAS[0], nv = api.nivel();
-  const R = 8, LARGO = [59,54,48][nv], GRAV = [.11,.14,.17][nv];
+  const R = 8, LARGO = api.n([60,54,48]), GRAV = api.n([.105,.14,.17]), META = api.t([500,800,1200,1600,2000,2500,3000,3600,4300,5000]); api.meta(`llegá a ${META} puntos con 3 bolas`);
   const paredes = [[10,305,10,90], [10,90,30,45], [30,45,75,16], [75,16,225,16], [225,16,270,45], [270,45,290,90], [290,90,290,305],
     [10,305,82,352], [290,305,218,352]];
   const bochas = [{x:95,y:105,r:21}, {x:205,y:105,r:21}, {x:150,y:172,r:23}].map((b, i) => ({...b, c:m.bochas[i], i:m.icono[i], luz:0}));
@@ -448,6 +453,7 @@ function pinball(campo){
   ["◀ Paleta","Paleta ▶"].forEach((t, i) => { const b = nodo("button", "b", t); b.type = "button"; b.style.cssText = "width:45%;height:60px;font-size:1rem;touch-action:none"; b.onpointerdown = e => { e.preventDefault(); b.releasePointerCapture?.(e.pointerId); apretar(e.pointerId, i); }; botones.append(b); });
   campo.append(botones);
   api.every(16, () => { if (fin) return; for (let k = 0; k < 4; k++) paso();
+    if (!fin && n >= META) { fin = true; api.aviso(`¡Meta cumplida! ${n} puntos`); api.fin(true); }
     // si la bola queda trabada, un empujoncito
     if (bola && Math.hypot(bola.vx, bola.vy) < .25) { if (++quieta > 60) { bola.vy -= 4; bola.vx += bola.x < 150 ? 2 : -2; quieta = 0; } } else quieta = 0;
     pintar(); });
@@ -486,9 +492,8 @@ function repartir_tubos(colores){
   return repartir_tubos(colores - 1);
 }
 function tubos(campo){
-  const tipo = api.tema(), nv = api.nivel(), clave_ = `pj_tubos_${tipo}_${nv}`;
-  let nivel = leer(clave_, 1);
-  const colores = Math.min([3,6,8][nv] + Math.floor((nivel - 1) / 3), [6,8,10][nv]);
+  const tipo = api.tema();
+  const nivel = api.etapa(), colores = api.t([3,3,4,5,5,6,7,8,9,10]); api.meta(`ordená ${colores} colores`);
   let t = repartir_tubos(colores), sel = null, fin = false, historia = [], deshacer = 5, extra = 1;
   // en misterio solo se ve lo que ya estuvo arriba
   const visto = tipo == 1 ? t.map(x => x.map((_, i) => i == x.length - 1)) : null;
@@ -520,7 +525,7 @@ function tubos(campo){
     if (!a.length || b.length >= 4 || (b.length && tope_tubo(b) != tope_tubo(a))) { sel = t[i].length ? i : null; return pintar(); }
     historia.push(t.map(x => x.slice())); volcar(a, b); sel = null; api.aviso("");
     pintar();
-    if (ordenado(t)) { fin = true; guardar(clave_, nivel + 1); api.aviso(`¡Nivel ${nivel} completado! 🎉 Tocá «Jugar de nuevo» para el siguiente`); api.fin(); }
+    if (ordenado(t)) { fin = true; api.aviso("¡Ordenado! 🎉"); api.fin(true); }
     else if (!extra && !resolver(t, 4000) && !t.some((x, p) => t.some((y, q) => p != q && puedeVolcar(x, y)))) api.aviso("Sin movimientos: probá Deshacer");
   };
   campo.append(caja_, acc); ayuda(campo, "Tocá un tubo y después otro para pasar el color. Juntá cada color en un solo tubo."); pintar();
@@ -566,6 +571,7 @@ ${gato ? '<path d="M110 138L68 130M110 148L70 154M190 138L232 130M190 148L230 15
     const bien = Math.round(CUIDADOS.reduce((s, [k]) => s + e[k], 0) / CUIDADOS.length);
     api.puntos(0, `Bienestar: ${bien}%`);
   };
+  const feliz_ = () => { if (!CUIDADOS.every(([c]) => e[c] > META)) return; api.aviso(`¡${e.nombre || (gato ? "Tu gatito" : "Tu perrito")} está feliz y bien cuidado! 💖`); api.fin(true); for (const [c] of CUIDADOS) e[c] = 45; salvar(); };
   const hacer = (k, msg, consejo) => {
     if (dormido && k != "energia") { dormido = false; }
     if (k == "energia") { dormido = !dormido; gesto = ""; burbujas = []; api.aviso(dormido ? "Shhh… está durmiendo" : "¡Se despertó!"); return pintar(); }
@@ -574,7 +580,7 @@ ${gato ? '<path d="M110 138L68 130M110 148L70 154M190 138L232 130M190 148L230 15
     if (k == "limpio") burbujas = Array.from({length:14}, () => [85 + azar(130), 70 + azar(180), 5 + azar(11)]);
     if (k == "alegria") e.energia = Math.max(20, e.energia - 8);
     api.aviso(msg + " " + consejo); salvar(); pintar();
-    if (CUIDADOS.every(([c]) => e[c] > 90)) { api.aviso(`¡${e.nombre || (gato ? "Tu gatito" : "Tu perrito")} está feliz y bien cuidado! 💖`); api.fin(); }
+    feliz_();
   };
   const consejos = gato
     ? {comida:"Los gatos necesitan alimento para gatos.", agua:"Siempre con agua fresca.", limpio:"Se limpian solos: bañalos solo si hace falta.", alegria:"Jugar todos los días les hace bien."}
@@ -584,10 +590,10 @@ ${gato ? '<path d="M110 138L68 130M110 148L70 154M190 138L232 130M190 148L230 15
     if (tGesto && !--tGesto) { gesto = ""; burbujas = []; pintar(); }
   });
   api.every(2000, () => {
-    for (const [k] of CUIDADOS) e[k] = Math.max(20, Math.min(100, e[k] + (k == "energia" ? (dormido ? 9 : -.5) : -.8)));
+    for (const [k] of CUIDADOS) e[k] = Math.max(20, Math.min(100, e[k] + (k == "energia" ? (dormido ? 9 : -.5) : -api.n([.6,1.4,2.4]))));
     salvar(); pintar();
   });
-  campo.append(nombre, escena, barras, acc); ayuda(campo, "Cuidala para que las barras estén en verde. Se guarda en este equipo."); pintar();
+  campo.append(nombre, escena, barras, acc); ayuda(campo, "Cuidala para que las barras estén en verde. Se guarda en este equipo."); const META = api.t([68,71,74,76,78,80,82,84,86,88]); api.meta(`subí todas las barras a más de ${META}%`); pintar();
 }
 
 // pinturería: preparar el color que pide el cliente, o pintarle la casa
@@ -615,7 +621,7 @@ function pintureria(campo){
   return api.tema() == 1 ? pintarCasa(campo) : mostrador(campo);
 }
 function mostrador(campo){
-  const nv = api.nivel(), TOTAL = 6;
+  const nv = api.nivel(), TOTAL = api.t([2,3,3,4,4,5,5,6,6,6]); api.meta(`atendé ${TOTAL} clientes`);
   let pedidos = mezclar(RECETAS_COLOR[nv].slice()), n = 0, caja$ = 0, gotas = [0,0,0,0,0], intento = 0, fin = false, ver = nv == 0, ambiente = "";
   const pedido = nodo("div"), vista = nodo("div"), pote = nodo("div"), acc = nodo("div", "acciones"), receta = nodo("p");
   pote.style.cssText = "display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0";
@@ -646,13 +652,13 @@ function mostrador(campo){
       if (!p) return api.aviso("El balde está vacío: agregá pintura");
       if (p < 100) { intento++; if (intento >= 3) { ver = true; pintar(); } return api.aviso(p >= 75 ? `Casi (${p}%). Ajustá las gotas.` : `Ese no es el color (${p}%). Probá de nuevo.`); }
       caja$ += Math.max(1000, (ver && nv ? 2000 : 5000) - intento * 1000);
-      if (++n >= TOTAL) { n = TOTAL - 1; fin = true; pintar(); api.aviso(`¡Cerraste la caja con $${caja$.toLocaleString("es-AR")}! 🎉`); return api.fin(); }
+      if (++n >= TOTAL) { n = TOTAL - 1; fin = true; pintar(); api.aviso(`¡Cerraste la caja con $${caja$.toLocaleString("es-AR")}! 🎉`); return api.fin(true); }
       nuevo(); api.aviso("¡Perfecto! El cliente se fue contento 👏");
     }));
   campo.append(pedido, vista, pote, receta, acc); ayuda(campo, "Tocá los colores para echar gotas en el balde. Importa la proporción."); nuevo();
 }
 function pintarCasa(campo){
-  const nv = api.nivel(), partes = ["Paredes","Techo","Puerta","Ventanas","Reja","Cielo del porche"].slice(0, [3,4,6][nv]);
+  const nv = api.nivel(), partes = ["Paredes","Techo","Puerta","Ventanas","Reja","Cielo del porche"].slice(0, api.t([2,3,3,4,4,5,5,6,6,6])); api.meta(`pintá ${partes.length} partes como pide la clienta`);
   const COLORES = [["Blanco","#f4f4ef"],["Crema","#f8e7a6"],["Naranja","#f07d1a"],["Rojo","#d9232e"],["Rosa","#f08a92"],["Violeta","#7a3fa0"],["Azul","#2456c0"],["Celeste","#8fb6e8"],["Verde","#3f9b46"],["Marrón","#8a4f25"],["Gris","#8a8a8d"],["Negro","#26262b"]];
   const quiere = mezclar(COLORES.slice()).slice(0, partes.length), puesto = partes.map(() => null);
   let color = 0, fin = false, visible = true;
@@ -679,9 +685,9 @@ ${f(4, "#9aa3b2", [8,24,40,246,262,278].map(x => `<rect x="${x}" y="168" width="
     const mal = partes.filter((p, i) => puesto[i] == null || COLORES[puesto[i]][0] != quiere[i][0]);
     visible = true;
     if (mal.length) { pintar(); return api.aviso("Revisá: " + mal.join(", ").toLowerCase()); }
-    fin = true; pintar(); api.aviso("¡Quedó hermosa! La clienta está feliz 🏡🎉"); api.fin();
+    fin = true; pintar(); api.aviso("¡Quedó hermosa! La clienta está feliz 🏡🎉"); api.fin(true);
   }));
-  campo.append(plano, lista, paleta, acc); ayuda(campo, nv == 2 ? "Memorizá el pedido: en unos segundos se oculta." : "Elegí un color y tocá la parte de la casa.");
-  if (nv == 2) api.after(8000, () => { visible = false; pintar(); });
+  campo.append(plano, lista, paleta, acc); ayuda(campo, api.etapa() >= 8 ? "Memorizá el pedido: en unos segundos se oculta." : "Elegí un color y tocá la parte de la casa.");
+  if (api.etapa() >= 8) api.after(api.t([0,0,0,0,0,0,0,9000,7500,6000]), () => { visible = false; pintar(); });
   pintar();
 }

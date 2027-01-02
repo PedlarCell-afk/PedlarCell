@@ -283,8 +283,9 @@ function gemas(campo){
   const L = via.at(-1).s;
   const en = s => { if (s <= 0) return {x:via[0].x - s, y:via[0].y}; let a = 0, b = via.length - 1; while (a < b) { const m = (a + b) >> 1; if (via[m].s < s) a = m + 1; else b = m; } return via[a]; };
   const GEMA = [["#e3394b","punto"], ["#2a8cf0","triangulo"], ["#27b357","rombo"], ["#f0b31c","penta"], ["#a457e0","cuadro"]];
-  const colores = [3,4,5][nv], TIRO = {x:180, y:505}, clave_ = "pj_gemas_" + nv;
-  let nivel = leer(clave_, 1), vidas = 3, puntos = 0, cadena = [], quedan, actual_, proxima, tiros = [], textos = [], mira = null, combo = 1, pausa = false, fin = false, llenando = true, hundiendo = false, antes_ = null, raf = 0;
+  const colores = api.t([3,3,3,4,4,4,4,5,5,5]), TIRO = {x:180, y:505};
+  api.meta("eliminá toda la cadena");
+  let nivel = api.etapa(), vidas = 3, puntos = 0, cadena = [], quedan, actual_, proxima, tiros = [], textos = [], mira = null, combo = 1, pausa = false, fin = false, llenando = true, hundiendo = false, antes_ = null, raf = 0;
   limpiar.push(() => cancelAnimationFrame(raf));
   const elegirColor = () => { const hay = [...new Set(cadena.map(b => b.color))]; return hay.length ? hay[azar(hay.length)] : azar(colores); };
   const nueva = () => { const u = cadena.at(-1), a = u && azar(100) < 45 ? u.color : azar(colores); return {color:a, bomba:azar(100) < 4, s:0}; };
@@ -318,7 +319,7 @@ function gemas(campo){
     if (fin || pausa) return;
     if (quedan > 0 && !hundiendo && (!cadena.length || cadena.at(-1).s >= D)) { const b = nueva(); b.s = cadena.length ? cadena.at(-1).s - D : 0; cadena.push(b); quedan--; }
     if (llenando && cadena.length && cadena[0].s > L*.32) llenando = false;
-    const v = hundiendo ? 700 : llenando ? 150 : ([9,12,15][nv] + Math.min(10, nivel - 1)*.8);
+    const v = hundiendo ? 700 : llenando ? 150 : api.n([9,14,21]);
     if (cadena.length) { cadena.at(-1).s += v*dt; empujar(); }
     // si a los dos lados del hueco hay el mismo color, la parte de adelante vuelve
     for (let i = cadena.length - 2; i >= 0 && !hundiendo; i--) {
@@ -338,7 +339,7 @@ function gemas(campo){
     tiros = tiros.filter(t => !t.usado && t.x > -20 && t.x < W + 20 && t.y > -20 && t.y < H + 20);
     if (hundiendo) { cadena = cadena.filter(b => b.s < L); if (!cadena.length) { if (--vidas <= 0) { fin = true; api.aviso(`La cadena llegó a la puerta. Hiciste ${puntos} puntos`); api.fin(); } else { armar(); api.aviso(`¡Cuidado! Te quedan ${vidas} vidas`); } } return; }
     if (cadena.length && cadena[0].s >= L) { hundiendo = true; tiros = []; return; }
-    if (!quedan && !cadena.length) { puntos += 500; api.puntos(puntos); nivel++; guardar(clave_, nivel); armar(); api.aviso(`¡Nivel completado! +500. Vamos al ${nivel}`); api.fin(); }
+    if (!quedan && !cadena.length) { puntos += 500; api.puntos(puntos); fin = true; api.aviso("¡Cadena eliminada! +500"); api.fin(true); }
   }
   const circulo = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const poligono = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };

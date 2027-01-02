@@ -44,6 +44,9 @@ canvas{display:block;margin:0 auto;background:#16161d;border-radius:14px;touch-a
 .acciones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;min-height:46px}
 dialog{margin:auto;width:min(92vw,400px);background:#16161d;color:inherit;border:1px solid #2c2c37;border-radius:16px;padding:16px}dialog::backdrop{background:#000b}
 dialog h2{font-size:1.1rem;margin-bottom:10px}textarea{width:100%;background:#0b0b0f;color:inherit;border:1px solid #2c2c37;border-radius:10px;padding:10px;font:inherit;user-select:text;-webkit-user-select:text;resize:vertical}
+ .etapas{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:420px;margin:0 auto 6px}.etapas button{background:#16161d;color:#cfcfda;border:1px solid #2c2c37;border-radius:8px;padding:7px 0;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}.etapas button.hecha{border-color:#22a04f;color:#7dff9e}.etapas button.sel{background:#facc15;border-color:#facc15;color:#111}.etapas button:disabled{opacity:.45;cursor:default;font-size:.65rem}
+.meta{text-align:center;font-size:.85rem;color:#facc15;margin:0 0 8px}
+#pase{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:80;width:min(92vw,360px);background:#14141cf2;border:2px solid #facc15;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;text-align:center;box-shadow:0 12px 30px #000c}#pase[hidden]{display:none}#pase b{font-size:1.15rem;color:#fff}#pase span{font-size:.85rem;color:#b9b9c6}
 .niveles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}.niveles button{background:#16161d;border:1px solid #2c2c37;border-radius:999px;padding:7px 14px;font-size:.8rem;font-weight:700}.niveles button.sel{outline:0;background:#facc15;border-color:#facc15;color:#000}
 #sugerir{white-space:nowrap;font-size:.85rem;padding:9px 11px;margin-left:auto}#volver{white-space:nowrap}
 .tablero{display:grid;border:3px solid #78501e;border-radius:6px;overflow:hidden}
@@ -69,6 +72,7 @@ body.lleno #escala .ayuda{display:none}body.lleno #otra{padding:8px 14px}
 </head>
 <body>
 <main>
+<div id="pase" role="status" hidden></div>
 <header><a class="b" id="volver" href="./">← Volver</a><h1 id="titulo">Juegos</h1><button type="button" id="compartir" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button><div class="voto" id="voto" hidden><button type="button" class="b" data-voto="si" aria-label="Me gusta" title="Me gusta">👍</button><button type="button" class="b" data-voto="no" aria-label="No me gusta" title="No me gusta">👎</button></div><button type="button" class="b r" id="sugerir">💡 Sugerir juegos</button></header>
 <dialog id="caja"><form id="sForm"><h2>Sugerir un juego</h2><textarea id="sTexto" rows="4" maxlength="500" required placeholder="¿Qué juego te gustaría que agreguemos?" aria-label="Tu sugerencia"></textarea><p class="aviso" id="sMsg" role="status"></p><div class="acciones"><button type="button" class="b" id="sCerrar">Cerrar</button><button class="b r" id="sEnviar">Enviar</button></div></form></dialog>
 <p class="aviso" id="cMsg" role="status"></p>
@@ -108,21 +112,51 @@ const NIVELES = {viborita:{n:DIF}, bloques:{n:DIF}, "2048":{n:["5×5 Fácil","4�
   tubos:{n:DIF, d:0, t:["Líquidos","Misterio","Bolitas"]}, mascota:{t:["Perrito","Gatito"]}, pintureria:{n:DIF, d:0, t:["Mostrador","Pintá la casa"]}, gemas:{n:DIF, d:0}};
 const elegido = (tipo, def) => { try { const v = localStorage.getItem(`pj_${tipo}_${actual}`); return v == null ? def : Number(v); } catch { return def; } };
 const porDefecto = () => NIVELES[actual]?.d ?? 1;
-const claveRecord = () => actual + (api.nivel() != porDefecto() ? "_n" + api.nivel() : "") + (api.tema() ? "_t" + api.tema() : "");
+// 10 niveles por juego: el avance queda guardado en este equipo
+const SIN_ETAPAS = ["colorear","neon"];
+const conEtapas = () => !!actual && !SIN_ETAPAS.includes(actual) && !(actual == "cocina" && elegido("nivel", 0) != 1);
+const guardada = (k, d) => { try { return Math.max(1, Math.min(10, Number(localStorage.getItem(k)) || d)); } catch { return d; } };
+function previa(){ // quien ya había avanzado en tubos o gemas no arranca de cero
+  let m = 1; try { const re = actual == "tubos" ? /^pj_tubos_\d_\d$/ : actual == "gemas" ? /^pj_gemas_\d$/ : null; for (const k in localStorage) if (re?.test(k)) m = Math.max(m, Number(JSON.parse(localStorage[k])) || 1); } catch {} return Math.min(10, m); }
+const maxEtapa = () => guardada("pj_etmax_" + actual, previa());
+let etapa = 1, terminada = false;
+const claveRecord = () => actual + (!conEtapas() && api.nivel() != porDefecto() ? "_n" + api.nivel() : "") + (api.tema() ? "_t" + api.tema() : "");
+function pintarEtapas(caja_){
+  const max = maxEtapa(), f = nodo("div", "etapas");
+  for (let i = 1; i <= 10; i++) { const b = nodo("button", i == etapa ? "sel" : i < max ? "hecha" : "", i > max ? "🔒" : i); b.type = "button"; b.disabled = i > max;
+    b.setAttribute("aria-label", "Nivel " + i); b.onclick = () => { try { localStorage.setItem("pj_et_" + actual, i); } catch {} mostrar(); }; f.append(b); }
+  const m = nodo("p", "meta", `Nivel ${etapa} de 10`); m.id = "meta"; caja_.append(f, m);
+}
+function pase(gano){
+  const p = $("pase"); if (!p || !conEtapas() || terminada) return; terminada = true;
+  const ultimo = etapa == 10, n = etapa;
+  if (gano) try { const sig = Math.min(10, n + 1); localStorage.setItem("pj_et_" + actual, ultimo ? 10 : sig); if (sig > maxEtapa()) localStorage.setItem("pj_etmax_" + actual, sig); } catch {}
+  p.innerHTML = `<b>${!gano ? "Esta vez no salió 💪" : ultimo ? "🏆 ¡Completaste los 10 niveles!" : `⭐ ¡Nivel ${n} superado!`}</b><span></span>`;
+  const btn = nodo("button", "b r", !gano ? `↻ Reintentar nivel ${n}` : ultimo ? "Volver a jugar desde el 1" : `Seguir al nivel ${n + 1} →`); btn.type = "button";
+  btn.onclick = () => { if (gano && ultimo) try { localStorage.setItem("pj_et_" + actual, 1); } catch {} mostrar(); };
+  p.append(btn); p.hidden = false;
+  if (gano && !ultimo) { let s = 4; const t = p.querySelector("span"); const cuenta = () => { t.textContent = `Empieza solo en ${s}…`; if (!s--) mostrar(); else api.after(1000, cuenta); }; cuenta(); }
+}
 function pintarOpciones(){
-  const o = NIVELES[actual], caja_ = $("opciones"); caja_.innerHTML = "";
-  if (!o) return;
-  for (const [tipo, lista, val] of [["tema", o.t, api.tema()], ["nivel", o.n, api.nivel()]]) {
+  const o = NIVELES[actual] || {}, caja_ = $("opciones"); caja_.innerHTML = "";
+  for (const [tipo, lista, val] of [["tema", o.t, api.tema()], ["nivel", actual == "cocina" ? o.n : null, api.nivel()]]) {
     if (!lista) continue;
     const f = nodo("div", "niveles");
     lista.forEach((t, i) => { const b = nodo("button", i == val ? "sel" : "", t); b.type = "button"; b.setAttribute("aria-pressed", i == val);
       b.onclick = () => { try { localStorage.setItem(`pj_${tipo}_${actual}`, i); } catch {} mostrar(); }; f.append(b); });
     caja_.append(f);
   }
+  if (conEtapas()) pintarEtapas(caja_);
 }
 // utilidades de cada juego: todo lo que arranca se apaga al salir
 const api = {
-  nivel(){ return elegido("nivel", porDefecto()); },
+  nivel(){ return actual == "cocina" || !conEtapas() ? elegido("nivel", porDefecto()) : etapa <= 3 ? 0 : etapa <= 7 ? 1 : 2; },
+  etapa(){ return etapa; },
+  // un número que sube de a poco del nivel 1 al 10, pasando por [fácil, medio, difícil]
+  n([a, b, c]){ const x = (etapa - 1) / 4.5; return x <= 1 ? a + (b - a) * x : b + (c - b) * (x - 1); },
+  r(v){ return Math.round(this.n(v)); },
+  t(lista){ return lista[etapa - 1]; },
+  meta(t){ const m = $("meta"); if (m) m.textContent = `Nivel ${etapa} de 10 · ${t}`; },
   tema(){ return elegido("tema", 0); },
   every(ms, f){ const t = setInterval(f, ms); limpiar.push(() => clearInterval(t)); return t; },
   after(ms, f){ const t = setTimeout(f, ms); limpiar.push(() => clearTimeout(t)); },
@@ -136,7 +170,7 @@ const api = {
   },
   aviso(t){ $("aviso").textContent = t; },
   // terminó la partida: los dedos laten para invitar a votar
-  fin(){ const v = $("voto"); if (v.querySelector(":disabled")) return; v.classList.remove("pide"); void v.offsetWidth; v.classList.add("pide"); }
+  fin(gano){ pase(!!gano); const v = $("voto"); if (v.querySelector(":disabled")) return; v.classList.remove("pide"); void v.offsetWidth; v.classList.add("pide"); }
 };
 // deslizar el dedo o usar las flechas
 function direcciones(el, f){
@@ -174,12 +208,14 @@ function viborita(campo){
     d = prox; const x = v[0][0] + d[0], y = v[0][1] + d[1];
     const come = x == comida[0] && y == comida[1];
     if (x < 0 || y < 0 || x >= W || y >= H || v.slice(0, come ? v.length : -1).some(s => s[0] == x && s[1] == y)) { fin = true; api.fin(); return api.aviso("¡Chocaste!"); }
+    
     v.unshift([x, y]);
     if (come) { api.puntos(n += 10); nueva(); } else v.pop();
     pintar();
+    if (n >= META * 10) { fin = true; api.aviso("¡Meta cumplida! 📱"); api.fin(true); }
   };
   direcciones(c, girar); botonera(campo, [["izq","◀"],["arr","▲"],["aba","▼"],["der","▶"]], girar);
-  nueva(); pintar(); api.puntos(0); api.every([240,170,115][api.nivel()], paso); api.aviso("Tocá una flecha para empezar");
+  nueva(); pintar(); api.puntos(0); api.every(api.r([240,170,115]), paso); const META = 3 + api.etapa(); api.meta(`comé ${META} celulares`); api.aviso("Tocá una flecha para empezar");
 }
 
 function bloques(campo){
@@ -198,6 +234,7 @@ function bloques(campo){
     let k = 0;
     for (let y = H - 1; y >= 0; y--) if (m[y].every(Boolean)) { m.splice(y, 1); m.unshift(Array(W).fill(null)); y++; k++; }
     if (k) { lineas += k; api.puntos(n += [0,100,250,450,700][k]); }
+    if (lineas >= 2 + api.etapa()) { fin = true; api.aviso("¡Meta cumplida!"); return api.fin(true); }
     sale();
   };
   const mover = d => {
@@ -209,12 +246,12 @@ function bloques(campo){
     pintar();
   };
   direcciones(c, mover); botonera(campo, [["izq","◀"],["arr","⟳"],["aba","▼"],["der","▶"]], mover);
-  sale(); pintar(); api.puntos(0);
-  api.every(100, () => { if (!fin && ++cuenta >= Math.max(2, [10,7,4][api.nivel()] - (lineas / 5 | 0))) { cuenta = 0; mover("aba"); } });
+  sale(); pintar(); api.puntos(0); api.meta(`completá ${2 + api.etapa()} líneas`);
+  api.every(100, () => { if (!fin && ++cuenta >= Math.max(2, api.r([11,7,4]) - (lineas / 5 | 0))) { cuenta = 0; mover("aba"); } });
 }
 
 function sopa(campo){
-  const nv = api.nivel(), N = [8,10,12][nv], cant = [5,7,9][nv], DIRS = [[[1,0],[0,1]], [[1,0],[0,1],[1,1]], [[1,0],[0,1],[1,1],[-1,0],[0,-1],[-1,-1],[1,-1]]][nv], TODAS = ["FUNDA","CABLE","VIDRIO","CARGADOR","CELULAR","BATERIA","PARLANTE","CHIP","CAMARA","MEMORIA","PANTALLA","SOPORTE","ADAPTADOR"];
+  const nv = api.nivel(), N = api.r([8,10,12]), cant = api.r([4,7,9]), DIRS = [[[1,0],[0,1]], [[1,0],[0,1],[1,1]], [[1,0],[0,1],[1,1],[-1,0],[0,-1],[-1,-1],[1,-1]]][nv], TODAS = ["FUNDA","CABLE","VIDRIO","CARGADOR","CELULAR","BATERIA","PARLANTE","CHIP","CAMARA","MEMORIA","PANTALLA","SOPORTE","ADAPTADOR"];
   let m, puestas;
   do {
     m = Array.from({length:N}, () => Array(N).fill("")); puestas = [];
@@ -237,7 +274,7 @@ function sopa(campo){
     if (!w) return;
     tira.forEach(e => e.style.background = COL[halladas.size % 6]); halladas.add(w); pintarLista();
     api.puntos(0, `Encontradas: ${halladas.size} de ${puestas.length}`);
-    if (halladas.size == puestas.length) { api.aviso("¡Completaste la sopa! 🎉"); api.fin(); }
+    if (halladas.size == puestas.length) { api.aviso("¡Completaste la sopa! 🎉"); api.fin(true); }
   };
   // se puede arrastrar el dedo, o tocar la primera letra y después la última
   const en = e => document.elementFromPoint(e.clientX, e.clientY)?.closest(".c");
@@ -246,14 +283,14 @@ function sopa(campo){
     if (abajo && abajo != c) { elegir(abajo, c); inicio?.classList.remove("sel"); inicio = null; }
     else if (!inicio) { inicio = c; c.classList.add("sel"); }
     else { elegir(inicio, c); inicio.classList.remove("sel"); inicio = null; } abajo = null; });
-  campo.append(g, lista); pintarLista(); api.puntos(0, `Encontradas: 0 de ${puestas.length}`);
+  campo.append(g, lista); pintarLista(); api.meta(`encontrá las ${puestas.length} palabras`); api.puntos(0, `Encontradas: 0 de ${puestas.length}`);
   campo.append(nodo("p", "ayuda", "Arrastrá sobre la palabra, o tocá la primera y la última letra."));
 }
 
 function iguales(clase){ return campo => {
   const W = 7, H = 8, g = nodo("div", "grid"); g.style.gridTemplateColumns = `repeat(${W},1fr)`;
-  const colores = [5,6,6][api.nivel()];
-  let m = [], n = 0, jugadas = [35,25,18][api.nivel()], ocupado = false, sel = null, abajo = null;
+  const colores = api.r([5,6,6]), META = 500 + api.etapa() * 250;
+  let m = [], n = 0, jugadas = api.r([30,25,18]), ocupado = false, sel = null, abajo = null;
   const grupos = () => { const s = new Set();
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = m[y*W+x]; if (v == null) continue;
       if (x < W-2 && m[y*W+x+1] === v && m[y*W+x+2] === v) [0,1,2].forEach(k => s.add(y*W+x+k));
@@ -266,7 +303,7 @@ function iguales(clase){ return campo => {
   const marcador = () => { api.puntos(n); $("puntos").textContent += ` · Jugadas: ${jugadas}`; };
   const cascada = vez => {
     const s = grupos();
-    if (!s.length) { ocupado = false; if (!jugadas) { api.aviso("¡Se terminaron las jugadas!"); api.fin(); } else { api.aviso(""); if (!hayJugada()) { llenar(); pintar(); api.aviso("Sin jugadas: mezclamos"); } } return; }
+    if (!s.length) { ocupado = false; if (n >= META) { jugadas = 0; api.aviso("¡Meta cumplida!"); api.fin(true); } else if (!jugadas) { api.aviso("¡Se terminaron las jugadas!"); api.fin(); } else { api.aviso(""); if (!hayJugada()) { llenar(); pintar(); api.aviso("Sin jugadas: mezclamos"); } } return; }
     n += s.length * 10 * vez; marcador(); if (vez > 1) api.aviso("¡COMBO x" + vez + "!");
     s.forEach(i => celdas[i].style.background = "#fff");
     api.after(220, () => {
@@ -292,7 +329,7 @@ function iguales(clase){ return campo => {
     if (a != b) return cambiar(a, b);
     if (!prev || !cambiar(+prev.dataset.i, a)) { sel = c; c.classList.add("sel"); } });
   campo.append(g, nodo("p", "ayuda", "Juntá 3 o más iguales. Deslizá una ficha o tocá dos vecinas."));
-  llenar(); pintar(); marcador();
+  llenar(); pintar(); marcador(); api.meta(`llegá a ${META} puntos`);
 }; }
 
 function encaje(campo){
@@ -301,7 +338,7 @@ function encaje(campo){
   if (api.nivel() == 2) F.push([[0,0],[1,0],[2,0],[3,0],[4,0]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]], [[1,0],[0,1],[1,1],[2,1],[1,2]], [[0,0],[0,1],[0,2],[1,2],[2,2]]);
   const m = Array(N*N).fill(null), g = nodo("div", "grid"), abajo = nodo("div", "piezas");
   g.style.gridTemplateColumns = `repeat(${N},1fr)`;
-  let piezas = [], sel = 0, n = 0;
+  let piezas = [], sel = 0, n = 0, lineas = 0;
   const entra = (p, x, y) => p.f.every(([i,j]) => x+i < N && y+j < N && m[(y+j)*N+x+i] == null);
   const cabe = p => m.some((_, k) => entra(p, k % N, k / N | 0));
   const celdas = m.map((_, k) => { const e = nodo("button", "c"); e.style.border = 0; e.onclick = () => poner(k % N, k / N | 0); g.append(e); return e; });
@@ -322,13 +359,14 @@ function encaje(campo){
     p.f.forEach(([i,j]) => m[(o[1]+j)*N+o[0]+i] = p.c); piezas.splice(sel, 1); sel = 0; n += p.f.length;
     const filas = [...Array(N).keys()].filter(j => [...Array(N).keys()].every(i => m[j*N+i])), cols = [...Array(N).keys()].filter(i => [...Array(N).keys()].every(j => m[j*N+i]));
     filas.forEach(j => { for (let i = 0; i < N; i++) m[j*N+i] = null; }); cols.forEach(i => { for (let j = 0; j < N; j++) m[j*N+i] = null; });
-    const l = filas.length + cols.length; if (l) n += l * l * 100;
+    const l = filas.length + cols.length; if (l) n += l * l * 100; lineas += l;
+    if (lineas >= api.etapa()) { piezas = []; api.puntos(n); pintar(); api.aviso("¡Meta cumplida!"); return api.fin(true); }
     if (!piezas.length) repartir();
     const libre = piezas.findIndex(cabe); if (libre >= 0 && !cabe(piezas[sel])) sel = libre;
     if (libre < 0) api.fin(); api.puntos(n); api.aviso(libre < 0 ? "¡No hay más lugar!" : l ? "¡Línea completa!" : ""); pintar();
   };
   campo.append(g, abajo, nodo("p", "ayuda", "Elegí una pieza y tocá el tablero. Completá filas o columnas."));
-  repartir(); pintar(); api.puntos(0);
+  repartir(); pintar(); api.puntos(0); api.meta(`completá ${api.etapa()} ${api.etapa() > 1 ? "líneas o columnas" : "línea o columna"}`);
 }
 
 function penales(campo){
@@ -342,19 +380,19 @@ function penales(campo){
     if (y > 260) return api.aviso("Tocá el arco para patear");
     ocupado = true; tiros++;
     // en difícil el arquero muchas veces adivina el lado
-    const lado = api.nivel() == 2 && Math.random() < .5 ? [20,35,50,65,80].reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a) : [20,35,50,65,80][azar(5)], alto = [85,150][azar(2)];
+    const lado = Math.random() < api.t([0,0,0,0,0,.1,.2,.3,.4,.5]) ? [20,35,50,65,80].reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a) : [20,35,50,65,80][azar(5)], alto = [85,150][azar(2)];
     pelota.style.left = x + "%"; pelota.style.top = y + "px"; pelota.style.transform = "translate(-50%,-50%) scale(.75) rotate(540deg)";
     arquero.style.left = lado + "%"; arquero.style.top = alto + "px"; arquero.style.transform = `translate(-50%,-50%) rotate(${(lado-50)*1.6}deg)`;
-    const afuera = x < 9 || x > 91 || y < 45 || y > 200, ataja = Math.abs(x - lado) < [8,13,16][api.nivel()] && Math.abs(y - alto) < [45,55,75][api.nivel()];
+    const afuera = x < 9 || x > 91 || y < 45 || y > 200, ataja = Math.abs(x - lado) < api.n([7,13,16]) && Math.abs(y - alto) < api.n([40,55,75]);
     api.after(450, () => {
       if (!afuera && !ataja) goles++;
       api.aviso(afuera ? "¡Afuera!" : ataja ? "¡Atajó el arquero!" : "¡GOOOL! 🎉"); marcador();
-      api.after(1100, () => { pelota.style.cssText = ""; arquero.style.cssText = ""; ocupado = false; if (tiros >= 5) api.fin();
+      api.after(1100, () => { pelota.style.cssText = ""; arquero.style.cssText = ""; ocupado = false; if (tiros >= 5) api.fin(goles >= META);
         api.aviso(tiros >= 5 ? `Terminaste: ${goles} de 5` : ""); });
     });
   });
   campo.append(c, nodo("p", "ayuda", "Tocá el arco donde querés patear. Son 5 penales."));
-  marcador();
+  const META = api.t([1,2,2,2,3,3,3,4,4,5]); marcador(); api.meta(`hacé ${META} ${META > 1 ? "goles" : "gol"} de 5`);
 }
 
 function truco(campo){
@@ -365,12 +403,12 @@ function truco(campo){
   const carta = (c, clase = "") => c ? `<button class="carta ${clase}" data-c="${c.p}-${c.n}">${c.n}<span>${PALOS[c.p][1]}</span><small>${PALOS[c.p][0]}</small></button>` : '<div class="carta vacia"></div>';
   const mesa = nodo("div", "mesa", '<div class="mano" id="tc"></div><div class="mano" id="tm"></div><div class="mano" id="tj"></div>'), acc = nodo("div", "acciones"), dice = nodo("p", "aviso"), voz = nodo("p", "ayuda");
   campo.append(mesa, dice, acc, voz);
-  const META = [9,15,30][api.nivel()];
+  const META = api.t([6,6,9,9,12,12,15,15,24,30]); api.meta(`ganá el partido a ${META}`);
   voz.textContent = "A " + META + " tantos, sin flor. Gana la mano quien se lleva 2 de 3.";
   let yo = 0, pc = 0, mano = 1, H, idH = 0;
   const marcador = () => api.puntos(0, `Vos ${yo} · Compu ${pc}`);
   const espera = (ms, f) => { const id = idH; api.after(ms, () => { if (id == idH) f(); }); };
-  const sumar = (quien, k) => { quien ? pc += k : yo += k; marcador(); if (yo >= META || pc >= META) { H.fin = true; dice.textContent = yo >= META ? "¡Ganaste el partido! 🏆" : "Ganó la compu"; acc.innerHTML = ""; api.fin(); return true; } return false; };
+  const sumar = (quien, k) => { quien ? pc += k : yo += k; marcador(); if (yo >= META || pc >= META) { H.fin = true; dice.textContent = yo >= META ? "¡Ganaste el partido! 🏆" : "Ganó la compu"; acc.innerHTML = ""; api.fin(yo >= META); return true; } return false; };
   const repartir = () => {
     idH++; mano = 1 - mano;
     const mazo = []; for (let p = 0; p < 4; p++) for (const n of [1,2,3,4,5,6,7,10,11,12]) mazo.push({p, n});
@@ -465,9 +503,9 @@ function truco(campo){
 function ciudad(campo){
   const T = 40, W = 21, H = 21, [c, g] = lienzo(campo, 360, 440);
   const calle = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (x % 4 == 0 || y % 4 == 0);
-  let auto = {x:0, y:0}, d = null, prox = null, dest, n = 0, t = [90,60,40][api.nivel()], fin = false, andando = false;
+  let auto = {x:0, y:0}, d = null, prox = null, dest, n = 0, t = api.r([90,60,45]), fin = false, andando = false;
   const libre = () => { let x, y; do { x = azar(W); y = azar(H); } while (!calle(x, y) || Math.abs(x-auto.x) + Math.abs(y-auto.y) < 8); return {x, y}; };
-  const otros = Array.from({length:[4,7,11][api.nivel()]}, (_, i) => ({x:i*3 % W, y:4*(1 + i % 5), dx:i % 2 ? 1 : -1}));
+  const otros = Array.from({length:api.r([3,7,11])}, (_, i) => ({x:i*3 % W, y:4*(1 + i % 5), dx:i % 2 ? 1 : -1}));
   const manejar = k => { const v = {izq:[-1,0], der:[1,0], arr:[0,-1], aba:[0,1]}[k]; if (v) { prox = v; if (!andando) { andando = true; api.aviso(""); } } else d = prox = null; };
   const pintar = () => {
     const cx = Math.max(0, Math.min(W*T - c.width, auto.x*T + T/2 - c.width/2)), cy = Math.max(0, Math.min(H*T - c.height, auto.y*T + T/2 - c.height/2));
@@ -487,7 +525,7 @@ function ciudad(campo){
     if (fin) return;
     if (prox && calle(auto.x + prox[0], auto.y + prox[1])) d = prox;
     if (d && calle(auto.x + d[0], auto.y + d[1])) { auto.x += d[0]; auto.y += d[1]; }
-    if (auto.x == dest.x && auto.y == dest.y) { n++; t += 12; dest = libre(); api.aviso("¡Entrega hecha! +12 segundos"); marcador(); }
+    if (auto.x == dest.x && auto.y == dest.y) { n++; t += 12; dest = libre(); api.aviso("¡Entrega hecha! +12 segundos"); marcador(); if (n >= 2 + api.etapa()) { fin = true; api.aviso("¡Todas las entregas hechas!"); api.fin(true); } }
   };
   let turno = 0;
   api.every(180, () => { if (fin) return; paso();
@@ -497,7 +535,7 @@ function ciudad(campo){
   api.every(1000, () => { if (fin || !andando) return; if (--t <= 0) { t = 0; fin = true; api.aviso(`¡Tiempo! Hiciste ${n} entregas`); api.fin(); } marcador(); });
   direcciones(c, manejar); botonera(campo, [["izq","◀"],["arr","▲"],["aba","▼"],["der","▶"]], manejar);
   campo.append(nodo("p", "ayuda", "Manejá el auto rojo y llevá el celular a la marca amarilla."));
-  dest = libre(); pintar(); marcador(); api.aviso("Tocá una flecha para arrancar");
+  dest = libre(); pintar(); marcador(); api.meta(`hacé ${2 + api.etapa()} entregas`); api.aviso("Tocá una flecha para arrancar");
 }
 
 const JUEGOS = [["viborita","🐍","Viborita",viborita], ["bloques","🧱","Bloques que caen",bloques], ["sopa","🔤","Sopa de letras",sopa], ["diamantes","💎","Diamantes",iguales("gema")], ["dulces","🍬","Dulces",iguales("dulce")], ["encaje","🟨","Encaje de cuadrados",encaje], ["penales","⚽","Penales",penales], ["truco","🃏","Truco",truco], ["ciudad","🚗","Reparto en la ciudad",ciudad], ["2048","🔢","2048",dosmil], ["sudoku","9️⃣","Sudoku",sudoku], ["unir","🍉","Unir frutas",unir], ["palabra","🟩","Palabra del día",palabra], ["ahorcado","🎈","Ahorcado",ahorcado], ["trivia","❓","Trivia",trivia], ["taller","🔧","Armá tu taller",taller], ["correr","🏃","Correr y saltar",correr], ["ritmo","🎵","Ritmo",ritmo], ["damas","🔴","Damas",damas], ["solitario","♠️","Solitario",solitario], ["memotest","🧠","Memotest",memotest], ["ajedrez","♟️","Ajedrez",ajedrez], ["colorear","🎨","Colorear",colorear], ["rompecabezas","🧩","Rompecabezas",rompecabezas], ["quince","🔀","Ordená los números",quince], ["cables","🔌","Conectá los cables",cables], ["laberinto","🌀","Laberinto",laberinto], ["buscar","🔎","Buscando a Pedro y Lara",buscar], ["bomberos","🚒","Bomberos",bomberos], ["caracoles","🐚","Caracoles en la playa",caracoles], ["cocina","👨‍🍳","Cocina",cocina], ["carreras","🏎️","Carreras",carreras], ["pinball","🕹️","Pinball",pinball], ["tubos","🧪","Ordená los colores",tubos], ["mascota","🐶","Mi mascota",mascota], ["pintureria","🎨","La pinturería",pintureria], ["neon","🌆","Costa Neón",neon], ["gemas","🔮","Las Gemas de Ra",gemas]];
@@ -534,6 +572,7 @@ function mostrar(){
   $("cMsg").textContent = ""; $("buscador").hidden = !!j;
   $("voto").hidden = !j || cerrado(j[0]); $("voto").classList.remove("pide");
   if (j) pintarVoto();
+  etapa = j ? Math.min(guardada("pj_et_" + actual, previa()), maxEtapa()) : 1; terminada = false; $("pase").hidden = true;
   if (j) pintarOpciones(); else $("opciones").innerHTML = "";
   if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
   $("otra").hidden = false;
