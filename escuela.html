@@ -34,6 +34,8 @@ main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relat
 .senas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.senas figure{margin:0;text-align:center;font-weight:800;font-size:1.3rem}
 .sena{display:block;width:100%;aspect-ratio:1200/988;background:#fff url(senas.webp) no-repeat;background-size:400% 700%;border-radius:10px}.senas button{margin:0;padding:6px;width:100%}
 #s-grupos,#s-niveles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#materia button[aria-pressed=true]{border-color:#facc15;border-width:2px}
+#h-cartel{position:sticky;top:0;z-index:3;background:#fff;color:#111;border-radius:14px;padding:16px;font-size:1.7rem;font-weight:800;text-align:center;margin:10px 0;box-shadow:0 4px 12px #0008}
+#h-texto{flex:1;min-width:0}.picto{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picto button{margin:0;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.9rem;line-height:1.15;background:#fff;color:#111}.picto i{font-style:normal;font-size:2.4rem}
 .sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
 </style>
 </head>
@@ -51,6 +53,7 @@ main{position:relative}button.arriba{top:12px;right:14px}.tarjeta{position:relat
 <a class="materia" href="#finanzas" style="background:#a16207"><i>💰</i><b>Educación financiera</b><span>Organizar tu plata y tus deudas</span><em id="av-finanzas">Empezar</em></a>
 <a class="materia" href="#inclusion" style="background:#7e22ce"><i>🤟</i><b>Inclusión</b><span>Señas, personas ciegas y comunicación</span><em id="av-inclusion">Empezar</em></a>
 <a class="materia" href="#senas" style="background:#0e7490"><i>✋</i><b>Aprendé señas</b><span>El alfabeto con dibujos</span><em>Jugar</em></a>
+<a class="materia" href="#hablar" style="background:#c2410c"><i>🗣️</i><b>Tocá y hablá</b><span>Dibujos que hablan</span><em>Usar</em></a>
 <a class="materia" href="#cursos" style="background:#15803d"><i>🚀</i><b>Capacitate con Google</b><span>Cursos para tu trabajo</span><em>Ir a los cursos</em></a>
 <a class="materia" href="#mp" style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y cuidar tu cuenta</span><em id="av-mp">Empezar</em></a>
 <a class="materia" href="#compu" style="background:#475569"><i>💻</i><b>Computación</b><span>Desde cero</span><em id="av-compu">Empezar</em></a>
@@ -454,6 +457,26 @@ GUIAS.senas.activar=()=>{
   barras(); jugar();
 };
 M.inclusion.mas='<a class="btn enlace" href="#senas">🤟 Aprendé el alfabeto en señas</a>'+M.inclusion.mas;
+const TABLERO=[
+["Necesito",["📱|Celular|Necesito ayuda con mi celular","💥|Pantalla|Se rompió la pantalla","🔌|Pin de carga|Necesito cambiar el pin de carga","🪫|No carga|Mi celular no carga","⚫|No prende|Mi celular no prende","🔇|No se escucha|No se escucha","🎤|No me oyen|Cuando hablo no me escuchan","🔋|Batería|La batería dura muy poco","💧|Se mojó|Se me mojó el celular","💲|Cargar crédito|Quiero cargar crédito","⚡|Cargador|Quiero un cargador","🎧|Auriculares|Quiero auriculares","🛡️|Vidrio|Quiero un vidrio protector","👝|Funda|Quiero una funda","📶|Chip o señal|Tengo un problema con el chip o la señal"]],
+["Preguntar",["💰|¿Cuánto sale?|¿Cuánto sale?","⏱️|¿Cuánto demora?|¿Cuánto demora?","🔧|¿Tiene arreglo?|¿Tiene arreglo?","💳|¿Puedo pagar así?|¿Puedo pagar con tarjeta o Mercado Pago?","📅|¿Cuándo lo retiro?|¿Cuándo lo puedo retirar?","🛠️|¿Tiene garantía?|¿Tiene garantía?"]],
+["Decir",["👋|Hola|Hola, buen día","✅|Sí|Sí","❌|No|No","🙏|Gracias|Muchas gracias","🤔|No entiendo|No entiendo","✍️|Escribilo|Por favor, escribímelo","✋|Esperá|Esperá un momento","🆘|Ayuda|Necesito ayuda"]],
+["Responde el local",["👋|Hola|Hola, ¿en qué te puedo ayudar?","📱|Mostrame|Mostrame el celular, por favor","💰|Precio|Te escribo el precio","⏱️|Hoy|Estará listo hoy","📅|Mañana|Estará listo mañana","🔎|Hay que revisar|Tengo que revisarlo primero","🔒|Desbloquear|¿Podés desbloquear el celular? No hace falta que me digas la clave","💾|Copia|¿Tenés copia de tus fotos y contactos?","👍|Listo|Ya está listo","🙏|Gracias|Gracias por venir"]]];
+GUIAS.hablar={t:"🗣️ Tocá y hablá",h:`<p>Tocá un dibujo y el celular lo dice en voz alta y lo muestra en grande.</p><div id="h-cartel" aria-live="polite">👇 Tocá un dibujo</div><div class="fila"><input id="h-texto" maxlength="160" placeholder="O escribí acá lo que querés decir" aria-label="Escribí lo que querés decir"><button type="button" id="h-decir">🔊 Decir</button></div><div id="h-grupos"></div><p><small>Los dibujos son una ayuda para comunicarse en el local. Para el día a día de una persona, probá la app <a href="https://www.hablalo.app" target="_blank" rel="noopener">Háblalo</a>.</small></p>`};
+GUIAS.hablar.activar=()=>{
+  function decir(frase){
+    $("h-cartel").textContent=frase; $("h-cartel").scrollIntoView({block:"nearest",behavior:"smooth"});
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(frase);u.lang="es-AR";u.rate=.9;speechSynthesis.speak(u)}catch{}
+  }
+  TABLERO.forEach(([titulo,lista])=>{
+    const h=document.createElement("h2"), d=document.createElement("div"); h.textContent=titulo; d.className="picto";
+    lista.forEach(x=>{const [icono,nombre,frase]=x.split("|"), b=document.createElement("button");b.type="button";b.innerHTML=`<i aria-hidden="true">${icono}</i>${nombre}`;b.onclick=()=>decir(frase);d.append(b)});
+    $("h-grupos").append(h,d);
+  });
+  const escrito=()=>{const t=$("h-texto").value.trim();if(t)decir(t)};
+  $("h-decir").onclick=escrito; $("h-texto").onkeydown=e=>{if(e.key=="Enter")escrito()};
+};
+M.inclusion.mas='<a class="btn enlace" href="#hablar">🗣️ Tocá y hablá: comunicate con dibujos</a>'+M.inclusion.mas;
 function compartir(titulo,url){
   const texto=`${titulo} ${url}`;
   if(navigator.share)return navigator.share({title:"Escuela Digital Pedlar",text:titulo,url}).catch(()=>{});
