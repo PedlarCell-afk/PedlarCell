@@ -116,9 +116,7 @@ const porDefecto = () => NIVELES[actual]?.d ?? 1;
 const SIN_ETAPAS = ["colorear","neon"];
 const conEtapas = () => !!actual && !SIN_ETAPAS.includes(actual) && !(actual == "cocina" && elegido("nivel", 0) != 1);
 const guardada = (k, d) => { try { return Math.max(1, Math.min(10, Number(localStorage.getItem(k)) || d)); } catch { return d; } };
-function previa(){ // quien ya había avanzado en tubos o gemas no arranca de cero
-  let m = 1; try { const re = actual == "tubos" ? /^pj_tubos_\d_\d$/ : actual == "gemas" ? /^pj_gemas_\d$/ : null; for (const k in localStorage) if (re?.test(k)) m = Math.max(m, Number(JSON.parse(localStorage[k])) || 1); } catch {} return Math.min(10, m); }
-const maxEtapa = () => guardada("pj_etmax_" + actual, previa());
+const maxEtapa = () => guardada("pj_etmax_" + actual, 1);
 let etapa = 1, terminada = false;
 const claveRecord = () => actual + (!conEtapas() && api.nivel() != porDefecto() ? "_n" + api.nivel() : "") + (api.tema() ? "_t" + api.tema() : "");
 function pintarEtapas(caja_){
@@ -572,7 +570,7 @@ function mostrar(){
   $("cMsg").textContent = ""; $("buscador").hidden = !!j;
   $("voto").hidden = !j || cerrado(j[0]); $("voto").classList.remove("pide");
   if (j) pintarVoto();
-  etapa = j ? Math.min(guardada("pj_et_" + actual, previa()), maxEtapa()) : 1; terminada = false; $("pase").hidden = true;
+  etapa = j ? Math.min(guardada("pj_et_" + actual, 1), maxEtapa()) : 1; terminada = false; $("pase").hidden = true;
   if (j) pintarOpciones(); else $("opciones").innerHTML = "";
   if (j && cerrado(j[0])) { $("juego").hidden = false; $("otra").hidden = true; $("campo").innerHTML = ""; return $("aviso").textContent = "🛠️ En mantenimiento. Volvé pronto."; }
   $("otra").hidden = false;
