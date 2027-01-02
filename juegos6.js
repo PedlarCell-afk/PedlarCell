@@ -148,9 +148,10 @@ function partido3d(T, caja_){
   const flecha = malla(new T.ConeGeometry(.22, .45, 4), new T.MeshBasicMaterial({color:"#facc15"})); flecha.rotation.x = Math.PI;
 
   // ---------- sonido ----------
-  let audio = null, ruido = null, ganHinchada = null, mudo = false;
+  let audio = null, ruido = null, ganHinchada = null, mudo = leer("pj_mudo", 0) == 1;
   function sonido(){
-    if (audio || mudo) return audio?.resume?.();
+    if (mudo) return;
+    if (audio) return audio.resume?.();
     try {
       audio = new AudioContext();
       ruido = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate); const d = ruido.getChannelData(0); let u = 0;
@@ -419,7 +420,9 @@ function partido3d(T, caja_){
   const teclado_ = () => { if (!conTeclas || dedo != null) return; orientar((teclas.ArrowRight ? 1 : 0) - (teclas.ArrowLeft ? 1 : 0), (teclas.ArrowDown ? 1 : 0) - (teclas.ArrowUp ? 1 : 0)); };
   api.on(window, "keydown", e => { const k = e.key; if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," ","x","z"].includes(k)) return; e.preventDefault(); if (e.repeat) return; conTeclas = true; teclas[k] = true; arrancar(); if (k == " ") apretarTiro(); if (k == "x") apretarPase(); if (k == "z") entrada.pique = true; });
   api.on(window, "keyup", e => { teclas[e.key] = false; if (e.key == " ") soltarTiro(); if (e.key == "z") entrada.pique = false; });
-  q(".son").onclick = () => { mudo = !mudo; q(".son").textContent = mudo ? "🔇" : "🔊"; if (mudo) audio?.suspend?.(); else { sonido(); audio?.resume?.(); } };
+  const verSonido = () => { const b = q(".son"); b.textContent = mudo ? "🔇" : "🔊"; b.style.background = mudo ? "#e3202b" : ""; b.setAttribute("aria-label", mudo ? "Activar el sonido" : "Silenciar"); };
+  q(".son").onclick = () => { mudo = !mudo; guardar("pj_mudo", mudo ? 1 : 0); verSonido(); if (mudo) audio?.suspend?.(); else sonido(); anunciar(mudo ? "🔇 Sin sonido" : "🔊 Con sonido", 900); };
+  verSonido();
   const cam = nodo("button", "chico", "📷"); cam.type = "button"; cam.style.left = "8px"; cam.style.top = "46px"; cam.onclick = () => { modo = 1 - modo; orientar(0, 0); }; caja_.append(cam);
   q(".gr").onclick = () => {
     const si = !caja_.classList.contains("grande"); caja_.classList.toggle("grande", si); q(".gr").textContent = si ? "✕" : "⛶"; document.body.style.overflow = si ? "hidden" : "";
