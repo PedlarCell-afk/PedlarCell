@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="apple-touch-icon" href="logo.jpg">
 <title>Aprendé inglés | Pedlar Cell</title>
-<meta name="description" content="Aprendé inglés desde el español: colores, números, cuerpo, ropa, celulares y computadoras, por niveles.">
+<meta name="description" content="Aprendé inglés desde el español: palabras, frases, lecciones y juegos por niveles.">
 <style>
 body{margin:0;background:#0d0d10;color:#e8e8ec;font:16px/1.55 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 14px 56px}
@@ -19,6 +19,9 @@ button,.btn{font:700 .95rem system-ui;background:#17171f;color:#fff;border:1px s
 .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .grilla button{display:flex;flex-direction:column;align-items:center;gap:2px}.grilla b{font-size:1.15rem}.grilla i{color:#facc15;font-weight:400;font-size:.85rem}.grilla span:last-child{font-weight:400;color:#b9b9c4}
 .dibujo{font-size:2.4rem;line-height:1.2}.dibujo.num{font-weight:800;color:#5aa2ff}.color{display:inline-block;width:46px;height:46px;border-radius:50%;border:2px solid #fff}
+.marca{color:#facc15;font-weight:800}.ej{display:block;width:100%;text-align:left;margin:6px 0}.ej span{display:block;font-weight:400;color:#b9b9c4}
+.pares{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pares>div{display:grid;gap:8px;align-content:start}.pares button{min-height:84px}.pares span{display:block}.pares .dibujo{font-size:1.6rem}.pares .color{width:28px;height:28px;display:inline-block}.pares .si{opacity:.45}.pares .no{background:#b91c1c}
+.centro{justify-content:center}.wsp{background:#128c4a;border-color:#128c4a}.frase{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:48px;border-bottom:2px dashed #555;padding-bottom:6px}button:disabled{cursor:default}#fichas button:disabled{opacity:.25}
 .preg{text-align:center}.preg .op{display:block;width:100%;margin:8px 0}.op.si{background:#16a34a}.op.no{background:#b91c1c}
 form{display:flex;gap:8px}input{flex:1;min-width:0;font-size:1.1rem;padding:10px;border-radius:12px;border:1px solid #444;background:#0d0d10;color:#fff}
 </style>
@@ -28,6 +31,7 @@ form{display:flex;gap:8px}input{flex:1;min-width:0;font-size:1.1rem;padding:10px
 <p><a href="./">← Volver a Pedlar Cell</a></p>
 <h1>🔤 Aprendé inglés</h1>
 <p>Elegí un tema y un nivel. Podés cambiar cuando quieras.</p>
+<p id="marca" class="marca"></p>
 <div class="fila" id="temas" role="group" aria-label="Tema"></div>
 <div class="fila" id="niveles" role="group" aria-label="Nivel"></div>
 <div id="zona"></div>
@@ -136,33 +140,165 @@ const T={
 🍗|pollo|chicken|chíken
 🥚|huevo|egg|eg
 🧀|queso|cheese|chis
-🍚|arroz|rice|ráis`};
-const NIVELES=["1 · Aprender","2 · Elegir","3 · Escribir"];
+🍚|arroz|rice|ráis`,
+"👋 Saludos":`👋|hola|hello|jelóu
+🌅|buenos días|good morning|gud mórning
+🌇|buenas tardes|good afternoon|gud afternún
+🌙|buenas noches|good night|gud náit
+🚶|chau|goodbye|gudbái
+🙏|por favor|please|plis
+😊|gracias|thank you|zénk iu
+🤝|de nada|you are welcome|iu ar uélcam
+🙇|perdón|I am sorry|ái am sóri
+🙂|¿cómo estás?|how are you|jáu ar iu
+👍|estoy bien|I am fine|ái am fáin
+🪪|me llamo Ana|my name is Ana|mái néim is ána
+🤗|mucho gusto|nice to meet you|náis tu mit iu`,
+"💬 Frases útiles":`❓|¿cuánto sale?|how much is it|jáu mach is it
+🚻|¿dónde está el baño?|where is the bathroom|uér is de bázrum
+🆘|necesito ayuda|I need help|ái nid jelp
+🤷|no entiendo|I do not understand|ái du nat anderstánd
+🐢|hablá más despacio|speak more slowly|spik mor slóuli
+🥤|quiero agua|I want water|ái uánt uóter
+🕒|¿qué hora es?|what time is it|uát táim is it
+📍|¿dónde queda?|where is it|uér is it
+🎂|tengo diez años|I am ten years old|ái am ten íars óuld
+🏠|vivo en Argentina|I live in Argentina|ái liv in aryentína
+⚽|me gusta el fútbol|I like football|ái láik fútbol`,
+"🛒 En el local":`🙋|¿en qué te puedo ayudar?|how can I help you|jáu kan ái jelp iu
+💥|se rompió la pantalla|the screen is broken|de skrin is bróuken
+🪫|la batería dura poco|the battery drains fast|de báteri dréins fast
+🔌|mi celular no carga|my phone does not charge|mái fóun das nat chárch
+🛠️|¿lo pueden arreglar?|can you fix it|kan iu fiks it
+⏳|¿cuánto tarda?|how long does it take|jáu long das it téik
+💵|en efectivo|in cash|in kash
+💳|con tarjeta|by card|bái kard
+🔑|¿cuál es la contraseña?|what is the password|uát is de pásuerd
+✅|ya está listo|it is ready|it is rédi`,
+"🐶 Animales":`🐶|perro|dog|dog
+🐱|gato|cat|kat
+🐦|pájaro|bird|berd
+🐟|pez|fish|fish
+🐴|caballo|horse|jors
+🐮|vaca|cow|káu
+🐷|chancho|pig|pig
+🐔|gallina|hen|jen
+🐑|oveja|sheep|ship
+🦁|león|lion|láion
+🐘|elefante|elephant|élefant
+🐒|mono|monkey|mánki`,
+"👨‍👩‍👧 Familia":`👩|mamá|mom|mom
+👨|papá|dad|dad
+👦|hijo|son|san
+👧|hija|daughter|dóter
+👬|hermano|brother|bráder
+👭|hermana|sister|síster
+👵|abuela|grandmother|gránmader
+👴|abuelo|grandfather|gránfader
+👶|bebé|baby|béibi
+🧑‍🤝‍🧑|amigo|friend|frend`,
+"📅 Días y meses":`1️⃣|lunes|Monday|mándei
+2️⃣|martes|Tuesday|tiúsdei
+3️⃣|miércoles|Wednesday|uénsdei
+4️⃣|jueves|Thursday|zérsdei
+5️⃣|viernes|Friday|fráidei
+6️⃣|sábado|Saturday|sáterdei
+7️⃣|domingo|Sunday|sándei
+❄️|julio|July|yulái
+🌸|septiembre|September|septémber
+☀️|enero|January|yániueri
+🍂|abril|April|éipril
+📆|hoy|today|tudéi
+⏭️|mañana|tomorrow|tumórou
+⏮️|ayer|yesterday|iésterdei`};
+// lecciones cortas: [título, explicación, ejemplos "inglés|español"]
+const LECCIONES=[
+["Yo soy / estoy","El verbo «to be» significa ser o estar: I am, you are, he is, she is, we are, they are.",["I am happy|estoy feliz","You are my friend|sos mi amigo","She is a teacher|ella es maestra","We are at home|estamos en casa"]],
+["Tener","«Tener» se dice «have». Con he, she o it cambia a «has».",["I have a phone|tengo un celular","He has a dog|él tiene un perro","We have two cats|tenemos dos gatos"]],
+["Un y una","«A» va antes de un sonido de consonante y «an» antes de uno de vocal.",["a car|un auto","a house|una casa","an apple|una manzana","an egg|un huevo"]],
+["Plurales","Casi siempre se agrega una «s». Algunos cambian del todo.",["one cat, two cats|un gato, dos gatos","one phone, three phones|un celular, tres celulares","one man, two men|un hombre, dos hombres","one child, two children|un chico, dos chicos"]],
+["El color va antes","En inglés primero va el color o la cualidad, y después la cosa.",["a red car|un auto rojo","a big house|una casa grande","my new phone|mi celular nuevo"]],
+["Preguntar","Muchas preguntas empiezan con what (qué), where (dónde), when (cuándo) o how (cómo).",["What is your name?|¿cómo te llamás?","Where do you live?|¿dónde vivís?","When is your birthday?|¿cuándo cumplís años?","How are you?|¿cómo estás?"]],
+["Decir que no","Con «to be» se agrega «not». Con otros verbos, «do not» (o «does not» para he, she, it).",["I am not tired|no estoy cansado","I do not like coffee|no me gusta el café","She does not work today|ella no trabaja hoy"]],
+["Me gusta","Se dice «I like». Lo que te gusta va después.",["I like music|me gusta la música","I like playing football|me gusta jugar al fútbol","Do you like pizza?|¿te gusta la pizza?"]]];
+const NIVELES=["1 · Aprender","2 · Elegir","3 · Escuchar","4 · Parejas","5 · Escribir"];
+const REPASO="🔁 Mis errores", LECC="📘 Lecciones";
 const $=i=>document.getElementById(i), mezclar=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
 const leer=()=>{try{return JSON.parse(localStorage.getItem("ingles"))||{}}catch{return {}}};
 let tema=Object.keys(T)[0], nivel=0;
-const palabras=()=>T[tema].split("\n").map(l=>{const [d,es,en,son]=l.split("|");return {d,es,en,son}});
+const aPalabras=t=>t.split("\n").map(l=>{const [d,es,en,son]=l.split("|");return {d,es,en,son}});
+const todasLas=()=>Object.values(T).flatMap(aPalabras);
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const traer=(k,def)=>{try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}};
+const errores=()=>traer("ingles_errores",[]);
+const palabras=()=>tema==REPASO?todasLas().filter(p=>errores().includes(p.en)):aPalabras(T[tema]);
+const hoy=(d=0)=>new Date(Date.now()-d*864e5).toLocaleDateString("en-CA");
+// cada respuesta suma puntos, mantiene la racha y anota lo que hay que repasar
+function anotar(p,ok){
+  const e=errores().filter(x=>x!=p.en); if(!ok)e.push(p.en); guardar("ingles_errores",e.slice(-60));
+  const m=traer("ingles_marca",{puntos:0,racha:0,dia:""});
+  if(m.dia!=hoy()){m.racha=m.dia==hoy(1)?m.racha+1:1;m.dia=hoy()}
+  if(ok)m.puntos+=10; guardar("ingles_marca",m); marcador(); pintarTemas();
+}
+function marcador(){const m=traer("ingles_marca",{puntos:0,racha:0,dia:""});const r=m.dia==hoy()||m.dia==hoy(1)?m.racha:0;$("marca").textContent=`⭐ ${m.puntos} puntos · 🔥 ${r} ${r==1?"día":"días"} seguidos`}
 const dibujo=p=>p.d[0]=="#"?`<span class="color" style="background:${p.d}"></span>`:`<span class="dibujo${/^\d+$/.test(p.d)?" num":""}">${p.d}</span>`;
 function decir(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.8;speechSynthesis.speak(u)}catch{}}
 function botones(id,lista,activo,f){const c=$(id);c.innerHTML="";lista.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.setAttribute("aria-pressed",activo(t,i));b.onclick=()=>f(t,i);c.append(b)})}
 function pintar(){
   const hechas=leer();
-  botones("temas",Object.keys(T),t=>t==tema,t=>{tema=t;pintar()});
-  botones("niveles",NIVELES.map((n,i)=>n+(hechas[tema+i]?" ⭐":"")),(t,i)=>i==nivel,(t,i)=>{nivel=i;pintar()});
-  nivel?jugar():aprender();
+  pintarTemas(); marcador();
+  if(tema==LECC){$("niveles").innerHTML="";return lecciones()}
+  const frases=palabras().filter(p=>p.en.includes(" ")).length>palabras().length/2;
+  botones("niveles",NIVELES.map((n,i)=>(i==4&&frases?"5 · Armar frases":n)+(hechas[tema+i]?" ⭐":"")),(t,i)=>i==nivel,(t,i)=>{nivel=i;pintar()});
+  [aprender,jugar,jugar,parejas,jugar][nivel]();
+}
+// «Mis errores» aparece apenas hay algo para repasar
+function pintarTemas(){botones("temas",[...Object.keys(T),LECC,...(errores().length||tema==REPASO?[REPASO]:[])],t=>t==tema,t=>{tema=t;pintar()})}
+function lecciones(){
+  $("zona").innerHTML=LECCIONES.map(([t,x,ej])=>`<div class="caja"><h3>${t}</h3><p>${x}</p>${ej.map(e=>{const [en,es]=e.split("|");return `<button type="button" class="ej" data-en="${en}">🔊 <b lang="en">${en}</b><span>${es}</span></button>`}).join("")}</div>`).join("");
+  $("zona").querySelectorAll("[data-en]").forEach(b=>b.onclick=()=>decir(b.dataset.en));
+}
+function parejas(){
+  const ronda=mezclar(palabras()).slice(0,6); let elegida=null, faltan=ronda.length, fallos=0;
+  $("zona").innerHTML=`<p>Tocá una palabra en inglés y después su pareja.</p><div class="pares"><div></div><div></div></div>`;
+  const [izq,der]=$("zona").querySelector(".pares").children;
+  const ficha=(p,html,col)=>{const b=document.createElement("button");b.type="button";b.innerHTML=html;b.dataset.en=p.en;col.append(b);return b};
+  mezclar(ronda).forEach(p=>{const b=ficha(p,`<b lang="en">${p.en}</b>`,izq);b.onclick=()=>{izq.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));elegida=p;decir(p.en)}});
+  mezclar(ronda).forEach(p=>{const b=ficha(p,`${dibujo(p)}<span>${p.es}</span>`,der);b.onclick=()=>{
+    if(!elegida)return;
+    const ok=elegida.en==p.en; anotar(elegida,ok);
+    if(!ok){fallos++;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),600);return}
+    $("zona").querySelectorAll(".pares button").forEach(x=>{if(x.dataset.en==p.en){x.disabled=true;x.classList.add("si");x.setAttribute("aria-pressed","false")}});
+    elegida=null; if(!--faltan)setTimeout(()=>{if(b.isConnected)final(Math.max(0,ronda.length-fallos),ronda.length)},700);
+  }});
+}
+function final(bien,total){
+  const paso=bien>=Math.ceil(total*.8);
+  if(paso){const h=leer();h[tema+nivel]=1;guardar("ingles",h);const n=$("niveles").querySelectorAll("button")[nivel];if(!n.textContent.includes("⭐"))n.textContent+=" ⭐"}
+  const texto=`🔤 Estoy aprendiendo inglés en Pedlar Cell: ${bien} de ${total} en ${tema.replace(/^\S+ /,"")}. ¿Me ganás? https://pedlarcell.com.ar/ingles`;
+  $("zona").innerHTML=`<div class="caja preg"><p style="font-size:1.3rem">${paso?"⭐ ¡Nivel superado!":"¡Casi! Probá de nuevo"}</p><p>Acertaste ${bien} de ${total}</p><div class="fila centro"><button type="button" id="otra">Jugar otra vez</button><a class="btn wsp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(texto)}">📲 Compartir</a></div></div>`;
+  $("otra").onclick=pintar;
 }
 function aprender(){
   $("zona").innerHTML=`<p>Tocá una tarjeta para escucharla.</p><div class="grilla">${palabras().map((p,i)=>`<button type="button" data-i="${i}">${dibujo(p)}<b lang="en">${p.en}</b><i>«${p.son}»</i><span>${p.es}</span></button>`).join("")}</div>`;
   $("zona").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>decir(palabras()[b.dataset.i].en));
 }
 function jugar(){
-  const todas=palabras(), ronda=mezclar(todas).slice(0,10); let i=0, bien=0;
+  const todas=palabras(), banco=todas.length>=4?todas:todasLas(), ronda=mezclar(todas).slice(0,10); let i=0, bien=0;
   const limpio=s=>s.toLowerCase().replace(/[^a-z]/g,"");
+  if(!ronda.length){$("zona").innerHTML="<p>¡No te queda ningún error para repasar! 🎉</p>";return}
   function pregunta(){
-    const p=ronda[i];
-    $("zona").innerHTML=`<div class="caja preg"><small>Pregunta ${i+1} de ${ronda.length} · Aciertos: ${bien}</small><div>${dibujo(p)}</div><p>¿Cómo se dice <b>${p.es}</b> en inglés?</p><div id="resp"></div><p id="res" aria-live="polite"></p></div>`;
-    if(nivel==1){
-      mezclar([p,...mezclar(todas.filter(x=>x.en!=p.en)).slice(0,3)]).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="op";b.lang="en";b.textContent=o.en;b.onclick=()=>corregir(o.en==p.en,b);$("resp").append(b)});
+    const p=ronda[i], oir=nivel==2, armar=nivel==4&&p.en.includes(" ");
+    const arriba=oir?`<button type="button" id="oir" style="font-size:2rem">🔊</button><p>Escuchá y elegí lo que significa</p>`:`<div>${dibujo(p)}</div><p>¿Cómo se dice <b>${p.es}</b> en inglés?</p>`;
+    $("zona").innerHTML=`<div class="caja preg"><small>Pregunta ${i+1} de ${ronda.length} · Aciertos: ${bien}</small><div style="margin-top:8px">${arriba}</div><div id="resp"></div><p id="res" aria-live="polite"></p></div>`;
+    if(oir){$("oir").onclick=()=>decir(p.en);decir(p.en)}
+    if(nivel==1||oir){
+      mezclar([p,...mezclar(banco.filter(x=>x.en!=p.en&&x.es!=p.es)).slice(0,3)]).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="op";if(!oir)b.lang="en";b.textContent=oir?o.es:o.en;b.dataset.en=o.en;b.onclick=()=>corregir(o.en==p.en,b);$("resp").append(b)});
+    }else if(armar){
+      $("resp").innerHTML=`<div id="frase" class="frase"></div><div id="fichas" class="fila centro"></div>`;
+      const partes=p.en.split(" "), puestas=[];
+      let mezcla=mezclar(partes); if(mezcla.join(" ")==p.en)mezcla.reverse();
+      mezcla.forEach(w=>{const b=document.createElement("button");b.type="button";b.lang="en";b.textContent=w;b.onclick=()=>{b.disabled=true;puestas.push([w,b]);const f=document.createElement("button");f.type="button";f.textContent=w;f.onclick=()=>{if(b.closest(".preg").dataset.listo)return;puestas.splice(puestas.findIndex(x=>x[1]==b),1);b.disabled=false;f.remove()};$("frase").append(f);if(puestas.length==partes.length)corregir(puestas.map(x=>x[0]).join(" ")==p.en)};$("fichas").append(b)});
     }else{
       $("resp").innerHTML=`<form><input autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Tu respuesta en inglés" placeholder="Escribilo en inglés"><button>Listo</button></form><small>Pista: empieza con «${p.en[0]}»</small>`;
       const f=$("resp").querySelector("form"), e=f.querySelector("input"); e.focus();
@@ -170,19 +306,15 @@ function jugar(){
     }
   }
   function corregir(ok,b){
-    const p=ronda[i];
-    $("resp").querySelectorAll("button,input").forEach(x=>{x.disabled=true;if(x.textContent==p.en)x.classList.add("si")});
+    const p=ronda[i], caja=$("zona").querySelector(".preg"), res=$("res");
+    if(caja.dataset.listo)return; caja.dataset.listo=1;
+    $("resp").querySelectorAll("button,input").forEach(x=>{x.disabled=true;if(x.dataset.en==p.en)x.classList.add("si")});
     if(ok)bien++;else if(b)b.classList.add("no");
-    $("res").textContent=ok?"¡Muy bien! 🎉":`Era «${p.en}» (suena «${p.son}»)`; decir(p.en);
-    setTimeout(()=>{if(!$("res"))return;++i<ronda.length?pregunta():final()},ok?1200:2400);
+    anotar(p,ok);
+    res.textContent=ok?"¡Muy bien! 🎉":`Era «${p.en}»: ${p.es} (suena «${p.son}»)`; decir(p.en);
+    // si cambió de tema mientras tanto, esta ronda se abandona
+    setTimeout(()=>{if(!res.isConnected)return;++i<ronda.length?pregunta():final(bien,ronda.length)},ok?1300:2800);
   }
-  function final(){
-    const paso=bien>=Math.ceil(ronda.length*.8), clave=tema+nivel;
-    if(paso){const h=leer();h[clave]=1;try{localStorage.setItem("ingles",JSON.stringify(h))}catch{}pintarNiveles()}
-    $("zona").innerHTML=`<div class="caja preg"><p style="font-size:1.3rem">${paso?"⭐ ¡Nivel superado!":"¡Casi! Probá de nuevo"}</p><p>Acertaste ${bien} de ${ronda.length}</p><button type="button" id="otra">Jugar otra vez</button></div>`;
-    $("otra").onclick=jugar;
-  }
-  function pintarNiveles(){$("niveles").querySelectorAll("button")[nivel].textContent=NIVELES[nivel]+" ⭐"}
   pregunta();
 }
 pintar();
