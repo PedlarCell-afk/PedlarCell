@@ -33,6 +33,10 @@ button,.btn{font:inherit;cursor:pointer;color:#fff;background:#16161a;border:1px
 .prod img{width:100%;height:120px;object-fit:contain;border-radius:8px;background:#fff}#promo{margin:12px 0;color:#c9c9d1;white-space:pre-line}
 @media(max-width:1024px){input,select,textarea{font-size:16px!important}} /* evita el zoom automático del iPhone */
 .pagos{grid-column:1/-1;border:1px solid #555;border-radius:9px;padding:10px}.pagos legend{font-size:.85rem;color:#bbb;padding:0 4px}.pagos>div{display:flex;flex-wrap:wrap;gap:8px}.pagos>div label{display:flex;align-items:center;gap:6px;border:1px solid #444;border-radius:20px;padding:8px 12px;color:#fff;cursor:pointer}.pagos input[type=checkbox]{width:20px;height:20px;accent-color:#e10312}.pagos>label{margin-top:8px}
+.campos[hidden]{display:none!important}#acciones button{margin:4px}
+#visorFoto{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;overflow:auto}#visorFoto[hidden]{display:none}
+#fotoGrande{flex:1;min-height:0;width:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto}#cerrarFoto{position:absolute;top:8px;right:8px;z-index:1;padding:8px 13px;background:#000c}
+#fotoBotones{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;text-align:center}#fotoBotones p{width:100%;margin:0;font-size:.86rem;color:#ddd}#visorFoto.sola #fotoBotones,#visorFoto.sola #cerrarFoto{display:none}
 #visor{display:flex;align-items:center;justify-content:center;gap:8px}#elegido{width:min(300px,62vw);aspect-ratio:4/5;background:#141418;border:1px solid #333;border-radius:18px;overflow:hidden}#elegido canvas{display:block;width:100%;height:100%}#visor button{width:52px;height:52px;padding:0;border-radius:50%;font-size:2rem;line-height:1;flex:0 0 auto}#elegidoNom{margin-top:6px}
 #verRopa{display:none}
 @media(max-width:760px){
@@ -55,11 +59,12 @@ body{background:#0b0b0f}button{background:#16161d;border-color:#2c2c37;border-ra
 <div id="atrasBar" hidden><button type="button" id="atras">← Volver</button></div>
 <section id="p0"><p class="c" id="estado" role="status">Cargando el catálogo…</p></section>
 <section id="p1" hidden><p style="text-align:right;margin:0 0 6px"><a href="terminos.html#arrepentimiento" style="color:inherit;font-size:.72rem;font-weight:bold;border:1px solid #55555e;border-radius:8px;padding:6px 10px;display:inline-block;text-decoration:none">BOTÓN DE ARREPENTIMIENTO</a></p><h1>¿Cómo querés <em>comprar</em>?</h1><a class="c sorteoLink" href="sorteo.html" style="display:block;margin-top:12px;color:inherit">🔊 <b>Sorteamos un parlante.</b> Participá sin obligación de compra →</a><details id="promosJuego" class="c" style="margin-top:12px" hidden><summary style="cursor:pointer">🔥 Ver promociones</summary><div id="verPromos"></div></details><div class="modos"><button id="directo">🛒 Comprar directo<small>Elegí y mandá tu pedido, sin vueltas.</small></button><button id="jugar" class="rojo">🎮 Jugar y armar mi pedido<small>Elegí tu personaje, vestilo y sumá premios.</small></button></div><p class="c" style="margin:16px 0 10px">Crear el avatar es gratis. El celu nuevo todavía no lo regalamos 😅<br>¿Chusmeás los productos o solo venís por la foto?</p><div class="modos"><button id="soloAvatar">😎 Solo quiero mi avatar<small>Gratis. Elegilo, vestilo y descargalo.</small></button></div></section>
-<section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div id="visor"><button type="button" id="antes" aria-label="Personaje anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Personaje siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button> <button type="button" class="bajar">📥 Descargar avatar</button></p>
+<section id="p2" hidden><h1>Elegí tu <em>personaje</em></h1><div class="campos" style="max-width:340px;margin:0 auto 10px"><label>✍️ Tu nombre (sale arriba en tu foto)<input id="nombre0" maxlength="30" autocomplete="given-name" placeholder="Ej.: Lara"></label></div><div id="visor"><button type="button" id="antes" aria-label="Personaje anterior">‹</button><div id="elegido" aria-live="polite"></div><button type="button" id="despues" aria-label="Personaje siguiente">›</button></div><p class="c" id="elegidoNom"></p><p class="c"><button type="button" id="editar" aria-expanded="false">✏️ Editar todo</button> <button type="button" id="verGrande">🔍 Ver completo</button></p>
+<p class="c" id="acciones"><button type="button" class="bajar">📥 Descargar avatar</button> <button type="button" class="rojo" id="seguir">🛒 Continuar con la compra</button></p>
 <div id="despuesDescarga" class="c" hidden><p>¡Quedaste genial! 📸 Y si algo te tienta, lo sumás a tu pedido 😉</p><p><button type="button" id="verProductos">🛒 Ver productos</button></p></div>
 <div id="editor" hidden><p class="c"><button type="button" id="azar">🎲 Sorprendeme</button> <button type="button" id="original">↺ Como estaba</button> <button type="button" class="rojo" id="listo">✓ Listo</button></p><div id="opciones"></div></div><div id="lista"></div>
-<div class="campos"><label>Nombre y apellido<input id="nombre" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox" hidden>Dirección y localidad<input id="dir" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos"></div><label id="detBox" hidden>¿Cuánto con cada uno? (opcional)<input id="det" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div>
-<p class="c"><button class="rojo" id="seguir">Seguir →</button> <button id="sin">Seguir sin personaje</button></p></section>
+<div class="campos" hidden><label>Nombre y apellido<input id="nombre" maxlength="60" autocomplete="name"></label><label>Entrega<select id="entrega"><option value="retiro">Retiro en el local</option><option value="envio">Envío a domicilio</option></select></label><label id="dirBox" hidden>Dirección y localidad<input id="dir" maxlength="120" autocomplete="street-address"></label><fieldset class="pagos"><legend>Método de pago (podés combinar)</legend><div id="pagos"></div><label id="detBox" hidden>¿Cuánto con cada uno? (opcional)<input id="det" maxlength="120" placeholder="Ej.: una parte en efectivo y el resto con tarjeta"></label></fieldset></div>
+<p hidden><button id="sin">Seguir sin personaje</button></p></section>
 <section id="p3" hidden><div class="tienda"><aside class="panel" id="panel"><div id="grande"></div><b id="quien"></b><p id="dice"></p><small id="tiempo" style="color:#bbb"></small>
 <div id="vestidor"><div class="fila" id="climas"></div><div class="fila" id="remeras"></div><div class="fila" id="pantalones"></div></div>
 <div class="fila"><button id="verRopa" aria-expanded="false">👕 Cambiar ropa</button><button id="cambiar">👤 Cambiar personaje</button><button type="button" class="bajar">📥 Descargar avatar</button></div></aside>
@@ -71,6 +76,7 @@ body{background:#0b0b0f}button{background:#16161d;border-color:#2c2c37;border-ra
 <p><button class="rojo" id="enviar">Enviar pedido por WhatsApp</button> <button id="volver">← Seguir comprando</button></p><div id="tarjeta" class="c" hidden><h2 style="margin:14px 0 8px">Tu tarjeta de recuerdo</h2><img id="tarjImg" alt="Tu personaje de Pedlar Cell" style="width:min(270px,80%);border-radius:14px"><p><button id="compartir">🖼️ Enviar o guardar mi tarjeta</button></p><p id="nota" role="status"></p></div>
 </section>
 </main>
+<div id="visorFoto" role="dialog" aria-modal="true" aria-label="Tu avatar completo" hidden><button type="button" id="cerrarFoto" aria-label="Cerrar">✕</button><img id="fotoGrande" alt="Tu avatar de Pedlar Cell"><div id="fotoBotones"><p id="fotoAyuda"></p><button type="button" class="rojo" id="fotoCompartir">📲 Guardar o subir</button><button type="button" id="fotoBajar">⬇️ Descargar</button><button type="button" id="fotoSola">📸 Solo la foto (para captura)</button></div></div>
 <div id="adentro" hidden></div><button id="mochila" hidden></button>
 <div class="barra" id="barra" hidden><div><b id="premio"></b><div class="tramos" id="tramos"></div></div><button class="rojo" id="ver"></button></div>
 <script>
@@ -451,9 +457,9 @@ function globo(x,texto){ if(!texto)return; x.save(); x.font="600 42px system-ui,
   for(let p of texto.split(/\s+/)){ const junto=l?l+" "+p:p; if(x.measureText(junto).width<=max){l=junto; continue;} if(l)lineas.push(l); l="";
     for(const c of p){ if(x.measureText(l+c).width>max){lineas.push(l); l="";} l+=c; } }
   if(l)lineas.push(l);
-  const w=Math.max(150,...lineas.map(t=>x.measureText(t).width))+56, h=lineas.length*54+44, cx=250, a=cx-w/2, b=esCumple()?330:260;
+  const w=Math.max(150,...lineas.map(t=>x.measureText(t).width))+56, h=lineas.length*54+44, cx=250, a=cx-w/2, b=esCumple()?400:320;
   x.shadowColor="rgba(0,0,0,.35)"; x.shadowBlur=24; x.fillStyle="#fff";
-  x.beginPath(); x.moveTo(a+w-70,b+h-4); x.lineTo(468,Math.max(b+h+44,420)); x.lineTo(a+w-24,b+h-30); x.fill();
+  x.beginPath(); x.moveTo(a+w-70,b+h-4); x.lineTo(468,Math.max(b+h+44,esCumple()?540:480)); x.lineTo(a+w-24,b+h-30); x.fill();
   x.beginPath(); x.roundRect?x.roundRect(a,b,w,h,34):x.rect(a,b,w,h); x.fill();
   x.shadowBlur=0; x.fillStyle="#17171c"; lineas.forEach((t,i)=>x.fillText(t,cx,b+22+27+i*54)); x.restore(); }
 function neon(x,k){ x.save(); x.textAlign="center"; x.textBaseline="middle"; x.font='112px Neon, cursive';
@@ -468,13 +474,14 @@ async function lienzo(k,soloFrente){
   if(!soloFrente)fondoTarjeta(x,2.5);
   if(estilo=="clasico"){x.strokeStyle="#e10312"; x.lineWidth=20; x.strokeRect(10,10,1060,1330);}
   neon(x,k); x.textBaseline="middle";
-  if(esCumple()){ x.drawImage(fig,324,292,432,846); x.save(); x.textAlign="center"; x.font="100px Nombre, Georgia, serif"; x.lineJoin="round"; x.lineWidth=14; x.strokeStyle="rgba(0,0,0,.6)"; x.strokeText(textoCumple(),540,252,960); x.fillStyle="#ffe27a"; x.fillText(textoCumple(),540,252,960); x.restore(); }
-  else x.drawImage(fig,290,200,500,979);
+  const nombreArriba=(y,tam)=>{x.save(); x.textAlign="center"; x.font=`${tam}px Nombre, Georgia, serif`; x.lineJoin="round"; x.lineWidth=10; x.strokeStyle="rgba(0,0,0,.55)"; x.strokeText(apodo(),540,y,960); x.fillStyle="#fff"; x.fillText(apodo(),540,y,960); x.restore();};
+  if(esCumple()){ x.drawImage(fig,328,372,424,830); x.save(); x.textAlign="center"; x.font="100px Nombre, Georgia, serif"; x.lineJoin="round"; x.lineWidth=14; x.strokeStyle="rgba(0,0,0,.6)"; x.strokeText(textoCumple(),540,238,960); x.fillStyle="#ffe27a"; x.fillText(textoCumple(),540,238,960); x.restore(); nombreArriba(335,64); }
+  else { nombreArriba(232,80); x.drawImage(fig,309,290,462,905); }
   // marca de agua suave, por encima del personaje
   x.save(); x.globalAlpha=.055; /* sin pisar el título ni la dirección */ x.fillStyle="#fff"; x.font="900 44px system-ui,Arial"; x.textAlign="center"; x.translate(540,690); x.rotate(-Math.PI/7);
   for(let f=-2;f<=2;f++) for(const c of [-1,0,1]) { const px=c*470+(f%2)*235, y=690-.434*px+.901*f*200; if(y>330&&y<1180)x.fillText("PEDLAR CELL",px,f*200); } // solo palabras enteras, lejos del título y la dirección
   x.restore();
-  x.textAlign="center"; x.fillStyle="#fff"; x.font="70px Nombre, Georgia, serif"; x.fillText(apodo(),540,1205,960);
+  x.textAlign="center";
   globo(x,miFrase.trim());
   x.fillStyle="#ddd"; x.font="30px system-ui,Arial"; x.fillText("Rivadavia y Edison · WhatsApp 3462 575559",540,1305);
   return c;
@@ -511,7 +518,7 @@ function recuperar(){
     usados.add(v.cat+i); carro.set(v.cat+i,{...l[i],cat:v.cat,c:Math.min(v.c,l[i].s)}); }
   if(!carro.size)return false;
   modo=g.modo; av=modelos[g.av]?g.av:0; conAv=g.conAv; clima=CLIMAS[g.clima]?g.clima:"auto"; ropaMia=g.ropaMia||{}; if(CATS.some(c=>c[0]==g.cat))cat=g.cat;
-  for(const c of CAMPOS) $(c).value=g[c]||(c=="entrega"?"retiro":""); marcarPagos("",g.pagos||[]); copiar("","2");
+  for(const c of CAMPOS) $(c).value=g[c]||(c=="entrega"?"retiro":""); marcarPagos("",g.pagos||[]); copiar("","2"); $("nombre0").value=$("nombre").value;
   for(const x of $("lista").children)x.setAttribute("aria-pressed",+x.dataset.av==av);
   return true;
 }
@@ -573,14 +580,33 @@ $("seguir").onclick=()=>{conAv=true; ir("p3");};
 $("sin").onclick=()=>{conAv=false; ir("p3");};
 $("cambiar").onclick=()=>ir("p2");
 $("verProductos").onclick=()=>$("seguir").click();
-// descargar la imagen del personaje sin llegar al final del pedido
-for(const b of document.querySelectorAll(".bajar"))b.onclick=async()=>{
-  const antes=conAv; conAv=true; b.disabled=true; b.textContent="Preparando…";
+// ver el avatar entero: desde ahí se guarda, se sube o se le saca captura
+const enApp=/Instagram|FBAN|FBAV|FB_IAB/.test(navigator.userAgent);
+function cerrarFoto(){ $("visorFoto").hidden=true; $("visorFoto").classList.remove("sola"); document.body.style.overflow=""; }
+async function abrirFoto(){
+  const antes=conAv; conAv=true;
   try{ archivo=null; await tarjeta(); if(!archivo)throw 0;
-    const a=document.createElement("a"); a.href=$("tarjImg").src; a.download=archivo.name; document.body.append(a); a.click(); a.remove(); b.textContent="✓ Imagen descargada"; if(paso=="p2")$("despuesDescarga").hidden=false;
-  }catch(e){ b.textContent="No se pudo, probá de nuevo"; }
-  conAv=antes; setTimeout(()=>{b.textContent="📥 Descargar avatar"; b.disabled=false;},2500);
+    const url=await new Promise((ok,mal)=>{const f=new FileReader(); f.onload=()=>ok(f.result); f.onerror=mal; f.readAsDataURL(archivo);});
+    $("fotoGrande").src=url;
+    $("fotoCompartir").hidden=!(navigator.canShare&&navigator.canShare({files:[archivo]}));
+    $("fotoAyuda").textContent=enApp?"Entraste desde Instagram o Facebook: mantené apretada la foto para guardarla, o sacale captura. Si no te deja, abrí la página en Chrome o Safari.":"Para tenerla en tu galería: mantené apretada la foto y elegí «Guardar» o «Descargar imagen».";
+    $("visorFoto").hidden=false; document.body.style.overflow="hidden"; if(paso=="p2")$("despuesDescarga").hidden=false;
+  }finally{ conAv=antes; }
+}
+for(const b of [...document.querySelectorAll(".bajar"),$("verGrande")])b.onclick=async()=>{
+  const texto=b.textContent; b.disabled=true; b.textContent="Preparando…";
+  try{ await abrirFoto(); b.textContent=texto; }catch(e){ b.textContent="No se pudo, probá de nuevo"; setTimeout(()=>b.textContent=texto,2500); }
+  b.disabled=false;
 };
+$("elegido").onclick=()=>$("verGrande").click();
+$("cerrarFoto").onclick=cerrarFoto;
+$("fotoSola").onclick=()=>$("visorFoto").classList.add("sola");
+$("fotoGrande").onclick=()=>$("visorFoto").classList.remove("sola");
+$("fotoCompartir").onclick=async()=>{ try{ await navigator.share({files:[archivo]}); }catch(e){} };
+$("fotoBajar").onclick=()=>{ const a=document.createElement("a"); a.href=$("fotoGrande").src; a.download=archivo.name; document.body.append(a); a.click(); a.remove(); $("fotoAyuda").textContent="Descargada. Si no la ves en la galería, buscala en la carpeta Descargas (en iPhone, en la app Archivos)."; };
+addEventListener("popstate",cerrarFoto); addEventListener("keydown",e=>{if(e.key=="Escape")cerrarFoto();});
+$("nombre0").addEventListener("input",()=>{ $("nombre").value=$("nombre0").value; copiar("","2"); guardar(); muestra(); });
+for(const c of ["nombre","nombre2"]) $(c).addEventListener("input",()=>{$("nombre0").value=$(c).value;});
 $("verRopa").onclick=()=>$("verRopa").setAttribute("aria-expanded",$("panel").classList.toggle("ropa"));
 $("reiniciar").onclick=()=>{if(carro.size&&!confirm("Se va a borrar tu pedido. ¿Empezar de nuevo?"))return; carro=new Map(); ropaMia={}; clima="auto"; ir("p1");};
 $("ver").onclick=()=>{copiar("","2"); $("falta").textContent=""; ir("p4");};
