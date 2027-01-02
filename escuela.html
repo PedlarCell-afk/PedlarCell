@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="apple-touch-icon" href="logo.jpg">
 <title>Escuela Digital | Pedlar Cell</title>
-<meta name="description" content="Aprendé gratis: inglés, cómo usar y cuidar tu celular, y seguridad digital para la familia.">
+<meta name="description" content="Aprendé gratis: inglés, celular, seguridad, educación financiera, inclusión y cursos de Google.">
 <style>
 body{margin:0;background:#0d0d10;color:#e8e8ec;font:16px/1.55 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px 14px 56px}
@@ -22,7 +22,12 @@ button,.btn{font:700 .95rem system-ui;background:#17171f;color:#fff;border:1px s
 .materia[disabled]{opacity:.55;cursor:default}
 .op{display:block;width:100%;margin:8px 0;text-align:left}.si{background:#16a34a}.no{background:#b91c1c}
 details{background:#16161d;border:1px solid #2c2c36;border-radius:14px;padding:10px 14px;margin:8px 0}summary{font-weight:700;cursor:pointer}
+.barra{height:10px;border-radius:5px;background:#2c2c36;overflow:hidden}.barra i{display:block;height:100%;background:#22c55e}
 canvas{width:100%;border-radius:12px;margin-top:10px}input{width:100%;box-sizing:border-box;font-size:1.05rem;padding:11px;border-radius:12px;border:1px solid #444;background:#0d0d10;color:#fff}
+.barra{height:8px;background:#2c2c36;border-radius:4px;overflow:hidden;margin:6px 0}.barra i{display:block;height:8px;background:#16a34a}
+.mod{background:#16161d;border:1px solid #2c2c36;border-radius:16px;padding:4px 12px 12px;margin:14px 0}
+body.grande main{font-size:1.25rem}body.grande button,body.grande .btn,body.grande summary{font-size:1.1rem}
+.wsp{background:#128c4a;border-color:#128c4a}.enlace{display:block;margin:8px 0}
 .sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
 </style>
 </head>
@@ -31,13 +36,17 @@ canvas{width:100%;border-radius:12px;margin-top:10px}input{width:100%;box-sizing
 <p><a href="./" id="volver">← Volver a Pedlar Cell</a></p>
 <div id="portada">
 <h1>🎓 Escuela Digital Pedlar</h1>
-<p>Aprendé gratis, a tu ritmo, desde el celular.</p>
+<p>Aprendé gratis, a tu ritmo, desde el celular. Completá una materia y llevate tu diploma.</p>
+<div class="fila"><button type="button" data-compartir>📤 Compartir la escuela</button><button type="button" data-letra>🔎 Letra grande</button></div>
 <div class="materias">
 <a class="materia" href="ingles.html" style="background:#1d4ed8"><i>🔤</i><b>Inglés</b><span>Palabras, frases y juegos</span><em id="av-ingles">14 temas</em></a>
 <a class="materia" href="#celular" style="background:#0f766e"><i>📱</i><b>Tu celular</b><span>Usarlo, cuidarlo y encontrarlo</span><em id="av-celular">Empezar</em></a>
-<a class="materia" href="#seguridad" style="background:#b91c1c"><i>🛡️</i><b>Seguridad y familia</b><span>Estafas, claves y Family Link</span><em id="av-seguridad">Empezar</em></a>
+<a class="materia" href="#seguridad" style="background:#b91c1c"><i>🛡️</i><b>Seguridad y familia</b><span>Estafas, claves y chicos</span><em id="av-seguridad">Empezar</em></a>
+<a class="materia" href="#finanzas" style="background:#a16207"><i>💰</i><b>Educación financiera</b><span>Organizar tu plata y tus deudas</span><em id="av-finanzas">Empezar</em></a>
+<a class="materia" href="#inclusion" style="background:#7e22ce"><i>🤟</i><b>Inclusión</b><span>Señas, personas ciegas y comunicación</span><em>Guías y apps</em></a>
+<a class="materia" href="#cursos" style="background:#15803d"><i>🚀</i><b>Capacitate con Google</b><span>Cursos para tu trabajo</span><em>Ir a los cursos</em></a>
 <button class="materia" disabled style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y pagar sin miedo</span><em>Próximamente</em></button>
-<button class="materia" disabled style="background:#6d28d9"><i>💻</i><b>Computación</b><span>Desde cero</span><em>Próximamente</em></button>
+<button class="materia" disabled style="background:#475569"><i>💻</i><b>Computación</b><span>Desde cero</span><em>Próximamente</em></button>
 </div>
 <a class="btn sos" href="ayuda.html">📍 ¿Perdiste tu celular? Entrá acá</a>
 </div>
@@ -45,68 +54,235 @@ canvas{width:100%;border-radius:12px;margin-top:10px}input{width:100%;box-sizing
 </main>
 <script src="visitas.js"></script>
 <script>
+// cada pregunta: texto|correcta|incorrecta|incorrecta
 const M={
-celular:{t:"📱 Tu celular",l:[
-["Que la batería dure más","Bajá el brillo, cerrá lo que no usás y usá un cargador de buena calidad. Evitá dejarlo al sol o cargando bajo la almohada. Si se hincha, dejá de usarlo y traelo."],
-["Guardar fotos y contactos","Activá la copia de seguridad: Google Fotos o iCloud para las fotos, y tu cuenta para los contactos. Así no los perdés si el celular se rompe."],
-["Cuando se llena la memoria","Borrá videos repetidos de WhatsApp y apps que no usás. En WhatsApp: Ajustes → Almacenamiento y datos → Administrar almacenamiento."],
-["Si se moja","Apagalo, no lo cargues y no uses secador. El arroz no lo arregla. Llevalo a revisar cuanto antes."],
-["Encontrarlo si se pierde","Dejá activada la localización antes de que pase. <a href=\"ayuda.html#prevenir\">Mirá cómo, paso a paso</a>."]],
-p:[["¿Qué hacés si el celular se moja?","Lo apago y lo llevo a revisar","Lo pongo a cargar","Le paso el secador"],
-["¿Para qué sirve la copia de seguridad?","Para no perder fotos y contactos","Para que cargue más rápido","Para tener más señal"],
-["Si la batería está hinchada…","Dejo de usarlo y lo llevo al local","La aprieto para que entre","Lo cargo toda la noche"],
-["¿Cuándo hay que activar la localización?","Antes de perderlo","Después de perderlo","No hace falta"],
-["¿Qué ayuda a que la batería dure?","Bajar el brillo","Subir el volumen","Dejarlo al sol"]]},
-seguridad:{t:"🛡️ Seguridad y familia",l:[
-["Estafas por mensaje","Desconfiá si te apuran, te ofrecen premios o te piden plata. Si «un familiar» escribe desde un número nuevo, llamalo al número de siempre."],
-["Nunca compartas códigos","El código que llega por SMS o WhatsApp es una llave. Nadie serio te lo va a pedir."],
-["Protegé tu WhatsApp","Ajustes → Cuenta → Verificación en dos pasos. Elegí un PIN que no sea tu fecha de nacimiento."],
-["Claves seguras","Usá una distinta para el correo y el banco, y que sean largas. Una frase que recuerdes es mejor que «1234»."],
-["Chicos y celulares","Con Family Link podés poner horarios y filtrar contenido. <a href=\"ayuda.html#familylink\">Mirá cómo configurarlo</a>."]],
-p:[["Te piden el código que te llegó por SMS. ¿Qué hacés?","No lo doy","Lo mando rápido","Lo mando si dicen ser del banco"],
-["Un «familiar» pide plata desde un número nuevo…","Lo llamo al número de siempre","Le transfiero","Le paso mi clave"],
-["¿Cuál es la mejor clave?","Una frase larga que recuerde","1234","Mi fecha de nacimiento"],
-["Ganaste un premio que no esperabas y te piden datos","Desconfío y no respondo","Completo todo","Lo reenvío a mis amigos"],
-["¿Para qué sirve Family Link?","Para acompañar y limitar el uso de los chicos","Para leer sus chats","Para tener internet gratis"]]}};
+celular:{t:"📱 Tu celular",mod:[
+{t:"Cuidarlo",l:[
+["Batería","Para que dure más, bajá el brillo, cerrá lo que no usás y usá un cargador de buena calidad. No lo cargues bajo la almohada ni lo dejes al sol. Si la batería se hincha, dejá de usarlo."],
+["Agua y golpes","Si se moja, apagalo, no lo cargues y no uses secador: el calor lo daña. El arroz no lo arregla. Llevalo a revisar cuanto antes."],
+["Protección","Una funda que cubra los bordes y un vidrio templado evitan muchas roturas de pantalla."],
+["Puerto de carga","Si carga mal, puede ser pelusa en el puerto. No metas agujas ni metales: llevalo a limpiar."]],
+q:["¿Qué conviene hacer si el celular se moja?|Apagarlo y llevarlo a revisar|Cargarlo para que se seque|Secarlo con secador",
+"¿Qué ayuda a que la batería rinda más en el día?|Bajar el brillo de la pantalla|Subir el volumen|Dejar todas las apps abiertas",
+"Si la batería se hinchó…|Dejo de usarlo y lo llevo a revisar|La aprieto para que vuelva|La pincho para que salga el aire",
+"¿Dónde es riesgoso cargarlo?|Debajo de la almohada|Sobre una mesa despejada|En un enchufe de pared",
+"¿Para qué sirve el vidrio templado?|Para proteger la pantalla de golpes|Para que haya más señal|Para que cargue más rápido",
+"El puerto tiene pelusa. ¿Qué hago?|Lo llevo a limpiar|Raspo con una aguja|Le soplo agua",
+"¿Qué daña a un equipo mojado?|El calor del secador|Dejarlo apagado|Llevarlo al técnico",
+"¿Qué cargador conviene?|Uno de buena calidad y compatible|El más barato sin marca|Uno con el cable pelado",
+"¿Qué pasa si queda al sol dentro del auto?|El calor puede dañar la batería|Carga más rápido|Mejora la pantalla",
+"¿Una funda para qué sirve?|Para amortiguar golpes|Para mejorar la cámara|Para tener más memoria"]},
+{t:"Tus fotos y tu memoria",l:[
+["Copia de seguridad","Activá la copia en Google Fotos o iCloud, y guardá los contactos en tu cuenta. Así no los perdés si el celular se rompe o lo roban."],
+["Memoria llena","Borrá videos repetidos y apps que no usás. En WhatsApp: Ajustes → Almacenamiento y datos → Administrar almacenamiento."],
+["Actualizaciones","Las actualizaciones corrigen errores y fallas de seguridad. Instalalas con wifi y con batería."],
+["Apps","Instalá apps solo desde Play Store o App Store, y revisá qué permisos piden."]],
+q:["¿Para qué sirve la copia de seguridad?|Para recuperar fotos y contactos si pasa algo|Para tener más señal|Para gastar menos batería",
+"¿Dónde conviene guardar los contactos?|En tu cuenta de Google o Apple|Solo en un papel suelto|Solo en la memoria del teléfono",
+"La memoria está llena. ¿Qué es lo más útil?|Borrar videos repetidos y apps sin uso|Apagar y prender muchas veces|Cambiar la funda",
+"¿Por qué actualizar el celular?|Corrige errores y fallas de seguridad|Cambia el número|Agranda la pantalla",
+"¿De dónde instalo apps?|De Play Store o App Store|De un enlace que llega por mensaje|De cualquier página con premios",
+"Una linterna pide acceso a tus contactos. ¿Qué pensás?|Es sospechoso: no la instalo|Es normal|Mejora la luz",
+"¿Cuándo conviene instalar una actualización grande?|Con wifi y batería suficiente|Con 5 % de batería|Mientras lo reiniciás",
+"¿Dónde se ve qué ocupa lugar en WhatsApp?|En Almacenamiento y datos|En la cámara|En el reloj",
+"Si rompés el celular y no tenías copia…|Podés perder las fotos|Las fotos aparecen solas|Siempre se recuperan",
+"¿Qué es Google Fotos?|Un servicio para guardar fotos en tu cuenta|Un juego|Una marca de celular"]},
+{t:"Si se pierde",l:[
+["Antes","Poné bloqueo de pantalla y activá la localización. <a href=\"ayuda.html#prevenir\">Mirá cómo, paso a paso</a>. Marcá *#06#, anotá el IMEI y guardalo en otro lado."],
+["Después","En Android entrá a google.com/android/find; en iPhone, a icloud.com/find. Hacelo sonar o marcalo como perdido."],
+["Si te lo roban","No vayas a buscarlo. Llamá al *910, avisá a tu empresa de celular, hacé la denuncia y cambiá tus claves."],
+["Borrar","Borrarlo es el último recurso: no se puede deshacer."]],
+q:["¿Cuándo hay que activar la localización?|Antes de perderlo|Después de perderlo|Solo si te lo roban",
+"¿Con qué código se ve el IMEI?|*#06#|*910|*123#",
+"¿A qué número llamás en Argentina para bloquear un celular robado?|*910|*#06#|*555#",
+"Te muestra que el celular está en una casa desconocida. ¿Qué hacés?|Aviso a la policía y no voy solo|Voy a tocar el timbre|Mando amenazas",
+"¿Desde dónde se busca un Android perdido?|google.com/android/find|icloud.com/find|En la cámara",
+"¿Desde dónde se busca un iPhone perdido?|icloud.com/find|google.com/android/find|En Play Store",
+"¿Qué cuenta necesitás para buscarlo?|La misma que tenía el celular|La de cualquier amigo|Ninguna",
+"¿Qué hace «Marcar como perdido»?|Bloquea y permite dejar un mensaje|Borra todas las fotos|Apaga la línea de otros",
+"¿Cuándo conviene borrarlo a distancia?|Como último recurso|Apenas no lo encontrás en casa|Antes de llamar a nadie",
+"¿Qué conviene cambiar después de un robo?|Las claves de correo y banco|El color de la funda|El fondo de pantalla"]}]},
+seguridad:{t:"🛡️ Seguridad y familia",mod:[
+{t:"Estafas",l:[
+["Apuros y premios","Desconfiá si te apuran, te ofrecen premios que no esperabas o te piden plata o datos."],
+["El familiar con número nuevo","Si «un familiar» escribe desde un número nuevo y pide plata, llamalo al número de siempre."],
+["Falsos empleados","Nadie serio te pide claves ni códigos por teléfono. Cortá y llamá vos al número oficial."],
+["Enlaces","Antes de tocar un enlace, mirá bien la dirección. Ante la duda, entrá vos escribiendo la web."]],
+q:["Un familiar pide plata desde un número nuevo. ¿Qué hacés?|Lo llamo al número de siempre|Le transfiero rápido|Le pregunto la clave",
+"«Ganaste un premio, pagá el envío». Lo más probable es que…|Sea una estafa|Sea un regalo seguro|Haya que pagar ya",
+"Alguien del «banco» te llama y pide tu clave. ¿Qué hacés?|Corto y llamo al número oficial|Se la dicto|Le paso solo la mitad",
+"¿Cuál es una señal típica de engaño?|Que te apuren para decidir|Que te dejen pensarlo|Que te atiendan en el local",
+"Llega un enlace raro de un contacto. ¿Qué hago?|No lo toco y le pregunto por otro medio|Lo abro enseguida|Lo reenvío a todos",
+"Te ofrecen duplicar tu plata en una semana. Es…|Casi seguro un engaño|Una inversión normal|Una promo del banco",
+"Un comprador manda un comprobante y apura el envío. ¿Qué hago?|Reviso que la plata esté en mi cuenta|Envío sin mirar|Confío en la captura",
+"¿Cómo confirmo que una página es la real?|Escribo yo la dirección conocida|Miro que tenga muchos colores|Toco el primer anuncio",
+"Piden que instales una app para «ayudarte» a distancia. ¿Qué hago?|No la instalo|La instalo y doy el código|Les dejo el celular manejado",
+"Si ya caíste en una estafa, ¿qué conviene primero?|Avisar al banco y cambiar claves|Esperar unos días|Borrar los mensajes y callarme"]},
+{t:"Claves y cuentas",l:[
+["Claves seguras","Largas y distintas para correo, banco y redes. Una frase que recuerdes es mejor que 1234 o tu fecha de nacimiento."],
+["Códigos","El código que llega por SMS o WhatsApp es una llave. No se comparte con nadie."],
+["Verificación en dos pasos","En WhatsApp: Ajustes → Cuenta → Verificación en dos pasos. Suma un PIN que solo vos sabés."],
+["Wifi público","En redes abiertas evitá entrar al banco. Usá tus datos móviles."]],
+q:["¿Cuál es la clave más segura?|Una frase larga que recuerdes|1234|Tu fecha de nacimiento",
+"Te piden el código que te llegó por SMS. ¿Qué hacés?|No se lo doy a nadie|Lo mando si son amables|Lo publico para preguntar",
+"¿Conviene usar la misma clave en todo?|No, distinta en cada lugar importante|Sí, así no la olvido|Sí, si es corta",
+"¿Para qué sirve la verificación en dos pasos?|Agrega una barrera más a tu cuenta|Duplica los mensajes|Gasta menos datos",
+"En un wifi abierto, ¿qué conviene evitar?|Entrar al banco|Mirar la hora|Usar la calculadora",
+"¿Dónde NO conviene anotar la clave del banco?|En un papel pegado al celular|En un gestor de claves|En tu memoria",
+"¿Qué protege el bloqueo de pantalla?|Tus datos si alguien agarra el equipo|La batería|La señal",
+"Usaste tu cuenta en una compu ajena. Al terminar…|Cierro la sesión|La dejo abierta|Guardo la clave ahí",
+"Un «soporte de WhatsApp» te pide el PIN. ¿Qué hacés?|No lo doy: es un engaño|Se lo paso|Lo cambio y se lo mando",
+"¿Qué hago si sospecho que saben mi clave?|La cambio enseguida|Espero a que pase algo|Apago el celular una hora"]},
+{t:"Chicos en internet",l:[
+["Acompañar","Hablá con ellos sobre lo que ven y con quién charlan. Que sepan que pueden contarte algo sin miedo al reto."],
+["Family Link","Permite poner horarios, aprobar apps y filtrar contenido en Android. <a href=\"ayuda.html#familylink\">Mirá cómo configurarlo</a>."],
+["Datos y fotos","Que no compartan dirección, escuela ni fotos con desconocidos."],
+["Descanso","Conviene que el celular no duerma en la pieza y que haya momentos sin pantalla para todos."]],
+q:["¿Para qué sirve Family Link?|Para acompañar y poner límites|Para leer sus chats|Para tener internet gratis",
+"Tu hijo cuenta que un desconocido le pide fotos. ¿Qué hacés primero?|Lo escucho sin retarlo y busco ayuda|Le saco el celular y no hablo más|Le digo que no haga caso y listo",
+"¿Qué dato no debería dar un chico en internet?|Su escuela y dirección|El nombre de un dibujo animado|Su color favorito",
+"¿Family Link supervisa un iPhone?|No|Sí, igual que Android|Solo de noche",
+"¿Qué ayuda más a que te cuenten un problema?|Escuchar sin enojarse|Revisar a escondidas|Prohibir todo",
+"¿Dónde conviene que duerma el celular?|Fuera de la habitación|Bajo la almohada|Prendido en la cama",
+"Para un chico de 8 años, las apps conviene…|Aprobarlas un adulto|Que elija sin mirar|Bajar cualquiera gratis",
+"¿Los filtros de contenido son perfectos?|No, hay que acompañar igual|Sí, nunca fallan|Solo fallan en verano",
+"Un «amigo» del juego quiere verse a solas. Es…|Una alerta para un adulto|Algo normal|Un premio del juego",
+"¿Qué ejemplo ayuda a los chicos?|Que los grandes también dejen el celular|Mirar el celular en la mesa|Contestar mensajes mientras hablan"]}]},
+finanzas:{t:"💰 Educación financiera",mod:[
+{t:"Organizar la plata",l:[
+["Presupuesto","Anotá lo que entra y lo que sale cada mes. Ver los números muestra en qué se va la plata."],
+["Necesidad o gusto","Primero van las necesidades: comida, vivienda, servicios, salud. Después, los gustos."],
+["Gastos chicos","Los gastos pequeños de todos los días suman mucho a fin de mes."],
+["Comparar","Antes de comprar, compará precios y preguntate si lo necesitás ahora."]],
+q:["¿Qué es un presupuesto?|Un plan de lo que entra y lo que sale|Un préstamo|Una tarjeta",
+"¿Cuál es una necesidad?|El alquiler|Una suscripción que no usás|Una funda de repuesto de moda",
+"¿Para qué anotar los gastos?|Para saber en qué se va la plata|Para gastar más|Para que suba el sueldo",
+"Gastos chicos diarios…|Pueden sumar mucho al mes|No cuentan|Se devuelven solos",
+"Antes de una compra grande conviene…|Comparar precios|Comprar en el primer lugar|Decidir apurado",
+"Si gastás más de lo que ganás…|Vas juntando deuda|Ahorrás|No pasa nada",
+"¿Qué va primero al cobrar?|Lo imprescindible|Los antojos|Las apuestas",
+"Una «oferta» de algo que no necesitás…|Sigue siendo un gasto|Es ahorro|Es una ganancia",
+"¿Cada cuánto conviene revisar el presupuesto?|Todos los meses|Nunca|Una vez en la vida",
+"¿Quiénes pueden ayudar a cuidar la plata de la casa?|Toda la familia|Solo el banco|Nadie"]},
+{t:"Ahorro e imprevistos",l:[
+["Fondo para emergencias","Guardar algo para imprevistos, como una rotura o un remedio, evita tener que endeudarse."],
+["Ahorrar primero","Separá el ahorro apenas cobrás, aunque sea poco. La constancia importa más que el monto."],
+["Metas","Poné un objetivo, cuánto cuesta y para cuándo. Así se sabe cuánto guardar por mes."],
+["Inflación","Cuando suben los precios, la plata quieta alcanza para menos cosas. Informate antes de decidir dónde guardarla."]],
+q:["¿Para qué sirve un fondo de emergencia?|Para imprevistos sin endeudarse|Para salir todos los fines de semana|Para apostar",
+"¿Cuándo conviene separar el ahorro?|Apenas cobrás|Con lo que sobre, si sobra|Antes de fin de año",
+"Querés $120.000 en 12 meses, sin contar intereses. ¿Cuánto por mes?|$10.000|$1.000|$120.000",
+"¿Qué es la inflación?|La suba general de precios|Un tipo de cuenta|Un descuento",
+"Con inflación, la plata quieta…|Compra menos con el tiempo|Compra más|Vale siempre igual",
+"Una meta de ahorro clara tiene…|Monto y fecha|Solo ganas|Solo un nombre",
+"¿Cuál es un imprevisto?|Se rompe la heladera|El cumpleaños que ya sabías|La cuota mensual",
+"Si podés ahorrar poco…|Igual vale la pena empezar|No sirve|Conviene pedir prestado",
+"¿Qué conviene antes de poner plata en algún lado?|Informarse sobre el riesgo|Seguir un mensaje anónimo|Hacerlo apurado",
+"Más ganancia prometida suele significar…|Más riesgo|Menos riesgo|Ningún riesgo"]},
+{t:"Créditos y deudas",l:[
+["Cuotas","Antes de aceptar, mirá el precio final total y compará con el de contado."],
+["CFT","El Costo Financiero Total muestra lo que de verdad cuesta un préstamo: intereses, impuestos y gastos."],
+["Pago mínimo","Pagar solo el mínimo de la tarjeta deja deuda que sigue sumando intereses."],
+["Tus derechos","Podés reclamar ante tu banco o billetera. El Banco Central explica los derechos de quienes usan servicios financieros."]],
+q:["¿Qué muestra el CFT?|El costo total de un préstamo|El saldo de la cuenta|El sueldo",
+"Pagar solo el mínimo de la tarjeta…|Deja deuda con intereses|Cancela todo|Es gratis",
+"Antes de comprar en cuotas conviene mirar…|El precio final total|Solo el valor de una cuota|El color del cartel",
+"12 cuotas de $10.000 suman…|$120.000|$100.000|$12.000",
+"Un préstamo que pide pagar algo por adelantado para darte la plata…|Es una señal de estafa|Es lo normal|Es un premio",
+"Si no llegás a pagar una deuda, conviene…|Hablar pronto con la entidad|Ignorarla|Pedir otro préstamo más caro",
+"¿Qué préstamo conviene comparar mejor?|Todos, por su CFT|Ninguno|Solo los de la tele",
+"La tarjeta de crédito es…|Plata prestada que hay que pagar|Plata extra de regalo|Un ahorro",
+"¿Dónde hacés primero un reclamo por un cobro raro?|En el banco o la billetera|En un grupo de chat|En ningún lado",
+"Antes de firmar algo…|Lo leo y pregunto lo que no entiendo|Firmo rápido|Firmo en blanco"]}]}};
+
 const $=i=>document.getElementById(i), traer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const mezclar=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const URL_ESCUELA="https://pedlarcell.com.ar/escuela";
+const partes=q=>q.split("|");
+const avance=()=>traer("escuela2",{});
+const anotar=clave=>{const h=avance();h[clave]=1;guardar("escuela2",h)};
+
+const GUIAS={
+inclusion:{t:"🤟 Inclusión",h:`
+<p>Herramientas para que todos puedan aprender y comunicarse.</p>
+<details open><summary>🗣️ Háblalo: comunicarse sin barreras</summary><p>Es una app argentina y gratuita para personas que tienen dificultades para hablar o para oír. Lee en voz alta lo que escribís, pasa a texto lo que te dicen y tiene pictogramas. La recomendamos para chicos con problemas de comunicación, acompañados por su familia.</p><p><a class="btn" href="https://www.hablalo.app" target="_blank" rel="noopener">Conocer Háblalo</a></p></details>
+<details><summary>🤟 Lengua de Señas Argentina</summary><p>La LSA es la lengua de la comunidad sorda y está reconocida por la ley 27.710. Cada país tiene la suya. Lo mejor es aprenderla con personas sordas.</p><a class="enlace" href="https://cas.org.ar/senario-de-terminos-y-expresiones-en-lengua-de-senas-argentina/" target="_blank" rel="noopener">Señario de la Confederación Argentina de Sordos</a><a class="enlace" href="https://bnm.educacion.gob.ar/digital/documentos/EL003876.pdf" target="_blank" rel="noopener">Diccionario de LSA (PDF del Ministerio de Educación)</a><ul><li>Para llamar la atención, un toque suave en el hombro.</li><li>Hablá de frente, sin taparte la boca.</li><li>Si hay intérprete, mirá y hablale a la persona sorda.</li></ul></details>
+<details><summary>👁️ Personas ciegas o con baja visión</summary><p>El celular ya trae un lector de pantalla que lee todo en voz alta.</p><ul><li><b>Android (TalkBack):</b> Ajustes → Accesibilidad → TalkBack. En muchos equipos se activa manteniendo apretados los dos botones de volumen unos segundos.</li><li><b>iPhone (VoiceOver):</b> Configuración → Accesibilidad → VoiceOver, o decí «Siri, activá VoiceOver».</li><li>Con el lector activado, un toque selecciona y dos toques abren.</li><li>Para baja visión: en Accesibilidad podés agrandar la letra y usar la lupa.</li></ul><p>Si te cuesta configurarlo, vení al local y te ayudamos.</p></details>
+<details><summary>🤝 Cómo ayudar mejor</summary><ul><li>Preguntá si necesita ayuda antes de ayudar.</li><li>A una persona ciega, ofrecele tu brazo: no la empujes.</li><li>Dales tiempo para expresarse y no termines sus frases.</li></ul></details>`},
+cursos:{t:"🚀 Capacitate con Google",h:`
+<p>Google tiene cursos en internet para mejorar en el trabajo: marketing digital, inteligencia artificial, comercio electrónico y más. Hay cursos gratis y otros pagos, así que mirá el precio antes de anotarte. Necesitás una cuenta de Google.</p>
+<a class="btn enlace" href="https://grow.google/intl/es/courses-and-tools/" target="_blank" rel="noopener">📚 Cursos y herramientas de Google</a>
+<a class="btn enlace" href="https://grow.google/intl/es/ai-opportunity/" target="_blank" rel="noopener">🤖 Cursos de inteligencia artificial</a>
+<h2>Plata y trabajo</h2>
+<a class="btn enlace" href="https://www.bcra.gob.ar/programas-de-educacion-financiera/" target="_blank" rel="noopener">🏦 Educación financiera del Banco Central</a>
+<p><small>Son sitios de Google y del Banco Central, ajenos a Pedlar Cell.</small></p>`}};
+
+function compartir(titulo,url){
+  const texto=`${titulo} ${url}`;
+  if(navigator.share)return navigator.share({title:"Escuela Digital Pedlar",text:titulo,url}).catch(()=>{});
+  window.open("https://wa.me/?text="+encodeURIComponent(texto),"_blank","noopener");
+}
+function voz(boton,texto){
+  try{const s=speechSynthesis;if(s.speaking){s.cancel();if(boton.dataset.on){delete boton.dataset.on;boton.textContent="🔊 Escuchar";return}}
+  document.querySelectorAll("[data-on]").forEach(b=>{delete b.dataset.on;b.textContent="🔊 Escuchar"});
+  const u=new SpeechSynthesisUtterance(texto);u.lang="es-AR";u.rate=.95;u.onend=()=>{delete boton.dataset.on;boton.textContent="🔊 Escuchar"};boton.dataset.on=1;boton.textContent="⏹ Parar";s.speak(u)}catch{}
+}
+function letra(cambiar){let g=traer("letraGrande",false);if(cambiar){g=!g;guardar("letraGrande",g)}document.body.classList.toggle("grande",g);document.querySelectorAll("[data-letra]").forEach(b=>b.setAttribute("aria-pressed",g))}
+
 function portada(){
-  const h=traer("escuela",{}), n=Object.keys(traer("ingles",{})).length;
+  const h=avance(), n=Object.keys(traer("ingles",{})).length;
   if(n)$("av-ingles").textContent=`⭐ ${n} niveles superados`;
-  for(const k in M)if(h[k])$("av-"+k).textContent="🎓 Aprobada";
+  for(const k in M){const m=M[k].mod.filter((_,i)=>h[k+i]).length;$("av-"+k).textContent=h[k]?"🎓 Diploma":m?`${m} de ${M[k].mod.length} módulos`:"Empezar"}
 }
 function ver(){
-  const k=location.hash.slice(1), m=M[k];
-  $("portada").hidden=!!m; $("materia").hidden=!m;
-  $("volver").textContent=m?"← Escuela":"← Volver a Pedlar Cell"; $("volver").href=m?"#":"./";
-  scrollTo(0,0); if(!m)return portada();
-  $("materia").innerHTML=`<h1>${m.t}</h1><h2>Lecciones</h2>${m.l.map(([t,x],i)=>`<details${i?"":" open"}><summary>${i+1}. ${t}</summary><p>${x}</p></details>`).join("")}<h2>Ponete a prueba</h2><div id="examen"><p>${m.p.length} preguntas. Con 4 bien, te llevás tu diploma.</p><button type="button" id="empezar">Empezar</button></div>`;
-  $("empezar").onclick=()=>examen(k);
+  try{speechSynthesis.cancel()}catch{}
+  const k=location.hash.slice(1), m=M[k], g=GUIAS[k];
+  $("portada").hidden=!!(m||g); $("materia").hidden=!(m||g);
+  $("volver").textContent=m||g?"← Escuela":"← Volver a Pedlar Cell"; $("volver").href=m||g?"#":"./";
+  scrollTo(0,0); if(!m&&!g)return portada();
+  const barra=`<div class="fila"><button type="button" id="comp">📤 Compartir</button><button type="button" data-letra>🔎 Letra grande</button></div>`;
+  if(g){$("materia").innerHTML=`<h1>${g.t}</h1>${barra}${g.h}`}else materia(k,barra);
+  $("comp").onclick=()=>compartir(`Mirá «${(m||g).t.replace(/^\S+ /,"")}» en la Escuela Digital Pedlar:`,URL_ESCUELA+"#"+k);
+  $("materia").querySelector("[data-letra]").onclick=()=>letra(true); letra();
 }
-function examen(k){
-  const m=M[k], ps=mezclar(m.p); let i=0,bien=0;
+function materia(k,barra){
+  const m=M[k], h=avance(), hechos=m.mod.filter((_,i)=>h[k+i]).length, total=m.mod.length;
+  $("materia").innerHTML=`<h1>${m.t}</h1>${barra}<p>Leé cada módulo y aprobá sus preguntas. Después viene el examen final y tu diploma.</p><div class="barra"><i style="width:${(hechos+(h[k]?1:0))/(total+1)*100}%"></i></div>
+  ${m.mod.map((md,i)=>`<div class="mod"><h2>Módulo ${i+1}: ${md.t} ${h[k+i]?"✅":""}</h2>${md.l.map(([t,x],j)=>`<details data-l="${i}-${j}"><summary>${t}</summary><p>${x}</p><button type="button" class="oir">🔊 Escuchar</button></details>`).join("")}<div class="examen" id="ex${i}"><p>6 preguntas: necesitás 5 bien.</p><button type="button" data-mod="${i}">${h[k+i]?"Repetir preguntas":"Responder preguntas"}</button></div></div>`).join("")}
+  <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi diploma":"Rendir el examen"}</button>`}</div></div>`;
+  $("materia").querySelectorAll(".oir").forEach(b=>b.onclick=()=>{const d=b.closest("details");voz(b,d.querySelector("summary").textContent+". "+d.querySelector("p").textContent)});
+  $("materia").querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mod;examen($("ex"+i),m.mod[i].q,6,5,()=>{anotar(k+i);const y=scrollY;ver();scrollTo(0,y);$("ex"+i).insertAdjacentHTML("afterbegin","<p>⭐ ¡Módulo aprobado!</p>")},"Repasá las lecciones de este módulo y probá otra vez.")});
+  const r=$("rendir");if(r)r.onclick=()=>h[k]?diplomaEn($("final"),k):examen($("final"),m.mod.flatMap(x=>x.q),20,16,()=>{anotar(k);diplomaEn($("final"),k)},"Repasá la materia y volvé a rendir: las preguntas cambian.");
+}
+// preguntas al azar; la primera opción de cada una es la correcta
+function examen(c,banco,cuantas,minimo,aprobar,consejo){
+  const ps=mezclar(banco).slice(0,cuantas); let i=0,bien=0;
   (function una(){
-    const [q,ok,...mal]=ps[i], c=$("examen");
-    c.innerHTML=`<div class="caja"><p><small>${i+1} de ${ps.length}</small><br><b>${q}</b></p></div>`;
+    const [q,ok,...mal]=partes(ps[i]);
+    c.innerHTML=`<div class="caja"><p><small>${i+1} de ${ps.length} · bien: ${bien}</small><br><b>${q}</b></p></div>`;
+    const caja=c.firstChild; let listo=false;
     mezclar([ok,...mal]).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="op";b.textContent=o;b.onclick=()=>{
-      if(c.dataset.listo)return; c.dataset.listo=1;
-      c.querySelectorAll(".op").forEach(x=>{if(x.textContent==ok)x.classList.add("si")}); if(o==ok)bien++;else b.classList.add("no");
-      setTimeout(()=>{if(!c.isConnected)return;delete c.dataset.listo;++i<ps.length?una():fin()},1300);
-    };c.querySelector(".caja").append(b)});
+      if(listo)return; listo=true;
+      caja.querySelectorAll(".op").forEach(x=>{if(x.textContent==ok)x.classList.add("si")}); if(o==ok)bien++;else b.classList.add("no");
+      setTimeout(()=>{if(!caja.isConnected)return;++i<ps.length?una():fin()},o==ok?900:2200);
+    };caja.append(b)});
   })();
   function fin(){
-    const c=$("examen");
-    if(bien<ps.length-1){c.innerHTML=`<p>Acertaste ${bien} de ${ps.length}. Repasá las lecciones y probá otra vez.</p><button type="button" id="empezar">Otra vez</button>`;$("empezar").onclick=()=>examen(k);return}
-    const h=traer("escuela",{});h[k]=1;guardar("escuela",h);
-    c.innerHTML=`<p style="font-size:1.2rem">⭐ ¡Aprobaste! ${bien} de ${ps.length}</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el diploma" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar">📲 Compartir diploma</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
-    const dibujar=()=>diploma(m.t.replace(/^\S+ /,""),$("nombre").value.trim());
-    $("nombre").oninput=dibujar; dibujar();
-    $("enviar").onclick=()=>$("dip").toBlob(async b=>{
-      const f=new File([b],"diploma-pedlar.png",{type:"image/png"});
-      try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f],text:"Aprendé gratis en https://pedlarcell.com.ar/escuela"})}catch(e){if(e.name=="AbortError")return}
-      const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
-    });
+    if(bien>=minimo)return aprobar();
+    c.innerHTML=`<p>Acertaste ${bien} de ${ps.length} y necesitás ${minimo}. ${consejo}</p><button type="button">Otra vez</button>`;
+    c.querySelector("button").onclick=()=>examen(c,banco,cuantas,minimo,aprobar,consejo);
   }
+}
+function diplomaEn(c,k){
+  const nombreMateria=M[k].t.replace(/^\S+ /,"");
+  c.innerHTML=`<p style="font-size:1.2rem">🎓 ¡Materia aprobada!</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el diploma" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar" class="wsp">📲 Compartir diploma</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
+  const dibujar=()=>diploma(nombreMateria,$("nombre").value.trim());
+  $("nombre").oninput=dibujar; dibujar();
+  $("enviar").onclick=()=>$("dip").toBlob(async b=>{
+    const f=new File([b],"diploma-pedlar.png",{type:"image/png"});
+    try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f],text:"Aprendé gratis en "+URL_ESCUELA})}catch(e){if(e.name=="AbortError")return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
+  });
 }
 function diploma(materia,nombre){
   const g=$("dip").getContext("2d"), t=(x,y,s,c,peso=700)=>{g.fillStyle=c;g.font=`${peso} ${s}px system-ui,sans-serif`;g.fillText(x,500,y,880)};
@@ -114,9 +290,11 @@ function diploma(materia,nombre){
   g.textAlign="center";
   t("ESCUELA DIGITAL PEDLAR",140,44,"#e3202b",800);t("Diploma",245,90,"#111",800);t("Este diploma es para",320,30,"#555",400);
   t(nombre||"Tu nombre",400,64,nombre?"#111":"#bbb",800);g.fillStyle="#c9a227";g.fillRect(220,425,560,3);
-  t("por completar la materia",480,30,"#555",400);t(materia,540,48,"#1d4ed8",800);t(new Date().toLocaleDateString("es-AR")+" · Venado Tuerto",615,26,"#777",400);
+  t("por aprobar la materia",480,30,"#555",400);t(materia,540,48,"#1d4ed8",800);t(new Date().toLocaleDateString("es-AR")+" · Venado Tuerto",615,26,"#777",400);
 }
-addEventListener("hashchange",ver); ver();
+document.querySelector("#portada [data-compartir]").onclick=()=>compartir("Aprendé gratis en la Escuela Digital Pedlar:",URL_ESCUELA);
+document.querySelector("#portada [data-letra]").onclick=()=>letra(true);
+addEventListener("hashchange",ver); letra(); ver();
 </script>
 </body>
 </html>
