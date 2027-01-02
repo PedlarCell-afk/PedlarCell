@@ -36,7 +36,7 @@ body.grande main{font-size:1.25rem}body.grande button,body.grande .btn,body.gran
 <p><a href="./" id="volver">← Volver a Pedlar Cell</a></p>
 <div id="portada">
 <h1>🎓 Escuela Digital Pedlar</h1>
-<p>Aprendé gratis, a tu ritmo, desde el celular. Completá una materia y llevate tu diploma.</p>
+<p>Aprendé gratis, a tu ritmo, desde el celular. Completá una materia y llevate tu reconocimiento.</p>
 <div class="fila"><button type="button" data-compartir>📤 Compartir la escuela</button><button type="button" data-letra>🔎 Letra grande</button></div>
 <div class="materias">
 <a class="materia" href="ingles.html" style="background:#1d4ed8"><i>🔤</i><b>Inglés</b><span>Palabras, frases y juegos</span><em id="av-ingles">14 temas</em></a>
@@ -232,7 +232,7 @@ function letra(cambiar){let g=traer("letraGrande",false);if(cambiar){g=!g;guarda
 function portada(){
   const h=avance(), n=Object.keys(traer("ingles",{})).length;
   if(n)$("av-ingles").textContent=`⭐ ${n} niveles superados`;
-  for(const k in M){const m=M[k].mod.filter((_,i)=>h[k+i]).length;$("av-"+k).textContent=h[k]?"🎓 Diploma":m?`${m} de ${M[k].mod.length} módulos`:"Empezar"}
+  for(const k in M){const m=M[k].mod.filter((_,i)=>h[k+i]).length;$("av-"+k).textContent=h[k]?"🎓 Completada":m?`${m} de ${M[k].mod.length} módulos`:"Empezar"}
 }
 function ver(){
   try{speechSynthesis.cancel()}catch{}
@@ -247,9 +247,9 @@ function ver(){
 }
 function materia(k,barra){
   const m=M[k], h=avance(), hechos=m.mod.filter((_,i)=>h[k+i]).length, total=m.mod.length;
-  $("materia").innerHTML=`<h1>${m.t}</h1>${barra}<p>Leé cada módulo y aprobá sus preguntas. Después viene el examen final y tu diploma.</p><div class="barra"><i style="width:${(hechos+(h[k]?1:0))/(total+1)*100}%"></i></div>
+  $("materia").innerHTML=`<h1>${m.t}</h1>${barra}<p>Leé cada módulo y aprobá sus preguntas. Después viene el examen final y tu reconocimiento.</p><div class="barra"><i style="width:${(hechos+(h[k]?1:0))/(total+1)*100}%"></i></div>
   ${m.mod.map((md,i)=>`<div class="mod"><h2>Módulo ${i+1}: ${md.t} ${h[k+i]?"✅":""}</h2>${md.l.map(([t,x],j)=>`<details data-l="${i}-${j}"><summary>${t}</summary><p>${x}</p><button type="button" class="oir">🔊 Escuchar</button></details>`).join("")}<div class="examen" id="ex${i}"><p>6 preguntas: necesitás 5 bien.</p><button type="button" data-mod="${i}">${h[k+i]?"Repetir preguntas":"Responder preguntas"}</button></div></div>`).join("")}
-  <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi diploma":"Rendir el examen"}</button>`}</div></div>`;
+  <div class="mod"><h2>🎓 Examen final</h2><div class="examen" id="final">${hechos<total?`<p>Se habilita cuando apruebes los ${total} módulos. Llevás ${hechos}.</p>`:`<p>20 preguntas de toda la materia: necesitás 16 bien.</p><button type="button" id="rendir">${h[k]?"Ver mi reconocimiento":"Rendir el examen"}</button>`}</div></div>`;
   $("materia").querySelectorAll(".oir").forEach(b=>b.onclick=()=>{const d=b.closest("details");voz(b,d.querySelector("summary").textContent+". "+d.querySelector("p").textContent)});
   $("materia").querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mod;examen($("ex"+i),m.mod[i].q,6,5,()=>{anotar(k+i);const y=scrollY;ver();scrollTo(0,y);$("ex"+i).insertAdjacentHTML("afterbegin","<p>⭐ ¡Módulo aprobado!</p>")},"Repasá las lecciones de este módulo y probá otra vez.")});
   const r=$("rendir");if(r)r.onclick=()=>h[k]?diplomaEn($("final"),k):examen($("final"),m.mod.flatMap(x=>x.q),20,16,bien=>{anotar(k,bien/2);diplomaEn($("final"),k)},"Repasá la materia y volvé a rendir: las preguntas cambian.");
@@ -275,11 +275,11 @@ function examen(c,banco,cuantas,minimo,aprobar,consejo){
 }
 function diplomaEn(c,k){
   const nombreMateria=M[k].t.replace(/^\S+ /,"");
-  c.innerHTML=`<p style="font-size:1.2rem">🎓 ¡Materia aprobada! Tu puntaje: ${puntos(k)} de 10</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el diploma" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar" class="wsp">📲 Compartir diploma</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
+  c.innerHTML=`<p style="font-size:1.2rem">🎓 ¡Materia aprobada! Tu puntaje: ${puntos(k)} de 10</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el reconocimiento" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar" class="wsp">📲 Compartir reconocimiento</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
   const dibujar=()=>diploma(nombreMateria,$("nombre").value.trim(),puntos(k));
   $("nombre").oninput=dibujar; dibujar();
   $("enviar").onclick=()=>$("dip").toBlob(async b=>{
-    const f=new File([b],"diploma-pedlar.png",{type:"image/png"});
+    const f=new File([b],"reconocimiento-pedlar.png",{type:"image/png"});
     try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f],text:"Aprendé gratis en "+URL_ESCUELA})}catch(e){if(e.name=="AbortError")return}
     const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
   });
@@ -289,7 +289,7 @@ function diploma(materia,nombre,nota){
   const g=$("dip").getContext("2d"), t=(x,y,s,c,peso=700)=>{g.fillStyle=c;g.font=`${peso} ${s}px system-ui,sans-serif`;g.fillText(x,500,y,880)};
   g.fillStyle="#fffdf6";g.fillRect(0,0,1000,700);g.strokeStyle="#e3202b";g.lineWidth=22;g.strokeRect(20,20,960,660);g.strokeStyle="#c9a227";g.lineWidth=5;g.strokeRect(48,48,904,604);
   g.textAlign="center";
-  t("ESCUELA DIGITAL PEDLAR",130,44,"#e3202b",800);t("Diploma",220,84,"#111",800);
+  t("ESCUELA DIGITAL PEDLAR",130,44,"#e3202b",800);t("Reconocimiento",220,76,"#111",800);
   t(nombre||"Tu nombre",320,64,nombre?"#111":"#bbb",800);g.fillStyle="#c9a227";g.fillRect(220,345,560,3);
   t("Gracias por participar de nuestro",400,32,"#444",400);t("espacio de aprendizaje",440,32,"#444",400);
   t(materia,500,44,"#1d4ed8",800);t(`Tu puntaje: ${nota} de 10`,565,40,"#111",800);
