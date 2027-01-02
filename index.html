@@ -504,9 +504,7 @@ body.est-tienda .item{border-radius:16px}body.est-tienda .btn{border-radius:999p
       <a class="btn sorteoLink" data-fijo href="sorteo.html">🔊 Sorteo: ganate un parlante</a>
       <button class="btn linea" type="button" id="abrirCotizar" data-fijo data-boton="cotizar">Cotizar mi equipo</button>
       <a class="btn linea" href="#reciclaje" data-boton="reciclaje">♻️ Reciclaje</a>
-      <a class="btn linea" href="ayuda.html" data-fijo data-boton="localizar">📍 Localizar mi celular</a>
-      <a class="btn linea" href="ayuda.html#familylink" data-fijo data-boton="familylink">👨‍👩‍👧 Control para chicos</a>
-      <a class="btn linea" href="ingles.html" data-fijo data-boton="ingles">🔤 Aprendé inglés</a>
+      <a class="btn linea" href="escuela.html" data-fijo data-boton="escuela">🎓 Escuela Digital</a>
       <a class="btn" id="juegosChico" href="juegos.html" data-fijo>+ Juegos</a>
     </div>
     <div class="col colMp"><strong data-fijo>💳 Mercado Pago</strong>
@@ -2072,7 +2070,7 @@ async function votosJuegos(){
 }
 function porPagina(suma){
   const tabla = (titulo, filas) => `<h3>${titulo}</h3><table><tr><th></th><th>Hoy</th><th>7 días</th><th>30 días</th></tr>${filas.map(([e, n]) => `<tr><td>${n}</td><td>${suma(1,e)}</td><td>${suma(7,e)}</td><td>${suma(30,e)}</td></tr>`).join("")}</table>`;
-  return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_ayuda","Ayuda con el celular"],["pag_ingles","Aprendé inglés"],["pag_legales","Términos y privacidad"]])
+  return tabla("Veces que abrieron cada página", [["pag_inicio","Inicio"],["pag_juegos","Juegos"],["pag_armar","Armá tu pedido"],["pag_sorteo","Sorteo"],["pag_escuela","Escuela Digital"],["pag_ayuda","Ayuda con el celular"],["pag_ingles","Aprendé inglés"],["pag_legales","Términos y privacidad"]])
     + tabla("Partidas abiertas por juego", JUEGOS_WEB.map(([id, n]) => ["j_" + id, n]));
 }
 const diaAR = (atras = 0) => new Date(Date.now() - atras*864e5).toLocaleDateString("en-CA", {timeZone:"America/Argentina/Buenos_Aires"});

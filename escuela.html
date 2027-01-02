@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><script>if(location.hostname.endsWith("github.io"))location.replace("https://pedlarcell.com.ar"+location.pathname.replace(/^\/PedlarCell/i,"")+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/jpeg" href="logo.jpg"><link rel="apple-touch-icon" href="logo.jpg">
+<title>Escuela Digital | Pedlar Cell</title>
+<meta name="description" content="Aprendé gratis: inglés, cómo usar y cuidar tu celular, y seguridad digital para la familia.">
+<style>
+body{margin:0;background:#0d0d10;color:#e8e8ec;font:16px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px 14px 56px}
+h1{font-size:1.5rem;line-height:1.2;margin:10px 0}h2{font-size:1.15rem;margin:22px 0 8px;color:#facc15}h3{font-size:1rem;margin:16px 0 6px}
+a{color:#5aa2ff}li{margin:6px 0}ol,ul{padding-left:22px}
+button,.btn{font:700 .95rem system-ui;background:#17171f;color:#fff;border:1px solid #444;border-radius:12px;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+[aria-pressed=true]{background:#e3202b;border-color:#e3202b}
+.caja{background:#16161d;border:1px solid #2c2c36;border-radius:14px;padding:4px 14px 10px;margin:12px 0}
+.ojo{border-color:#facc15}
+.materias{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.materia{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:150px;border:0;border-radius:18px;padding:14px;color:#fff;text-decoration:none}
+.materia i{font-style:normal;font-size:2.2rem;line-height:1.2}.materia span{font-weight:400;font-size:.85rem}.materia em{margin-top:auto;font-style:normal;font-size:.8rem;background:#0005;border-radius:999px;padding:3px 10px}
+.materia[disabled]{opacity:.55;cursor:default}
+.op{display:block;width:100%;margin:8px 0;text-align:left}.si{background:#16a34a}.no{background:#b91c1c}
+details{background:#16161d;border:1px solid #2c2c36;border-radius:14px;padding:10px 14px;margin:8px 0}summary{font-weight:700;cursor:pointer}
+canvas{width:100%;border-radius:12px;margin-top:10px}input{width:100%;box-sizing:border-box;font-size:1.05rem;padding:11px;border-radius:12px;border:1px solid #444;background:#0d0d10;color:#fff}
+.sos{display:block;text-align:center;border-color:#e3202b;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./" id="volver">← Volver a Pedlar Cell</a></p>
+<div id="portada">
+<h1>🎓 Escuela Digital Pedlar</h1>
+<p>Aprendé gratis, a tu ritmo, desde el celular.</p>
+<div class="materias">
+<a class="materia" href="ingles.html" style="background:#1d4ed8"><i>🔤</i><b>Inglés</b><span>Palabras, frases y juegos</span><em id="av-ingles">14 temas</em></a>
+<a class="materia" href="#celular" style="background:#0f766e"><i>📱</i><b>Tu celular</b><span>Usarlo, cuidarlo y encontrarlo</span><em id="av-celular">Empezar</em></a>
+<a class="materia" href="#seguridad" style="background:#b91c1c"><i>🛡️</i><b>Seguridad y familia</b><span>Estafas, claves y Family Link</span><em id="av-seguridad">Empezar</em></a>
+<button class="materia" disabled style="background:#0369a1"><i>💳</i><b>Mercado Pago</b><span>Cobrar y pagar sin miedo</span><em>Próximamente</em></button>
+<button class="materia" disabled style="background:#6d28d9"><i>💻</i><b>Computación</b><span>Desde cero</span><em>Próximamente</em></button>
+</div>
+<a class="btn sos" href="ayuda.html">📍 ¿Perdiste tu celular? Entrá acá</a>
+</div>
+<div id="materia" hidden></div>
+</main>
+<script src="visitas.js"></script>
+<script>
+const M={
+celular:{t:"📱 Tu celular",l:[
+["Que la batería dure más","Bajá el brillo, cerrá lo que no usás y usá un cargador de buena calidad. Evitá dejarlo al sol o cargando bajo la almohada. Si se hincha, dejá de usarlo y traelo."],
+["Guardar fotos y contactos","Activá la copia de seguridad: Google Fotos o iCloud para las fotos, y tu cuenta para los contactos. Así no los perdés si el celular se rompe."],
+["Cuando se llena la memoria","Borrá videos repetidos de WhatsApp y apps que no usás. En WhatsApp: Ajustes → Almacenamiento y datos → Administrar almacenamiento."],
+["Si se moja","Apagalo, no lo cargues y no uses secador. El arroz no lo arregla. Llevalo a revisar cuanto antes."],
+["Encontrarlo si se pierde","Dejá activada la localización antes de que pase. <a href=\"ayuda.html#prevenir\">Mirá cómo, paso a paso</a>."]],
+p:[["¿Qué hacés si el celular se moja?","Lo apago y lo llevo a revisar","Lo pongo a cargar","Le paso el secador"],
+["¿Para qué sirve la copia de seguridad?","Para no perder fotos y contactos","Para que cargue más rápido","Para tener más señal"],
+["Si la batería está hinchada…","Dejo de usarlo y lo llevo al local","La aprieto para que entre","Lo cargo toda la noche"],
+["¿Cuándo hay que activar la localización?","Antes de perderlo","Después de perderlo","No hace falta"],
+["¿Qué ayuda a que la batería dure?","Bajar el brillo","Subir el volumen","Dejarlo al sol"]]},
+seguridad:{t:"🛡️ Seguridad y familia",l:[
+["Estafas por mensaje","Desconfiá si te apuran, te ofrecen premios o te piden plata. Si «un familiar» escribe desde un número nuevo, llamalo al número de siempre."],
+["Nunca compartas códigos","El código que llega por SMS o WhatsApp es una llave. Nadie serio te lo va a pedir."],
+["Protegé tu WhatsApp","Ajustes → Cuenta → Verificación en dos pasos. Elegí un PIN que no sea tu fecha de nacimiento."],
+["Claves seguras","Usá una distinta para el correo y el banco, y que sean largas. Una frase que recuerdes es mejor que «1234»."],
+["Chicos y celulares","Con Family Link podés poner horarios y filtrar contenido. <a href=\"ayuda.html#familylink\">Mirá cómo configurarlo</a>."]],
+p:[["Te piden el código que te llegó por SMS. ¿Qué hacés?","No lo doy","Lo mando rápido","Lo mando si dicen ser del banco"],
+["Un «familiar» pide plata desde un número nuevo…","Lo llamo al número de siempre","Le transfiero","Le paso mi clave"],
+["¿Cuál es la mejor clave?","Una frase larga que recuerde","1234","Mi fecha de nacimiento"],
+["Ganaste un premio que no esperabas y te piden datos","Desconfío y no respondo","Completo todo","Lo reenvío a mis amigos"],
+["¿Para qué sirve Family Link?","Para acompañar y limitar el uso de los chicos","Para leer sus chats","Para tener internet gratis"]]}};
+const $=i=>document.getElementById(i), traer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const mezclar=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function portada(){
+  const h=traer("escuela",{}), n=Object.keys(traer("ingles",{})).length;
+  if(n)$("av-ingles").textContent=`⭐ ${n} niveles superados`;
+  for(const k in M)if(h[k])$("av-"+k).textContent="🎓 Aprobada";
+}
+function ver(){
+  const k=location.hash.slice(1), m=M[k];
+  $("portada").hidden=!!m; $("materia").hidden=!m;
+  $("volver").textContent=m?"← Escuela":"← Volver a Pedlar Cell"; $("volver").href=m?"#":"./";
+  scrollTo(0,0); if(!m)return portada();
+  $("materia").innerHTML=`<h1>${m.t}</h1><h2>Lecciones</h2>${m.l.map(([t,x],i)=>`<details${i?"":" open"}><summary>${i+1}. ${t}</summary><p>${x}</p></details>`).join("")}<h2>Ponete a prueba</h2><div id="examen"><p>${m.p.length} preguntas. Con 4 bien, te llevás tu diploma.</p><button type="button" id="empezar">Empezar</button></div>`;
+  $("empezar").onclick=()=>examen(k);
+}
+function examen(k){
+  const m=M[k], ps=mezclar(m.p); let i=0,bien=0;
+  (function una(){
+    const [q,ok,...mal]=ps[i], c=$("examen");
+    c.innerHTML=`<div class="caja"><p><small>${i+1} de ${ps.length}</small><br><b>${q}</b></p></div>`;
+    mezclar([ok,...mal]).forEach(o=>{const b=document.createElement("button");b.type="button";b.className="op";b.textContent=o;b.onclick=()=>{
+      if(c.dataset.listo)return; c.dataset.listo=1;
+      c.querySelectorAll(".op").forEach(x=>{if(x.textContent==ok)x.classList.add("si")}); if(o==ok)bien++;else b.classList.add("no");
+      setTimeout(()=>{if(!c.isConnected)return;delete c.dataset.listo;++i<ps.length?una():fin()},1300);
+    };c.querySelector(".caja").append(b)});
+  })();
+  function fin(){
+    const c=$("examen");
+    if(bien<ps.length-1){c.innerHTML=`<p>Acertaste ${bien} de ${ps.length}. Repasá las lecciones y probá otra vez.</p><button type="button" id="empezar">Otra vez</button>`;$("empezar").onclick=()=>examen(k);return}
+    const h=traer("escuela",{});h[k]=1;guardar("escuela",h);
+    c.innerHTML=`<p style="font-size:1.2rem">⭐ ¡Aprobaste! ${bien} de ${ps.length}</p><input id="nombre" maxlength="30" placeholder="Tu nombre para el diploma" aria-label="Tu nombre"><canvas id="dip" width="1000" height="700"></canvas><div class="fila"><button type="button" id="enviar">📲 Compartir diploma</button></div><small>Es un recuerdo de Pedlar Cell, no un certificado oficial. Tu nombre no se guarda ni se envía a nadie, salvo que vos lo compartas.</small>`;
+    const dibujar=()=>diploma(m.t.replace(/^\S+ /,""),$("nombre").value.trim());
+    $("nombre").oninput=dibujar; dibujar();
+    $("enviar").onclick=()=>$("dip").toBlob(async b=>{
+      const f=new File([b],"diploma-pedlar.png",{type:"image/png"});
+      try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f],text:"Aprendé gratis en https://pedlarcell.com.ar/escuela"})}catch(e){if(e.name=="AbortError")return}
+      const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();
+    });
+  }
+}
+function diploma(materia,nombre){
+  const g=$("dip").getContext("2d"), t=(x,y,s,c,peso=700)=>{g.fillStyle=c;g.font=`${peso} ${s}px system-ui,sans-serif`;g.fillText(x,500,y,880)};
+  g.fillStyle="#fffdf6";g.fillRect(0,0,1000,700);g.strokeStyle="#e3202b";g.lineWidth=22;g.strokeRect(20,20,960,660);g.strokeStyle="#c9a227";g.lineWidth=5;g.strokeRect(48,48,904,604);
+  g.textAlign="center";
+  t("ESCUELA DIGITAL PEDLAR",140,44,"#e3202b",800);t("Diploma",245,90,"#111",800);t("Este diploma es para",320,30,"#555",400);
+  t(nombre||"Tu nombre",400,64,nombre?"#111":"#bbb",800);g.fillStyle="#c9a227";g.fillRect(220,425,560,3);
+  t("por completar la materia",480,30,"#555",400);t(materia,540,48,"#1d4ed8",800);t(new Date().toLocaleDateString("es-AR")+" · Venado Tuerto",615,26,"#777",400);
+}
+addEventListener("hashchange",ver); ver();
+</script>
+</body>
+</html>
